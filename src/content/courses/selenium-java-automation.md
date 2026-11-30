@@ -4,7 +4,7 @@ shortTitle: "Selenium with Java"
 summary: "Learn Java for testers and build a Selenium WebDriver framework from scratch with TestNG, the Page Object Model, Maven and a Jenkins CI pipeline."
 level: "Beginner"
 duration: "10 weeks, live"
-price: 10000
+price: 16500
 featured: true
 order: 2
 tools: ["Selenium WebDriver", "Java", "TestNG", "Page Object Model", "Maven", "Jenkins"]

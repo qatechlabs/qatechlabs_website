@@ -4,7 +4,7 @@ shortTitle: "RestAPI Automation (Java)"
 summary: "Automate REST API tests in Java with Rest Assured and TestNG, and plug them into the same Java framework you use for Selenium UI tests."
 level: "Intermediate"
 duration: "6 weeks, live"
-price: 8000
+price: 12000
 order: 5
 tools: ["Java", "Rest Assured", "TestNG", "Selenium", "Maven", "JSON Schema"]
 outcomes:
