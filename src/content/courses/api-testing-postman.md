@@ -76,7 +76,7 @@ Manual testers who want to go beyond the browser, and anyone preparing for API t
 
 ## What you get
 
-- Downloadable syllabus PDF with module-wise hours
+- Downloadable syllabus PDF with a day-by-day plan
 - Every session recorded, with lifetime access
 - Ready-made Postman collections you keep
 - One mock interview on interview.qatechlabs.com

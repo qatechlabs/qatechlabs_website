@@ -99,7 +99,7 @@ Manual testers moving into automation, and anyone targeting the many Selenium + 
 
 ## What you get
 
-- Downloadable syllabus PDF with module-wise hours
+- Downloadable syllabus PDF with a day-by-day plan
 - Every session recorded, with lifetime access
 - A complete Selenium + TestNG framework on your GitHub
 - One mock interview on interview.qatechlabs.com

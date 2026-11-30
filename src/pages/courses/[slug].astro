@@ -4,7 +4,8 @@ import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
 import { getCollection, render } from 'astro:content';
-import { site, batches, formatPrice, whatsappLink } from '../../config/site';
+import { site, batches, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
+import { curriculum } from '../../data/curriculum';
 import { breadcrumbs, orgRef } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -43,6 +44,11 @@ const jsonLd = [
   },
   breadcrumbs([['Courses', '/courses'], [d.shortTitle, `/courses/${course.id}`]]),
 ];
+const inst = site.payments.instalment;
+// Day-by-day plan, numbered across the whole course. 4 sessions a week.
+const perWeek = Number.parseInt(d.schedule, 10) || 4;
+let dayNo = 0;
+const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek) }; }) }));
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title={d.shortTitle} seoTitle={`${d.shortTitle} Course | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
@@ -64,7 +70,8 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
       <aside class="rounded-2xl border border-white/10 bg-surface p-6 shadow-glow lg:sticky lg:top-24 lg:self-start">
         <p class="text-sm text-slate-400">Course fee</p>
         <p class="mt-1 text-4xl font-extrabold">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
-        <p class="mt-1 text-xs text-dim">{site.payments.currencyNote} Card EMI and Pay Later where your bank supports it.</p>
+        <p class="mt-2 rounded-lg bg-white/5 px-3 py-2 text-sm text-slate-200"><span class="font-semibold text-white">Or pay in two parts:</span> {formatPrice(upfrontAmount(d.price))} ({inst.upfrontPercent}%) at enrolment, {formatPrice(balanceAmount(d.price))} within {inst.balanceDays} days after the regular sessions start.</p>
+        <p class="mt-2 text-xs text-dim">{site.payments.currencyNote} Card EMI and Pay Later where your bank supports it.</p>
         <div class="mt-4 flex gap-3 rounded-xl border border-lab-400/40 bg-lab-400/10 p-3">
           <Icon name="lock" class="mt-0.5 h-5 w-5 shrink-0 text-lab-300" />
           <p class="text-sm text-slate-200"><span class="font-semibold text-white">Try the first class risk-free.</span> Not right for you? Ask before the 2nd live session and get a full refund. <a href="/refund-policy" class="text-lab-300 underline">Refund policy</a></p>
@@ -95,6 +102,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
           <div>
             <h2 class="text-2xl font-bold text-ink">Full syllabus</h2>
             <p class="mt-1 text-sm text-muted">{d.modules.length} modules · {d.sessions} live sessions · {d.hours} hours · {d.duration}</p>
+            <p class="mt-1 text-sm text-muted">Open a module to see what is covered on each day. One day = one 90-minute live session.</p>
           </div>
           <a href={pdfHref} download class="btn-dark shrink-0"><Icon name="download" class="mr-2 h-4 w-4" />Download PDF</a>
         </div>
@@ -112,6 +120,18 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
                 <ul class="mt-4 grid gap-2 pl-11 sm:grid-cols-2">
                   {m.topics.map((t) => <li class="flex gap-2 text-sm text-muted-strong"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-lab-400"></span>{t}</li>)}
                 </ul>
+                {plan[i] && (
+                  <ol class="mt-5 space-y-3 sm:pl-11">
+                    {plan[i].days.map((day) => (
+                      <li class="rounded-xl border border-line bg-surface-2 p-4">
+                        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Day {day.n} · Week {day.week}</p>
+                        <p class="mt-1 font-semibold text-ink">{day.title}</p>
+                        <p class="mt-1 text-sm text-muted-strong">{day.topics.join(' · ')}</p>
+                        <p class="mt-2 text-sm text-muted"><span class="font-semibold text-ink">Practice:</span> {day.practice}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
               </details>
             </li>
           ))}

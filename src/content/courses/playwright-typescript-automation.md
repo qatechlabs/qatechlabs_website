@@ -7,7 +7,7 @@ duration: "12 weeks, live"
 price: 25000
 featured: true
 order: 3
-tools: ["Playwright", "TypeScript", "Rest API", "Claude Code / AI agents", "MCP servers", "GitHub Actions"]
+tools: ["Playwright", "TypeScript", "Rest API", "Playwright MCP", "AI agents and skills", "GitHub Actions", "Jenkins", "Docker"]
 outcomes:
   - "Write TypeScript confidently, even if you have never coded"
   - "Build a Page Object based Playwright framework from an empty folder"
@@ -21,73 +21,64 @@ sessions: 48
 hours: 72
 schedule: "4 sessions a week, 90 minutes each"
 modules:
-  - title: "JavaScript and TypeScript for testers"
-    hours: 10.5
+  - title: "JavaScript and TypeScript for testers (4 weeks)"
+    hours: 24
     topics:
-      - "Node.js, npm and VS Code setup"
-      - "Variables, functions, arrays, objects"
-      - "Async/await and promises"
-      - "TypeScript types, interfaces, generics, classes"
-      - "Modules and project structure"
+      - "Node.js, npm, VS Code and Git setup"
+      - "Variables, conditions, loops, functions, arrays, objects, JSON"
+      - "Async JavaScript: promises and async/await"
+      - "Modules and npm scripts"
+      - "TypeScript types, interfaces, enums, classes, generics"
+      - "Coding test and interview-style problems"
   - title: "Playwright fundamentals"
-    hours: 9
+    hours: 12
     topics:
       - "Installation, config and project structure"
       - "Locators: role, text, label, test id, CSS, XPath"
       - "Auto-waiting and web-first assertions"
-      - "Actions: forms, dropdowns, uploads, downloads, frames, dialogs"
+      - "Actions: forms, frames, dialogs, tabs, uploads, downloads, tables"
       - "Codegen, UI mode, trace viewer and debugging"
-  - title: "Framework design"
-    hours: 10.5
+      - "Hooks, grouping, tags and annotations"
+  - title: "Framework from absolute scratch"
+    hours: 6
     topics:
       - "Page Object Model in TypeScript"
-      - "Custom fixtures and test hooks"
+      - "Custom fixtures"
       - "Environment config and secrets"
-      - "Test data management and factories"
-      - "Authentication and storage state"
-      - "Tagging, retries and projects"
-  - title: "Rest API testing"
-    hours: 10.5
+      - "Test data, authentication with storage state, retries"
+  - title: "REST API testing with Playwright"
+    hours: 6
     topics:
-      - "HTTP, REST and JSON refresher"
-      - "Playwright request context: GET, POST, PUT, PATCH, DELETE"
-      - "Auth tokens and headers"
-      - "Schema validation and contract checks"
-      - "API chaining and test data setup through APIs"
+      - "HTTP and REST refresher"
+      - "Request context: GET, POST, PUT, PATCH, DELETE"
+      - "Schema validation and API chaining"
       - "Mixing API and UI tests for speed"
-  - title: "Advanced Playwright"
-    hours: 7.5
+  - title: "Advanced Playwright and Playwright MCP"
+    hours: 6
     topics:
       - "Network interception and mocking"
-      - "Visual comparison testing"
-      - "Accessibility checks with axe"
-      - "Mobile emulation and multiple browsers"
+      - "Visual, accessibility and mobile testing"
       - "Parallel runs and sharding"
-      - "Handling flaky tests"
-  - title: "AI enabled testing"
-    hours: 12
-    topics:
-      - "How LLMs work, explained for testers"
-      - "Prompting for test design and test data"
-      - "Building an app with an AI coding agent"
       - "Playwright MCP server: letting AI drive the browser"
-      - "Generating, reviewing and refactoring tests with AI"
-      - "Self-healing locators and AI pitfalls"
-      - "Testing AI features: evals and guardrails"
-  - title: "CI/CD and reporting"
+  - title: "CI/CD: GitHub Actions, Jenkins and Docker"
     hours: 6
     topics:
       - "Git and GitHub workflow"
-      - "GitHub Actions pipeline"
+      - "GitHub Actions pipeline with reports, traces and videos"
       - "Docker for consistent runs"
-      - "HTML, Allure reports, traces and videos in CI"
-      - "Jenkins integration"
+      - "Jenkins pipeline and Allure reports"
+  - title: "AI for testers: agents and skills"
+    hours: 6
+    topics:
+      - "How LLMs work, explained for testers"
+      - "Building an app with an AI coding agent"
+      - "Creating your own test-generation AI agent"
+      - "Reusable agent skills and testing AI features"
   - title: "Capstone and interview prep"
     hours: 6
     topics:
       - "Full project: app built with AI, tested with UI + API suites in CI"
       - "Framework walkthrough and code review"
-      - "Playwright, TypeScript and API interview questions"
       - "Resume and LinkedIn review"
       - "Mock interview with feedback"
 ---
@@ -96,7 +87,7 @@ modules:
 
 Manual testers who want to move into automation, developers who are new to testing, and automation engineers coming from Selenium or Cypress who want to switch to Playwright properly.
 
-No coding background is required. Week one is a gentle TypeScript bootcamp built for testers.
+No coding background is required. The first four weeks (16 live sessions) are a TypeScript bootcamp built for testers, so you write code with confidence before you touch Playwright.
 
 ## What we build together
 
@@ -109,7 +100,7 @@ Rather than toy examples, we build one real project across the whole course:
 
 ## What you get
 
-- Downloadable syllabus PDF with module-wise hours
+- Downloadable syllabus PDF with a day-by-day plan
 - Every session recorded, with lifetime access
 - Code reviews on your framework every week
 - Private community with batch mates and alumni

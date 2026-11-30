@@ -4,7 +4,8 @@
  * these pages into public/downloads/syllabus/<slug>.pdf.
  */
 import { getCollection } from 'astro:content';
-import { site, formatPrice } from '../../../config/site';
+import { site, formatPrice, upfrontAmount, balanceAmount } from '../../../config/site';
+import { curriculum } from '../../../data/curriculum';
 
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
@@ -13,6 +14,10 @@ export async function getStaticPaths() {
 const { course } = Astro.props;
 const d = course.data;
 const url = `${site.url}/courses/${course.id}`;
+const inst = site.payments.instalment;
+const perWeek = Number.parseInt(d.schedule, 10) || 4;
+let dayNo = 0;
+const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek) }; }) }));
 ---
 <!doctype html>
 <html lang="en">
@@ -51,6 +56,14 @@ const url = `${site.url}/courses/${course.id}`;
     .cols ul { margin: 6px 0 0; padding-left: 16px; }
     .footer { margin-top: 22px; padding: 12px 14px; border-radius: 10px; background: #f5f3ff; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; font-size: 9pt; page-break-inside: avoid; }
     .footer b { color: #4c1d95; }
+    .pay { margin-top: 12px; padding: 10px 12px; border: 1.5px solid #c4b5fd; border-radius: 10px; background: #faf8ff; font-size: 9.5pt; page-break-inside: avoid; }
+    .pay b { color: #4c1d95; }
+    .pay ul { margin: 4px 0 0; padding-left: 16px; }
+    .plan { margin-top: 8px; }
+    .mod { margin-top: 14px; font: 700 11pt 'Space Grotesk', sans-serif; color: #1e1b2e; background: #f5f3ff; padding: 6px 10px; border-radius: 6px; page-break-after: avoid; }
+    td.day { width: 74px; font-weight: 700; color: #7c3aed; white-space: nowrap; font-size: 9pt; }
+    td.day small { display: block; font-weight: 500; color: #5b5675; }
+    td .prac { margin-top: 3px; font-size: 9pt; color: #0e7490; }
   </style>
 </head>
 <body>
@@ -71,6 +84,14 @@ const url = `${site.url}/courses/${course.id}`;
     <div class="fact"><span>Fee</span><b>{formatPrice(d.price)}</b></div>
   </div>
   <p class="summary" style="font-size:9pt">Schedule: {d.schedule}. Live online, every session recorded with lifetime access.</p>
+  <div class="pay">
+    <b>Fee and payment terms</b>
+    <ul>
+      <li>Course fee: <b>{formatPrice(d.price)}</b> (INR, inclusive of applicable taxes).</li>
+      <li>Pay in full at enrolment, or pay in two parts: <b>{inst.upfrontPercent}% ({formatPrice(upfrontAmount(d.price))}) at the time of enrolment</b> and the <b>balance {100 - inst.upfrontPercent}% ({formatPrice(balanceAmount(d.price))}) within {inst.balanceDays} days after the regular sessions start</b>.</li>
+      <li>Your first class is risk-free: ask before the 2nd live session for a full refund of what you have paid.</li>
+    </ul>
+  </div>
 
   <h2>Modules</h2>
   <table>
@@ -97,6 +118,28 @@ const url = `${site.url}/courses/${course.id}`;
       <ul>{d.tools.map((t) => <li>{t}</li>)}</ul>
     </section>
   </div>
+
+  {plan.length > 0 && (
+    <section class="plan">
+      <h2>Day-by-day plan</h2>
+      <p class="summary" style="font-size:9pt">One day = one 90-minute live session, {perWeek} sessions a week. Every session has hands-on practice. The order may shift slightly to suit the batch.</p>
+      {plan.map((m, i) => (
+        <>
+          <p class="mod">Module {String(i + 1).padStart(2, '0')}: {m.module}</p>
+          <table>
+            <tbody>
+              {m.days.map((day) => (
+                <tr>
+                  <td class="day">Day {day.n}<small>Week {day.week}</small></td>
+                  <td><strong>{day.title}</strong><ul>{day.topics.map((t) => <li>{t}</li>)}</ul><p class="prac">Practice: {day.practice}</p></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      ))}
+    </section>
+  )}
 
   <div class="footer">
     <div><b>Enrol online:</b> {url.replace('https://', '')}<br />Pay securely with UPI, cards or net banking via Razorpay.</div>

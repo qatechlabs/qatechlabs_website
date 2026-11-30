@@ -76,7 +76,7 @@ Testers who know basic Java (or have done our Selenium course) and want to autom
 
 ## What you get
 
-- Downloadable syllabus PDF with module-wise hours
+- Downloadable syllabus PDF with a day-by-day plan
 - Every session recorded, with lifetime access
 - An API automation framework on your GitHub
 - One mock interview on interview.qatechlabs.com

@@ -1,6 +1,7 @@
 /**
  * POST /api/razorpay/order
- * Body: { kind: 'course' | 'resource', id, name, email, phone }
+ * Body: { kind: 'course' | 'resource', id, name, email, phone, plan?: 'full' | 'part' }
+ * plan 'part' (courses only) charges the upfront share (60%) now; the balance is collected later.
  * (older clients may send { course } instead of kind/id)
  * Creates a Razorpay order. The amount always comes from the content files on
  * the server, never from the browser.
@@ -8,6 +9,7 @@
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { createOrder, json, razorpayKeys } from '../../../lib/razorpay';
+import { upfrontAmount, balanceAmount } from '../../../config/site';
 
 export const prerender = false;
 
@@ -34,11 +36,13 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let title: string, price: number;
+  let plan: 'full' | 'part' = 'full';
   if (kind === 'course') {
     const course = id ? await getEntry('courses', id) : undefined;
     if (!course) return json({ error: 'unknown_item' }, 404);
     title = course.data.title;
     price = course.data.price;
+    if (body.plan === 'part') plan = 'part';
   } else {
     const res = id ? await getEntry('resources', id) : undefined;
     if (!res || res.data.access !== 'paid' || !res.data.price) return json({ error: 'unknown_item' }, 404);
@@ -47,12 +51,17 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   try {
+    const charge = plan === 'part' ? upfrontAmount(price) : price;
+    const label = plan === 'part' ? `${title} (60% at enrolment)` : title;
     const order = await createOrder(keys, {
-      amount: Math.round(price * 100),
+      amount: Math.round(charge * 100),
       receipt: `${id}-${Date.now()}`.slice(0, 40),
-      notes: { kind, item_id: id, item: title.slice(0, 250), name, email, phone },
+      notes: {
+        kind, item_id: id, item: label.slice(0, 250), name, email, phone, plan,
+        ...(plan === 'part' ? { course_fee: String(price), balance_due: String(balanceAmount(price)) } : {}),
+      },
     });
-    return json({ keyId: keys.keyId, orderId: order.id, amount: order.amount, currency: order.currency, title });
+    return json({ keyId: keys.keyId, orderId: order.id, amount: order.amount, currency: order.currency, title: label, plan });
   } catch (err) {
     console.error(err);
     return json({ error: 'order_failed' }, 502);
