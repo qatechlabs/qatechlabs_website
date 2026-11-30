@@ -30,9 +30,9 @@ const recordings = [
   </section>
 
   <section class="container-x py-14">
-    <div class="grid gap-6">
+    <div class="grid gap-6" data-batch-list>
       {upcoming.map((b) => (
-        <article class="card md:flex md:items-center md:justify-between md:gap-8">
+        <article data-starts={b.starts} class="card md:flex md:items-center md:justify-between md:gap-8">
           <div class="flex gap-5">
             <div class="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-surface text-white">
               <span class="text-2xl font-extrabold">{new Date(b.starts).getDate()}</span>
@@ -52,6 +52,7 @@ const recordings = [
           </div>
         </article>
       ))}
+      <p class="card text-sm text-muted" data-batch-empty hidden={upcoming.length > 0}>New batch dates are being planned. <a href="/contact?intent=waitlist" class="font-semibold text-lab-300 hover:underline">Join the waitlist</a> and we will tell you first.</p>
     </div>
     <p class="mt-8 text-sm text-dim">Do not see a time that works? <a href="/contact" class="font-semibold text-lab-300 hover:underline">Tell us your timezone</a> and we will plan the next batch around demand.</p>
   </section>

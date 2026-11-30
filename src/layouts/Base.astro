@@ -97,6 +97,15 @@ const graph = [
     {site.chatEnabled && <ChatWidget />}
     <Cursor />
     <script>
+      // Pages are built ahead of time, so hide any batch whose start date has passed
+      // since the last deploy (elements carry data-starts="YYYY-MM-DD").
+      const today = new Date().toISOString().slice(0, 10);
+      document.querySelectorAll<HTMLElement>('[data-starts]').forEach((el) => {
+        if ((el.dataset.starts ?? '') < today) el.remove();
+      });
+      document.querySelectorAll<HTMLElement>('[data-batch-list]').forEach((list) => {
+        if (!list.querySelector('[data-starts]')) list.querySelector<HTMLElement>('[data-batch-empty]')?.removeAttribute('hidden');
+      });
       const io = new IntersectionObserver((entries) => {
         for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       }, { rootMargin: '0px 0px -8% 0px' });
