@@ -102,7 +102,7 @@ export const batches = [
   {
     course: 'playwright-typescript-automation',
     title: 'Playwright + TypeScript Automation (Live, Weekday)',
-    starts: '2026-11-24',
+    starts: '2026-12-07',
     schedule: 'Mon to Thu, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
     duration: '12 weeks',
     mode: 'Live online + recordings',
