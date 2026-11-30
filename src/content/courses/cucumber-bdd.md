@@ -4,7 +4,7 @@ shortTitle: "Cucumber BDD"
 summary: "Write living specifications in Gherkin and automate them with Cucumber, Java and Selenium, the way BDD teams actually work."
 level: "Intermediate"
 duration: "6 weeks, live"
-price: 12000
+price: 18500
 order: 6
 tools: ["Cucumber", "Gherkin", "Java", "Selenium", "TestNG / JUnit", "Maven"]
 outcomes:
