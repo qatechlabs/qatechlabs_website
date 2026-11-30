@@ -10,7 +10,7 @@ import { stats } from '../config/site';
     {stats.map((s) => (
       <div class="card text-center">
         <dd class="font-display text-4xl font-bold text-ink">
-          <span data-count={s.value} data-suffix={s.suffix ?? ''}>0{s.suffix ?? ''}</span>
+          <span data-count={s.value} data-suffix={s.suffix ?? ''}>{s.value.toLocaleString('en-US')}{s.suffix ?? ''}</span>
         </dd>
         <dt class="mt-2 text-sm text-muted">{s.label}</dt>
       </div>

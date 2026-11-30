@@ -117,20 +117,21 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
     </div>
     <div>
       <h2 class="text-xl font-bold text-ink">Upcoming batches</h2>
-      {courseBatches.length ? courseBatches.map((b) => (
-        <div class="card mt-4">
+      <div data-batch-list>
+      {courseBatches.map((b) => (
+        <div class="card mt-4" data-starts={b.starts}>
           <p class="font-semibold text-ink">Starts {fmt(b.starts)}</p>
           <p class="mt-1 text-sm text-muted">{b.schedule}</p>
           <p class="mt-1 text-sm text-muted">{b.duration} · {b.mode}</p>
           <p class="mt-2 text-xs font-semibold text-lab-300">{b.seats} seats</p>
           <a href="#enrol" data-enrol class="btn-dark mt-4 w-full">Reserve a seat</a>
         </div>
-      )) : (
-        <div class="card mt-4">
+      ))}
+        <div class="card mt-4" data-batch-empty hidden={courseBatches.length > 0}>
           <p class="text-sm text-muted">No batch scheduled yet. Join the waitlist and we will tell you first.</p>
           <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}&intent=waitlist`} class="btn-dark mt-4 w-full">Join the waitlist</a>
         </div>
-      )}
+      </div>
       <a href="/batches" class="mt-4 block text-sm font-semibold text-lab-300 hover:underline">See all batches →</a>
     </div>
   </section>
