@@ -4,18 +4,18 @@
  * Opening /courses/<slug>#enrol opens it straight away (used by the Batches page).
  */
 import { formatPrice, site } from '../config/site';
-interface Props { courseId: string; courseTitle: string; shortTitle: string; price: number }
-const { courseId, courseTitle, shortTitle, price } = Astro.props;
-const contactHref = `/contact?course=${encodeURIComponent(shortTitle)}`;
+interface Props { kind?: 'course' | 'resource'; id: string; title: string; shortTitle: string; price: number }
+const { kind = 'course', id, title, shortTitle, price } = Astro.props;
+const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : `/contact?resource=${encodeURIComponent(shortTitle)}`;
 const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base text-ink focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
 ---
 <dialog id="enrol-dialog" class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-glow backdrop:bg-black/70 backdrop:backdrop-blur-sm"
-  data-course={courseId} data-title={courseTitle} data-contact={contactHref} data-name={site.name}>
+  data-kind={kind} data-id={id} data-title={title} data-contact={contactHref} data-name={site.name} data-w3f={site.web3formsKey} data-price={formatPrice(price)}>
   <form id="enrol-form" method="dialog" class="p-6 sm:p-8" novalidate>
     <div class="flex items-start justify-between gap-4">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Enrol</p>
-        <h2 class="mt-1 text-xl font-bold">{courseTitle}</h2>
+        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">{kind === 'course' ? 'Enrol' : 'Buy and download'}</p>
+        <h2 class="mt-1 text-xl font-bold">{title}</h2>
         <p class="mt-1 text-2xl font-extrabold">{formatPrice(price)}</p>
       </div>
       <button type="button" id="enrol-close" class="rounded-full border border-line p-1.5 text-muted hover:text-ink" aria-label="Close">
@@ -36,6 +36,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     <p id="enrol-error" class="mt-4 hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert"></p>
     <button id="enrol-pay" type="submit" class="btn-primary mt-6 w-full">Pay {formatPrice(price)} securely</button>
     <p class="mt-3 text-center text-xs text-dim">UPI, cards, net banking and wallets via Razorpay. {site.payments.currencyNote.split('.')[0]}.</p>
+    <p class="mt-1 text-center text-xs text-dim">If your payment does not go through, we may contact you on WhatsApp or email to help you complete it. <a href="/privacy" class="underline">Privacy</a></p>
     <a href={contactHref} class="mt-2 block text-center text-xs text-lab-300 hover:underline">Have a question first? Talk to us</a>
   </form>
 </dialog>
@@ -47,7 +48,37 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const errorBox = document.getElementById('enrol-error')!;
     const pay = document.getElementById('enrol-pay') as HTMLButtonElement;
     const payLabel = pay.textContent;
-    const { course, title, contact, name: brand } = dialog.dataset;
+    const { kind, id, title, contact, name: brand, w3f, price } = dialog.dataset;
+
+    /**
+     * Follow-up lead: if someone starts a payment and does not finish it, tell the owner.
+     * Email goes through Web3Forms (with a one-tap WhatsApp link to the learner);
+     * /api/lead also sends a WhatsApp alert when the WhatsApp Cloud API is configured.
+     */
+    const sent = new Set<string>();
+    const sendLead = (orderId: string, d: { name: string; email: string; phone: string }, reason: string) => {
+      if (sent.has(orderId)) return;
+      sent.add(orderId);
+      fetch('/api/lead', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ orderId, reason }) }).catch(() => {});
+      if (!w3f) return;
+      const digits = d.phone.replace(/\D/g, '');
+      const wa = `https://wa.me/${digits.length === 10 ? '91' + digits : digits}?text=${encodeURIComponent(`Hi ${d.name.split(' ')[0]}, this is ${brand}. We noticed your payment for "${title}" did not go through. Can we help you complete it?`)}`;
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST', keepalive: true,
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: w3f,
+          subject: `Payment not completed: ${d.name} (${title})`,
+          from_name: 'qatechlabs.com payments',
+          replyto: d.email,
+          Name: d.name, Phone: d.phone, Email: d.email, Item: title, Amount: price,
+          'What happened': reason,
+          'Razorpay order': orderId,
+          'Message them on WhatsApp': wa,
+          Page: location.href,
+        }),
+      }).catch(() => {});
+    };
 
     const showError = (html: string) => { errorBox.innerHTML = html; errorBox.classList.remove('hidden'); };
     const busy = (on: boolean, label = 'Opening secure checkout…') => { pay.disabled = on; pay.textContent = on ? label : payLabel; };
@@ -76,7 +107,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       busy(true);
       try {
         const [res] = await Promise.all([
-          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course, ...details }) }),
+          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id, ...details }) }),
           loadSdk(),
         ]);
         const order = await res.json().catch(() => ({}));
@@ -86,31 +117,46 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
           if (order.error === 'invalid_details') return showError('Please check your name, email and phone number.');
           return showError(`We could not start the payment. Please try again, or <a class="underline" href="${contact}">contact us</a>.`);
         }
+        let paid = false, failure = '';
+        const lead = (why: string) => { if (!paid) sendLead(order.orderId, details, why); };
+        const onLeave = () => lead(failure || 'Left the page during payment');
+        addEventListener('pagehide', onLeave);
         const rzp = new (window as any).Razorpay({
           key: order.keyId,
           order_id: order.orderId,
           amount: order.amount,
           currency: order.currency,
           name: brand,
-          description: order.courseTitle,
+          description: order.title,
           image: `${location.origin}/favicon.svg`,
           prefill: { name: details.name, email: details.email, contact: details.phone },
-          notes: { course },
+          notes: { kind, id },
           theme: { color: '#7c3aed' },
-          modal: { ondismiss: () => busy(false) },
+          modal: { ondismiss: () => { lead(failure || 'Closed the payment window without paying'); removeEventListener('pagehide', onLeave); document.documentElement.classList.remove('rzp-open'); busy(false); if (!dialog.open) dialog.showModal(); } },
           handler: async (r: Record<string, string>) => {
+            paid = true; removeEventListener('pagehide', onLeave);
+            document.documentElement.classList.remove('rzp-open');
+            if (!dialog.open) dialog.showModal();
             busy(true, 'Confirming your payment…');
             const v = await fetch('/api/razorpay/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) })
               .then((x) => x.json()).catch(() => ({ ok: false }));
-            const q = new URLSearchParams({ course: String(title), pid: r.razorpay_payment_id });
-            if (v.ok) location.href = `/payment/success?${q}`;
+            const q = new URLSearchParams({ item: String(title), kind: String(kind), pid: r.razorpay_payment_id });
+            if (v.ok) {
+              try { sessionStorage.setItem('qtl-downloads', JSON.stringify(v.downloads ?? [])); } catch {}
+              location.href = `/payment/success?${q}`;
+            }
             else { busy(false); showError(`We received a response from Razorpay but could not confirm it. Your payment ID is <strong>${r.razorpay_payment_id}</strong>. Please <a class="underline" href="${contact}">contact us</a> with it and we will sort it out.`); }
           },
         });
         rzp.on('payment.failed', (r: any) => {
+          failure = `Payment failed: ${r?.error?.description ?? r?.error?.reason ?? 'unknown reason'}`;
           busy(false);
           showError(`Payment failed: ${r?.error?.description ?? 'please try again'}. No money was taken; if it was, it is refunded automatically by your bank.`);
         });
+        // The form is a modal <dialog> in the browser's top layer, which would sit above Razorpay's
+        // checkout. Close it first; it comes back if the checkout is dismissed.
+        dialog.close();
+        document.documentElement.classList.add('rzp-open');
         rzp.open();
       } catch {
         busy(false);

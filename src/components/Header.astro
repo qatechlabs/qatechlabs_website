@@ -6,7 +6,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 <header class="sticky top-0 z-50 border-b border-line/80 bg-base/80 backdrop-blur">
   <div class="container-x flex h-16 items-center justify-between gap-6">
     <Logo />
-    <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
+    <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
+      <span class="glass-pill" aria-hidden="true"></span>
       {nav.map((item) => {
         const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
         return (
@@ -14,20 +15,22 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             href={item.href}
             target={item.external ? '_blank' : undefined}
             rel={item.external ? 'noopener' : undefined}
-            class={`rounded-md px-3 py-2 text-sm font-medium transition ${active ? 'text-ink bg-surface-2' : 'text-muted hover:text-ink hover:bg-white/5'}`}
+            data-active={active ? '' : undefined}
+            aria-current={active ? 'page' : undefined}
+            class={`glass-tab relative z-10 rounded-full px-3 py-2 text-sm font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
           >{item.label}{item.external && <span class="ml-1 text-slate-400" aria-hidden="true">↗</span>}</a>
         );
       })}
     </nav>
-    <div class="hidden items-center gap-3 lg:flex">
+    <div class="hidden items-center gap-3 xl:flex">
       <a href="/contact" class="text-sm font-medium text-muted hover:text-ink">Contact</a>
       <a href="/courses" class="btn-primary !py-2">Join a batch</a>
     </div>
-    <button id="menu-btn" class="rounded-md p-2 text-ink lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+    <button id="menu-btn" class="rounded-md p-2 text-ink xl:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
       <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
   </div>
-  <div id="mobile-menu" class="hidden border-t border-line bg-surface lg:hidden">
+  <div id="mobile-menu" class="hidden border-t border-line bg-surface xl:hidden">
     <nav class="container-x flex flex-col py-3" aria-label="Mobile">
       {nav.map((item) => (
         <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined} class="rounded-md px-3 py-3 text-base font-medium text-ink hover:bg-white/5">{item.label}</a>
@@ -37,7 +40,71 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     </nav>
   </div>
 </header>
+<style is:global>
+  /* Liquid glass pill that glides and stretches between the menu tabs */
+  .glass-pill {
+    position: absolute; top: 50%; left: 0; right: 100%; height: 2.25rem; translate: 0 -50%; border-radius: 9999px; opacity: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05) 45%, rgb(139 92 246 / .12));
+    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / .16);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -6px 12px -8px rgb(34 211 238 / .45), 0 8px 24px -10px rgb(139 92 246 / .6);
+    transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s, scale .3s;
+  }
+  .glass-pill::before { /* moving specular highlight */
+    content: ''; position: absolute; inset: 1px; border-radius: inherit;
+    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, rgb(255 255 255 / .35), transparent 60%);
+    transition: background .2s linear;
+  }
+  .glass-pill.on { opacity: 1; }
+  .glass-pill.squish { scale: 1.04 .92; }
+  .glass-pill.instant { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .glass-pill { transition: opacity .2s; } .glass-pill.squish { scale: 1; } }
+</style>
 <script>
+  const navEl = document.getElementById('main-nav');
+  const pill = navEl?.querySelector<HTMLElement>('.glass-pill');
+  if (navEl && pill) {
+    const tabs = [...navEl.querySelectorAll<HTMLElement>('.glass-tab')];
+    const active = tabs.find((t) => t.hasAttribute('data-active')) ?? null;
+    const KEY = 'qtl-nav-pill';
+    let cur: { l: number; r: number } | null = null;
+    const edges = (el: HTMLElement) => ({ l: el.offsetLeft, r: navEl.offsetWidth - el.offsetLeft - el.offsetWidth });
+    const place = (to: { l: number; r: number }, instant = false) => {
+      pill.classList.toggle('instant', instant);
+      // Liquid stretch: the leading edge moves fast, the trailing edge catches up.
+      const right = !cur || to.l >= cur.l;
+      pill.style.setProperty('--l', right ? '.55s' : '.3s');
+      pill.style.setProperty('--r', right ? '.3s' : '.55s');
+      pill.style.left = `${to.l}px`; pill.style.right = `${to.r}px`;
+      if (!instant && cur && (cur.l !== to.l)) { pill.classList.add('squish'); setTimeout(() => pill.classList.remove('squish'), 260); }
+      cur = to; pill.classList.add('on');
+      if (instant) { void pill.offsetWidth; pill.classList.remove('instant'); }
+    };
+    const rest = () => { if (active) place(edges(active)); else pill.classList.remove('on'); };
+
+    // On page load, glide from the tab you were on to the tab you opened.
+    let from: { l: number; r: number } | null = null;
+    try { from = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch {}
+    const start = () => {
+      if (!navEl.offsetWidth) return;                       // hidden on mobile
+      if (active) {
+        if (from) { place(from, true); requestAnimationFrame(() => requestAnimationFrame(() => place(edges(active)))); }
+        else place(edges(active), true);
+      }
+    };
+    (document.fonts?.ready ?? Promise.resolve()).then(start);
+
+    tabs.forEach((t) => {
+      t.addEventListener('pointerenter', () => place(edges(t)));
+      t.addEventListener('focus', () => place(edges(t)));
+      t.addEventListener('pointermove', (e) => { const r = t.getBoundingClientRect(); pill.style.setProperty('--gx', `${((e.clientX - r.left) / r.width) * 100}%`); }, { passive: true });
+    });
+    navEl.addEventListener('pointerleave', rest);
+    navEl.addEventListener('focusout', (e) => { if (!navEl.contains(e.relatedTarget as Node)) rest(); });
+    addEventListener('pagehide', () => { try { if (active && navEl.offsetWidth) sessionStorage.setItem(KEY, JSON.stringify(edges(active))); else sessionStorage.removeItem(KEY); } catch {} });
+    addEventListener('resize', () => { if (active && navEl.offsetWidth) place(edges(active), true); });
+  }
+
   const btn = document.getElementById('menu-btn');
   const menu = document.getElementById('mobile-menu');
   btn?.addEventListener('click', () => {

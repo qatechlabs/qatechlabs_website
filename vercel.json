@@ -1,5 +1,13 @@
 {
   "framework": "astro",
   "cleanUrls": true,
-  "trailingSlash": false
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "qatechlabs.com" }],
+      "destination": "https://www.qatechlabs.com/:path*",
+      "permanent": true
+    }
+  ]
 }

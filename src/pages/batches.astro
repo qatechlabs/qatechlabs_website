@@ -22,10 +22,10 @@ const recordings = [
   { title: 'Reading a k6 report: p95, throughput and what to say to your PM', meta: 'Performance · 38 min' },
 ];
 ---
-<Base title="Upcoming batches and free recordings" description="Dates and schedules for the next live QA Tech Labs batches, plus free full-length recordings from past sessions.">
+<Base title="Upcoming batches" seoTitle="Upcoming Live Software Testing Batches | QA Tech Labs" description="Start dates, timings and fees for the next live QA Tech Labs batches in manual testing, Selenium, Playwright, API testing and Cucumber BDD. Book a free demo class.">
   <section class="bg-surface-2 py-16">
     <div class="container-x">
-      <SectionHeading eyebrow="Batches" title="Upcoming live batches" subtitle="All sessions are live online and recorded. Times are shown in IST with a US equivalent where useful. Seats are capped so everyone gets code reviewed." />
+      <SectionHeading level={1} eyebrow="Batches" title="Upcoming live batches" subtitle="All sessions are live online and recorded. Times are shown in IST with a US equivalent where useful. Seats are capped so everyone gets code reviewed." />
     </div>
   </section>
 
@@ -56,7 +56,7 @@ const recordings = [
     <p class="mt-8 text-sm text-dim">Do not see a time that works? <a href="/contact" class="font-semibold text-lab-300 hover:underline">Tell us your timezone</a> and we will plan the next batch around demand.</p>
   </section>
 
-  <section id="recordings" class="bg-surface py-16 text-white sm:py-20">
+  {site.recordingsUrl && <section id="recordings" class="bg-surface py-16 text-white sm:py-20">
     <div class="container-x">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading dark eyebrow="Free recordings" title="Watch full sessions, free" subtitle="Complete recordings from past batches. No sign-up, no trailer, the whole session. New ones are added after every batch." />
@@ -77,6 +77,6 @@ const recordings = [
       </ul>
       <p class="mt-8 text-sm text-slate-400">Recordings for the full course, with the project files and code reviews, are included when you join a batch.</p>
     </div>
-  </section>
+  </section>}
   <CTA />
 </Base>

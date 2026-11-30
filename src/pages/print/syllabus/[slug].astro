@@ -1,0 +1,106 @@
+---
+/**
+ * Print-ready syllabus. Not linked in the nav; `npm run pdfs` turns each of
+ * these pages into public/downloads/syllabus/<slug>.pdf.
+ */
+import { getCollection } from 'astro:content';
+import { site, formatPrice } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const courses = await getCollection('courses');
+  return courses.map((c) => ({ params: { slug: c.id }, props: { course: c } }));
+}
+const { course } = Astro.props;
+const d = course.data;
+const url = `${site.url}/courses/${course.id}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <title>{d.title} | Syllabus | {site.name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page { size: A4; margin: 16mm 14mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 10.5pt/1.5 Inter, system-ui, sans-serif; color: #1e1b2e; background: #fff; }
+    h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; margin: 0; }
+    .brand { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #7c3aed; padding-bottom: 10px; }
+    .brand .name { display: flex; align-items: center; gap: 8px; font: 700 15pt 'Space Grotesk', sans-serif; }
+    .brand img { width: 28px; height: 28px; }
+    .brand .contact { text-align: right; font-size: 8.5pt; color: #5b5675; }
+    .eyebrow { margin-top: 18px; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0891b2; }
+    h1 { margin-top: 4px; font-size: 20pt; line-height: 1.2; }
+    .summary { margin-top: 8px; color: #3f3a56; }
+    .facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+    .fact { border: 1px solid #e4e0f2; border-radius: 8px; padding: 8px 10px; }
+    .fact b { display: block; font-size: 11.5pt; }
+    .fact span { font-size: 8pt; color: #5b5675; text-transform: uppercase; letter-spacing: .05em; }
+    h2 { margin-top: 20px; font-size: 13pt; color: #4c1d95; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5b5675; border-bottom: 2px solid #e4e0f2; padding: 6px 8px; }
+    td { vertical-align: top; border-bottom: 1px solid #eeeaf8; padding: 8px; }
+    tr { page-break-inside: avoid; }
+    td.n { width: 30px; font-weight: 700; color: #7c3aed; }
+    td.h { width: 60px; text-align: right; font-weight: 600; white-space: nowrap; }
+    td ul { margin: 4px 0 0; padding-left: 16px; color: #3f3a56; }
+    td li { margin: 1px 0; }
+    tr.total td { font-weight: 700; border-bottom: none; border-top: 2px solid #e4e0f2; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .cols ul { margin: 6px 0 0; padding-left: 16px; }
+    .footer { margin-top: 22px; padding: 12px 14px; border-radius: 10px; background: #f5f3ff; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; font-size: 9pt; page-break-inside: avoid; }
+    .footer b { color: #4c1d95; }
+  </style>
+</head>
+<body>
+  <header class="brand">
+    <div class="name"><img src="/favicon.svg" alt="" />{site.name}</div>
+    <div class="contact">{site.url.replace('https://', '')}<br />{site.email} · WhatsApp {site.phone}</div>
+  </header>
+
+  <p class="eyebrow">Course syllabus</p>
+  <h1>{d.title}</h1>
+  <p class="summary">{d.summary}</p>
+
+  <div class="facts">
+    <div class="fact"><span>Duration</span><b>{d.duration.replace(', live', '')}</b></div>
+    <div class="fact"><span>Live sessions</span><b>{d.sessions}</b></div>
+    <div class="fact"><span>Total hours</span><b>{d.hours}</b></div>
+    <div class="fact"><span>Level</span><b>{d.level}</b></div>
+    <div class="fact"><span>Fee</span><b>{formatPrice(d.price)}</b></div>
+  </div>
+  <p class="summary" style="font-size:9pt">Schedule: {d.schedule}. Live online, every session recorded with lifetime access.</p>
+
+  <h2>Modules</h2>
+  <table>
+    <thead><tr><th>#</th><th>Module and topics</th><th style="text-align:right">Hours</th></tr></thead>
+    <tbody>
+      {d.modules.map((m, i) => (
+        <tr>
+          <td class="n">{String(i + 1).padStart(2, '0')}</td>
+          <td><strong>{m.title}</strong><ul>{m.topics.map((t) => <li>{t}</li>)}</ul></td>
+          <td class="h">{m.hours} hrs</td>
+        </tr>
+      ))}
+      <tr class="total"><td></td><td>Total</td><td class="h">{d.hours} hrs</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cols">
+    <section>
+      <h2>What you will be able to do</h2>
+      <ul>{d.outcomes.map((o) => <li>{o}</li>)}</ul>
+    </section>
+    <section>
+      <h2>Tools you will use</h2>
+      <ul>{d.tools.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  </div>
+
+  <div class="footer">
+    <div><b>Enrol online:</b> {url.replace('https://', '')}<br />Pay securely with UPI, cards or net banking via Razorpay.</div>
+    <div style="text-align:right"><b>Questions?</b> {site.founder}<br />{site.founderEmail} · WhatsApp {site.phone}</div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,30 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../config/site';
+import Grievance from '../components/Grievance.astro';
+---
+<Legal title="Delivery policy" description="How QA Tech Labs delivers live courses and digital downloads after payment. No physical goods are shipped." updated="13 November 2026">
+  <p>{site.name} sells online courses and digital files only. <strong>No physical goods are shipped.</strong></p>
+
+  <h2>Live courses</h2>
+  <ul>
+    <li>Your seat is confirmed immediately after a successful payment, and Razorpay emails your receipt.</li>
+    <li>Within 1 working day we send your batch details, schedule and joining link by email and WhatsApp to the contact details you entered at checkout.</li>
+    <li>Live sessions take place online on the dates shown for your batch. Recordings are shared after each session.</li>
+  </ul>
+
+  <h2>Premium downloads</h2>
+  <ul>
+    <li>Download buttons appear on screen immediately after a successful payment.</li>
+    <li>Download links work for 30 days. Save your files when you receive them.</li>
+    <li>If the download does not start or you lose the link, email <a href={`mailto:${site.email}`}>{site.email}</a> with your Razorpay payment ID and we send the files within 1 working day.</li>
+  </ul>
+
+  <h2>Free resources</h2>
+  <p>Free cheat sheets, checklists and guides can be read online and downloaded as PDFs straight away, with no sign-up.</p>
+
+  <Grievance />
+
+  <h2>Questions</h2>
+  <p>Email <a href={`mailto:${site.email}`}>{site.email}</a> or WhatsApp {site.phone}.</p>
+</Legal>

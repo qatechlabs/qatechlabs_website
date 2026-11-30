@@ -1,0 +1,71 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Grievance from '../components/Grievance.astro';
+import { site } from '../config/site';
+const domain = site.url.replace('https://', '');
+const l = site.legal;
+---
+<Legal title="Privacy policy" description="How QA Tech Labs collects, uses and protects your personal data, and your rights under India's Digital Personal Data Protection Act, 2023." updated="13 November 2026">
+  <p>{l.entity}, {l.address} ("{site.name}", "we") respects your privacy. This notice explains what personal data we collect on {domain}, why, who processes it for us, how long we keep it, and your rights. We act as the <strong>Data Fiduciary</strong> under the Digital Personal Data Protection Act, 2023 ("DPDP Act") and the Digital Personal Data Protection Rules, 2025, and follow the reasonable security practices expected under the Information Technology Act, 2000.</p>
+
+  <h2>1. What we collect</h2>
+  <ul>
+    <li><strong>Enrolment and purchases:</strong> name, email, phone number, what you bought and your Razorpay payment ID. Card, UPI and bank details are entered on Razorpay's secure checkout; we never see or store them.</li>
+    <li><strong>Contact form, demo class and blog submissions:</strong> what you type, such as name, email, phone, message, post text and optional profile links.</li>
+    <li><strong>WhatsApp and email:</strong> messages you send us.</li>
+    <li><strong>Usage data:</strong> anonymous page views, device and browser type through privacy-friendly analytics (Vercel Web Analytics), without cookies that track you across sites.</li>
+  </ul>
+  <p>We do not collect sensitive data such as health, financial account or biometric information.</p>
+
+  <h2>2. Why we use it (purpose and legal basis)</h2>
+  <ul>
+    <li>To enrol you, send batch details and joining links, deliver downloads and issue receipts: <em>performing your purchase, with your consent at checkout</em>.</li>
+    <li>To contact you on WhatsApp, phone or email if a payment you started does not complete, so we can help you finish it: <em>your consent when you submit the payment form</em>.</li>
+    <li>To answer your questions, arrange demo classes and review blog submissions: <em>your consent when you submit the form</em>.</li>
+    <li>To keep payment and tax records: <em>legal obligation</em>.</li>
+    <li>To understand which pages help learners and keep the site secure: <em>legitimate use permitted by law</em>, using anonymous data.</li>
+  </ul>
+  <p>We use your data only for these purposes. We do not sell it, and we do not send marketing messages without your consent. You can withdraw consent at any time (see section 6); this does not affect anything done before you withdrew it.</p>
+
+  <h2>3. Who processes it for us</h2>
+  <p>We share data only with service providers (Data Processors) who need it to run the service, under their own security controls:</p>
+  <ul>
+    <li><strong>Razorpay Software Private Limited</strong>, India: payments</li>
+    <li><strong>Vercel Inc.</strong>: website hosting and anonymous analytics</li>
+    <li><strong>Web3Forms</strong>: delivers form submissions to our inbox</li>
+    <li><strong>Our email provider and WhatsApp (Meta)</strong>: communication</li>
+  </ul>
+  <p>Some of these providers store data on servers outside India. Such transfers are allowed under the DPDP Act except to countries restricted by the Government of India, and we will follow any such restriction. We may also disclose data when required by law or a lawful order.</p>
+
+  <h2>4. How long we keep it</h2>
+  <ul>
+    <li>Payment, invoice and enrolment records: as long as required by tax and accounting law (generally 8 years).</li>
+    <li>Enquiries, demo requests and unpublished blog submissions: up to 2 years after our last contact, then deleted.</li>
+    <li>When you withdraw consent or ask us to delete your data, we delete it unless the law requires us to keep it.</li>
+  </ul>
+
+  <h2>5. How we protect it</h2>
+  <p>The site uses HTTPS everywhere. Access to learner data is limited to the founder and the services above. Premium download links are signed and expire. If a personal data breach occurs, we will inform affected users and the Data Protection Board of India as required by the DPDP Rules.</p>
+
+  <h2>6. Your rights</h2>
+  <p>Under the DPDP Act you can:</p>
+  <ul>
+    <li>ask for a summary of the personal data we hold about you and how it is used, and who we shared it with;</li>
+    <li>ask us to correct, complete or update it;</li>
+    <li>ask us to erase it, or withdraw your consent;</li>
+    <li>nominate another person to exercise your rights if you die or become unable to;</li>
+    <li>raise a grievance with us, and if you are not satisfied with our answer, complain to the Data Protection Board of India.</li>
+  </ul>
+  <p>Email <a href={`mailto:${l.grievanceEmail}`}>{l.grievanceEmail}</a> to use any of these rights. We reply within 30 days. Learners in the UK and EU can also exercise their UK GDPR and EU GDPR rights through the same email.</p>
+
+  <h2>7. Children</h2>
+  <p>Our courses are meant for adults. We do not knowingly collect personal data of anyone under 18 without verifiable consent from a parent or guardian. If you believe a child has given us data without that consent, contact us and we will delete it.</p>
+
+  <h2>8. Cookies and local storage</h2>
+  <p>The site uses only what is needed to work, such as remembering your payment step or a blog draft in your own browser. We do not use advertising or cross-site tracking cookies.</p>
+
+  <h2>9. Changes to this policy</h2>
+  <p>We may update this policy. The date at the top shows the latest version, and we will tell enrolled learners about significant changes by email.</p>
+
+  <Grievance />
+</Legal>

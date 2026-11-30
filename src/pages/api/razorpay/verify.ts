@@ -1,10 +1,12 @@
 /**
  * POST /api/razorpay/verify
  * Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
- * Confirms the payment really came from Razorpay before we show the success page.
+ * Confirms the payment really came from Razorpay. For a premium resource it
+ * also returns a signed download link (valid 30 days).
  */
 import type { APIRoute } from 'astro';
-import { json, razorpayKeys, verifySignature } from '../../../lib/razorpay';
+import { getEntry } from 'astro:content';
+import { fetchOrder, json, razorpayKeys, signDownload, verifySignature } from '../../../lib/razorpay';
 
 export const prerender = false;
 
@@ -27,5 +29,24 @@ export const POST: APIRoute = async ({ request }) => {
     console.error('Razorpay signature mismatch', { orderId, paymentId });
     return json({ ok: false, error: 'signature_mismatch' }, 400);
   }
-  return json({ ok: true, paymentId });
+
+  // What was bought comes from the order Razorpay holds, not from the browser.
+  let downloads: { label: string; url: string }[] = [];
+  try {
+    const order = await fetchOrder(keys, orderId);
+    if (order.notes?.kind === 'resource') {
+      const res = await getEntry('resources', order.notes.item_id);
+      if (res) {
+        const files = [{ f: `${res.id}.pdf`, label: 'Download PDF' }];
+        if (res.data.bundle) files.push({ f: res.data.bundle, label: `Download ${res.data.bundle.split('.').pop()?.toUpperCase()} file` });
+        downloads = files.map((x) => ({
+          label: x.label,
+          url: `/api/download?t=${signDownload(keys.keySecret, { r: res.id, f: x.f, p: paymentId })}`,
+        }));
+      }
+    }
+  } catch (err) {
+    console.error(err);
+  }
+  return json({ ok: true, paymentId, downloads });
 };

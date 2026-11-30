@@ -1,3 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /payment/
+Disallow: /print/
+
 Sitemap: https://www.qatechlabs.com/sitemap-index.xml

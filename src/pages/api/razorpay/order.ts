@@ -1,8 +1,9 @@
 /**
  * POST /api/razorpay/order
- * Body: { course, name, email, phone }
- * Creates a Razorpay order for the course. The amount always comes from the
- * course markdown on the server, never from the browser.
+ * Body: { kind: 'course' | 'resource', id, name, email, phone }
+ * (older clients may send { course } instead of kind/id)
+ * Creates a Razorpay order. The amount always comes from the content files on
+ * the server, never from the browser.
  */
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
@@ -23,7 +24,8 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'bad_request' }, 400);
   }
 
-  const courseId = clean(body.course, 80);
+  const kind = body.kind === 'resource' ? 'resource' : 'course';
+  const id = clean(body.id ?? body.course, 80);
   const name = clean(body.name);
   const email = clean(body.email);
   const phone = clean(body.phone, 20);
@@ -31,22 +33,26 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'invalid_details' }, 400);
   }
 
-  const course = courseId ? await getEntry('courses', courseId) : undefined;
-  if (!course) return json({ error: 'unknown_course' }, 404);
+  let title: string, price: number;
+  if (kind === 'course') {
+    const course = id ? await getEntry('courses', id) : undefined;
+    if (!course) return json({ error: 'unknown_item' }, 404);
+    title = course.data.title;
+    price = course.data.price;
+  } else {
+    const res = id ? await getEntry('resources', id) : undefined;
+    if (!res || res.data.access !== 'paid' || !res.data.price) return json({ error: 'unknown_item' }, 404);
+    title = res.data.title;
+    price = res.data.price;
+  }
 
   try {
     const order = await createOrder(keys, {
-      amount: Math.round(course.data.price * 100),
-      receipt: `${course.id}-${Date.now()}`.slice(0, 40),
-      notes: { course: course.data.title, course_id: course.id, name, email, phone },
+      amount: Math.round(price * 100),
+      receipt: `${id}-${Date.now()}`.slice(0, 40),
+      notes: { kind, item_id: id, item: title.slice(0, 250), name, email, phone },
     });
-    return json({
-      keyId: keys.keyId,
-      orderId: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      courseTitle: course.data.title,
-    });
+    return json({ keyId: keys.keyId, orderId: order.id, amount: order.amount, currency: order.currency, title });
   } catch (err) {
     console.error(err);
     return json({ error: 'order_failed' }, 502);

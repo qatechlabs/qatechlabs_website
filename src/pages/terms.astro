@@ -1,0 +1,84 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Grievance from '../components/Grievance.astro';
+import { site } from '../config/site';
+const domain = site.url.replace('https://', '');
+const l = site.legal;
+---
+<Legal title="Terms and conditions" description="Terms for using the QA Tech Labs website, live courses, free resources and premium downloads, under the laws of India." updated="13 November 2026">
+  <p>These terms and conditions ("terms") govern your use of {domain} (the "site") and any course, resource or service you buy from {l.entity}, {l.address} ("{site.name}", "we", "us"). By using the site or making a purchase you agree to these terms, our <a href="/privacy">privacy policy</a>, <a href="/refund-policy">refund and cancellation policy</a> and <a href="/delivery-policy">delivery policy</a>. If you do not agree, please do not use the site.</p>
+  <p>This document is an electronic record under the Information Technology Act, 2000 and the rules made under it, and does not need a physical or digital signature.</p>
+
+  <h2>1. Who can buy</h2>
+  <ul>
+    <li>You must be at least 18 years old and able to enter a binding contract under the Indian Contract Act, 1872. Learners under 18 may enrol only through a parent or guardian, who accepts these terms on their behalf.</li>
+    <li>You agree to give accurate name, email and phone details at checkout, because we use them to deliver your course or files.</li>
+  </ul>
+
+  <h2>2. Courses</h2>
+  <ul>
+    <li>Course content, schedules, duration and fees are described on each course page and in its syllabus PDF. We may adjust topics or their order to keep content current, without reducing the total live hours.</li>
+    <li>Live sessions are delivered online. You need a stable internet connection and a computer that can run the tools listed for the course.</li>
+    <li>Recordings, slides and code are for your personal learning. Do not share them, or your joining links or login access, with anyone else.</li>
+    <li>Your seat is confirmed once payment succeeds. If a batch start date changes, we tell you in advance by email or WhatsApp, and the <a href="/refund-policy">refund policy</a> explains your options.</li>
+    <li>We do not guarantee a job, salary, certification or interview outcome. We teach skills and help you prepare; results depend on your effort and the job market.</li>
+  </ul>
+
+  <h2>3. Prices and payment</h2>
+  <ul>
+    <li>All prices are in Indian Rupees (INR) and shown before you pay. {l.gstin ? `Prices include GST (GSTIN ${l.gstin}).` : 'Applicable taxes, if any, are shown at checkout.'} There are no hidden charges.</li>
+    <li>Payments are processed by Razorpay Software Private Limited, a payment aggregator authorised by the Reserve Bank of India. We never see or store your card, UPI or bank details.</li>
+    <li>EMI and Pay Later options, where shown, are offered by your bank or lender through Razorpay and are subject to their own terms.</li>
+    <li>If a payment fails or is debited twice, see the <a href="/refund-policy">refund policy</a>.</li>
+  </ul>
+
+  <h2>4. Cancellations and refunds</h2>
+  <p>Refunds follow our <a href="/refund-policy">refund and cancellation policy</a>. Nothing in these terms limits your rights under the Consumer Protection Act, 2019.</p>
+
+  <h2>5. Free and premium resources</h2>
+  <ul>
+    <li>Free resources may be downloaded, printed and shared with credit to {site.name}. Do not sell them or republish them as your own.</li>
+    <li>Premium resources are licensed to the buyer for personal use (or use within your own team for the framework starter). Do not resell, publish or share the files.</li>
+    <li>News summaries on the site link to their original publishers. Those articles belong to their owners, and we are not responsible for third-party content.</li>
+  </ul>
+
+  <h2>6. Community blog posts</h2>
+  <ul>
+    <li>When you submit a post you confirm it is your own work and does not include confidential information from any employer or client, or anything unlawful, defamatory or infringing.</li>
+    <li>You keep ownership of your post and give us a non-exclusive, royalty-free right to publish, edit for clarity and promote it on our site and channels with your name.</li>
+    <li>We may decline or remove any submission. To report content on the site that you believe is unlawful or infringes your rights, contact the Grievance Officer below.</li>
+  </ul>
+
+  <h2>7. Acceptable use</h2>
+  <p>Do not misuse the site: no attempts to break its security, scrape it at scale, send spam through our forms, impersonate others, or upload harmful or unlawful content. Our security checklists are for testing systems you are authorised to test.</p>
+
+  <h2>8. Intellectual property</h2>
+  <p>The site design, course materials, recordings, logos and text are owned by {site.name} and protected under the Copyright Act, 1957 and other laws, unless stated otherwise. Third-party names (such as Selenium, Playwright, Postman, Razorpay) belong to their owners and are used only to describe what we teach.</p>
+
+  <h2>9. Disclaimers and liability</h2>
+  <ul>
+    <li>We provide the site and free materials in good faith and "as is". We work to keep them accurate but cannot promise they are free of errors.</li>
+    <li>To the extent the law allows, our total liability for any claim relating to a purchase is limited to the amount you paid us for that course or resource. We are not liable for indirect or consequential loss.</li>
+    <li>Nothing in these terms excludes liability that cannot be excluded under Indian law.</li>
+  </ul>
+
+  <h2>10. Indemnity</h2>
+  <p>You agree to compensate us for losses caused by your breach of these terms, such as sharing paid course materials or submitting content that infringes someone else's rights.</p>
+
+  <h2>11. Events beyond our control</h2>
+  <p>We are not responsible for delays or failures caused by events beyond our reasonable control, such as internet or power outages, natural disasters or government action. If a live session is affected, we reschedule it or share a recording.</p>
+
+  <h2>12. Changes to these terms</h2>
+  <p>We may update these terms. The date at the top shows the latest version. Purchases are governed by the terms in force when you paid.</p>
+
+  <h2>13. Governing law and disputes</h2>
+  <p>These terms are governed by the laws of India. If you have a complaint, please contact our Grievance Officer first so we can try to resolve it. Subject to your rights to approach a Consumer Commission under the Consumer Protection Act, 2019, the courts at Hyderabad, Telangana have exclusive jurisdiction.</p>
+
+  <h2>14. Severability</h2>
+  <p>If any part of these terms is found invalid, the rest stays in force.</p>
+
+  <Grievance />
+
+  <h2>Contact</h2>
+  <p>{l.entity}, {l.address}. Email <a href={`mailto:${site.email}`}>{site.email}</a> · WhatsApp {site.phone}.</p>
+</Legal>

@@ -1,0 +1,70 @@
+---
+/**
+ * Print-ready resource. `npm run pdfs` turns these into PDFs.
+ * Premium resources are only generated when PDF_BUILD=1 (the PDF script sets
+ * it), so their full text never ends up in the public site.
+ */
+import { getCollection, render } from 'astro:content';
+import { site } from '../../../config/site';
+
+export async function getStaticPaths() {
+  const includePaid = process.env.PDF_BUILD === '1';
+  const all = await getCollection('resources', (r) => includePaid || r.data.access === 'free');
+  return all.map((r) => ({ params: { slug: r.id }, props: { resource: r } }));
+}
+const { resource } = Astro.props;
+const d = resource.data;
+const { Content } = await render(resource);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="robots" content="noindex" />
+  <meta name="qtl-access" content={d.access} />
+  <title>{d.title} | {site.name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style is:global>
+    @page { size: A4; margin: 15mm 14mm 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 10.5pt/1.55 Inter, system-ui, sans-serif; color: #1e1b2e; }
+    h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; line-height: 1.25; }
+    .brand { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #7c3aed; padding-bottom: 10px; }
+    .brand .name { display: flex; align-items: center; gap: 8px; font: 700 14pt 'Space Grotesk', sans-serif; }
+    .brand img { width: 26px; height: 26px; }
+    .brand .meta { text-align: right; font-size: 8.5pt; color: #5b5675; }
+    .eyebrow { margin: 16px 0 0; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0891b2; }
+    h1 { margin: 4px 0 6px; font-size: 21pt; }
+    .lead { margin: 0 0 8px; color: #3f3a56; font-size: 11pt; }
+    article h2 { margin: 20px 0 6px; font-size: 13.5pt; color: #4c1d95; border-bottom: 1px solid #e4e0f2; padding-bottom: 3px; page-break-after: avoid; }
+    article h3 { margin: 14px 0 4px; font-size: 11.5pt; page-break-after: avoid; }
+    article p { margin: 6px 0; }
+    article ul, article ol { margin: 6px 0; padding-left: 18px; }
+    article li { margin: 2px 0; }
+    code { font: 9pt 'JetBrains Mono', monospace; background: #f3f0fb; padding: 1px 4px; border-radius: 4px; }
+    pre { background: #16131f; color: #e9e6f5; padding: 10px 12px; border-radius: 8px; overflow: hidden; white-space: pre-wrap; page-break-inside: avoid; }
+    pre code { background: none; padding: 0; color: inherit; font-size: 8.5pt; }
+    pre, pre code, .astro-code { white-space: pre-wrap !important; overflow-wrap: anywhere; overflow: visible !important; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 9.5pt; page-break-inside: auto; }
+    th { text-align: left; background: #f5f3ff; color: #4c1d95; }
+    th, td { border: 1px solid #e4e0f2; padding: 5px 7px; vertical-align: top; }
+    tr { page-break-inside: avoid; }
+    blockquote { margin: 8px 0; padding: 6px 12px; border-left: 3px solid #06b6d4; background: #f0fdff; color: #134e4a; }
+    .footer { margin-top: 24px; padding: 10px 12px; border-radius: 8px; background: #f5f3ff; font-size: 9pt; page-break-inside: avoid; }
+  </style>
+</head>
+<body>
+  <header class="brand">
+    <div class="name"><img src="/favicon.svg" alt="" />{site.name}</div>
+    <div class="meta">{d.type} · {d.topic}<br />{site.url.replace('https://', '')}</div>
+  </header>
+  <p class="eyebrow">{d.access === 'paid' ? 'Premium resource' : 'Free resource'}</p>
+  <h1>{d.title}</h1>
+  <p class="lead">{d.description}</p>
+  <article><Content /></article>
+  <div class="footer">
+    <strong>{site.name}</strong>: free QA library, live courses and interview practice. {site.url.replace('https://', '')} · {site.email} · WhatsApp {site.phone}
+    {d.access === 'paid' && <><br />Licensed for personal use by the purchaser. Please do not share or resell.</>}
+  </div>
+</body>
+</html>

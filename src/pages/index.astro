@@ -11,7 +11,7 @@ import Marquee from '../components/Marquee.astro';
 import Stats from '../components/Stats.astro';
 import FAQ from '../components/FAQ.astro';
 import { getCollection } from 'astro:content';
-import { site, batches } from '../config/site';
+import { site, batches, whatsappLink } from '../config/site';
 
 const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
 const featured = courses.filter((c) => c.data.featured).slice(0, 3);
@@ -21,7 +21,7 @@ const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numer
 
 const pillars = [
   { icon: 'book', title: 'The QA Library', body: 'Free, structured guides on every testing discipline plus AI for testers. Start anywhere, follow a path.', href: '/library', cta: 'Browse the library' },
-  { icon: 'play', title: 'Free recordings', body: 'Full sessions from past batches, uploaded for anyone to watch. No sign-up wall.', href: '/batches#recordings', cta: 'Watch now' },
+  { icon: 'play', title: 'Free demo class', body: 'Join a live session before you pay, meet the trainer and see how a real class runs.', href: whatsappLink(site.demoMessage), cta: 'Book on WhatsApp', external: true },
   { icon: 'users', title: 'Live courses', body: 'Small live batches where you build a real app and a real framework from scratch, with weekly code review.', href: '/courses', cta: 'See courses' },
   { icon: 'mic', title: 'Interview practice', body: 'Mock interviews, question banks and timed practice at interview.qatechlabs.com.', href: site.interviewUrl, cta: 'Practise', external: true },
 ];
@@ -37,7 +37,7 @@ const topics = [
   { name: 'AI for QA', icon: 'sparkles' },
 ];
 ---
-<Base title={site.name}>
+<Base title={site.name} seoTitle="QA Tech Labs | Software Testing Courses and Free QA Library" description="Live software testing courses in Manual, Selenium with Java, Playwright + TypeScript with AI, API testing and Cucumber BDD, plus a free QA library. 3000+ testers trained.">
   <!-- Hero -->
   <section class="relative overflow-hidden bg-base text-white">
     <CodeRain />
@@ -53,15 +53,16 @@ const topics = [
           </a>
         )}
         <h1 class="mt-6 text-4xl font-bold leading-[1.05] sm:text-5xl lg:text-6xl">
-          Learn QA the way it is <span class="text-gradient">actually done.</span>
+          Become a job-ready QA engineer. <span class="text-gradient">Learn it the way it is actually done.</span>
         </h1>
         <p class="mt-6 max-w-xl text-lg text-muted-strong">
-          A free library, free recordings and live courses for testers at every level. Manual, Selenium with Java, Cucumber BDD, Playwright + TypeScript automation, API, database, performance, and AI for QA. You build a real application and a real framework from scratch, with people who have shipped them.
+          Finish with a working automation framework on your GitHub, interview practice behind you, and the confidence to explain every line of it. Live courses in manual testing, Selenium with Java, Cucumber BDD, Playwright + TypeScript with AI, and API testing, taught by a Quality Engineering Architect with 9+ years in enterprise automation.
         </p>
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="/library" class="btn-primary">Start learning free</a>
-          <a href="/courses" class="btn-ghost-light">Explore live courses</a>
+          <a href="/courses" class="btn-primary">Explore live courses</a>
+          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost-light">Book a free demo class</a>
         </div>
+        <p class="mt-4 text-sm text-dim">Or <a href="/resources" class="text-lab-300 underline-offset-4 hover:underline">start free with 20+ cheat sheets and guides</a>. No sign-up.</p>
       </div>
       <div class="min-w-0 lg:col-span-6">
         <div class="animate-float">
@@ -86,6 +87,30 @@ const topics = [
           <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{p.cta} <span aria-hidden="true">→</span></span>
         </a>
       ))}
+    </div>
+  </section>
+
+  <!-- Meet your trainer -->
+  <section class="relative overflow-hidden bg-surface-2 py-16 sm:py-20">
+    <div class="container-x grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" class="mx-auto aspect-square w-full max-w-xs rounded-3xl border border-line object-cover shadow-glow" />
+      </div>
+      <div class="lg:col-span-8">
+        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Your trainer</p>
+        <h2 class="mt-3 text-3xl font-bold text-ink">{site.founder}</h2>
+        <p class="mt-1 text-muted">Quality Engineering Architect and Senior SDET · 9+ years · Hyderabad</p>
+        <p class="mt-5 max-w-2xl text-muted-strong">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
+        <ul class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">3000+</span><span class="text-muted">testers trained</span></li>
+          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">9+ yrs</span><span class="text-muted">enterprise automation</span></li>
+          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">UK · US · AU</span><span class="text-muted">learners beyond India</span></li>
+        </ul>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href="/about" class="btn-dark">Read Karthik's story</a>
+          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary">Book a free demo class</a>
+        </div>
+      </div>
     </div>
   </section>
 

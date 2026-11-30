@@ -1,0 +1,13 @@
+---
+import { site } from '../config/site';
+const l = site.legal;
+---
+<h2>Grievance Officer</h2>
+<p>In line with the Consumer Protection (E-Commerce) Rules, 2020, the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and the Digital Personal Data Protection Act, 2023, you can raise any complaint about our services, payments, content or your personal data with our Grievance Officer:</p>
+<ul>
+  <li><strong>Name:</strong> {l.grievanceOfficer}</li>
+  <li><strong>Email:</strong> <a href={`mailto:${l.grievanceEmail}`}>{l.grievanceEmail}</a></li>
+  <li><strong>Phone / WhatsApp:</strong> {site.phone} (Monday to Saturday, 10 AM to 6 PM IST)</li>
+  <li><strong>Address:</strong> {l.entity}, {l.address}</li>
+</ul>
+<p>We acknowledge every complaint within 48 hours and resolve it within one month of receiving it. Please include your name, contact details, order or Razorpay payment ID (if any) and a short description of the issue.</p>

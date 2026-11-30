@@ -8,22 +8,44 @@ export const site = {
   description:
     'QA Tech Labs is a free library and live training platform for QA engineers: manual, automation (Playwright + TypeScript), API, database and performance testing, plus AI for testers, interview prep and mock interviews.',
   url: 'https://www.qatechlabs.com',
-  email: 'hello@qatechlabs.com', // TODO: confirm mailbox
+  email: 'support@qatechlabs.com',
+  founderEmail: 'karthik@qatechlabs.com',
+  phone: '+91 99088 55503',
   founder: 'Karthik Kodati',
   interviewUrl: 'https://interview.qatechlabs.com',
+
+  /** Profiles Google should link to this business (schema.org sameAs). Add YouTube/LinkedIn once they exist. */
+  sameAs: ['https://karthik.qatechlabs.com', 'https://github.com/qatechlabs', 'https://interview.qatechlabs.com'],
+
+  /**
+   * Google Search Console "HTML tag" verification: paste only the content="..." value here.
+   * Not needed if you verify with a DNS TXT record (recommended: Domain property).
+   */
+  googleVerification: '',
 
   social: {
     youtube: 'https://www.youtube.com/@qatechlabs', // TODO
     linkedin: 'https://www.linkedin.com/company/qatechlabs', // TODO
     github: 'https://github.com/qatechlabs',
-    whatsapp: 'https://wa.me/910000000000', // TODO: real number
+    whatsapp: 'https://wa.me/919908855503',
   },
 
   /**
-   * Forms. Create a free form at https://formspree.io and paste the endpoint.
-   * Until then the form falls back to a mailto: link.
+   * Forms (contact + blog submissions). Create a free access key at
+   * https://web3forms.com using support@qatechlabs.com and paste it here. It is
+   * public by design (not a secret). Until it is set, the contact form opens
+   * WhatsApp with the message pre-filled, and blog submissions open an email.
    */
-  formEndpoint: '', // e.g. 'https://formspree.io/f/abcdwxyz'
+  web3formsKey: '6f18e7c0-31f0-4d8b-b98a-a3afaa2f7a14',
+
+  /** The AI chat assistant. Off until ANTHROPIC_API_KEY is set in Vercel. */
+  chatEnabled: false,
+
+  /** Free demo class: opens WhatsApp with this message pre-filled. */
+  demoMessage: 'Hi Karthik, I would like to book a free demo class. Course I am interested in: ',
+
+  /** 'vercel' turns on Vercel Web Analytics (enable it in the Vercel dashboard first). */
+  analytics: 'vercel' as '' | 'vercel',
 
   /**
    * Payments run through Razorpay Checkout (see src/pages/api/razorpay/*).
@@ -37,14 +59,30 @@ export const site = {
     currencyNote: 'All fees are in Indian Rupees (INR), inclusive of applicable taxes. Pay securely with UPI, cards, net banking or wallets via Razorpay.',
   },
 
+  /**
+   * Legal details shown on Terms, Privacy, Refund and Delivery pages.
+   * Full postal address is required by the Consumer Protection (E-Commerce) Rules, 2020.
+   * TODO (Karthik): add GSTIN if registered.
+   */
+  legal: {
+    entity: 'QA Tech Labs (proprietor: Karthik Kodati)',
+    address: 'D.No. 6-3-832/1, Flat No. 401, Achiah Nilayam, Opposite MCH Chicken Market, Panjagutta, Hyderabad, Telangana 500016, India',
+    gstin: '',
+    grievanceOfficer: 'Karthik Kodati',
+    grievanceEmail: 'karthik@qatechlabs.com',
+  },
+
   /** Free recordings playlist (YouTube) shown on the Batches page. */
-  recordingsUrl: 'https://www.youtube.com/@qatechlabs/playlists', // TODO
+  recordingsUrl: '', // e.g. 'https://www.youtube.com/playlist?list=...'. Section stays hidden while empty.
 
   /** Optional analytics (Plausible, GA4, etc.). Leave empty to disable. */
   analyticsScript: '',
 };
 
 /** Format a course fee in INR, for example 18500 -> ₹18,500. */
+/** WhatsApp link with a pre-filled message. */
+export const whatsappLink = (text: string) => `${site.social.whatsapp}?text=${encodeURIComponent(text)}`;
+
 export const formatPrice = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
 export const nav = [
@@ -52,6 +90,8 @@ export const nav = [
   { label: 'Courses', href: '/courses' },
   { label: 'Batches', href: '/batches' },
   { label: 'Resources', href: '/resources' },
+  { label: 'Challenges', href: '/challenges' },
+  { label: "What's new", href: '/radar' },
   { label: 'Blog', href: '/blog' },
   { label: 'Interview Prep', href: site.interviewUrl, external: true },
   { label: 'About', href: '/about' },
@@ -63,8 +103,8 @@ export const batches = [
     course: 'playwright-typescript-automation',
     title: 'Playwright + TypeScript Automation (Live, Weekday)',
     starts: '2026-11-24',
-    schedule: 'Mon to Fri, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
-    duration: '8 weeks',
+    schedule: 'Mon to Thu, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
+    duration: '12 weeks',
     mode: 'Live online + recordings',
     seats: 25,
   },
@@ -73,7 +113,7 @@ export const batches = [
     title: 'Manual Testing Foundations (Live, Weekend)',
     starts: '2026-11-29',
     schedule: 'Sat and Sun, 10:00 AM to 1:00 PM IST',
-    duration: '5 weeks',
+    duration: '6 weeks',
     mode: 'Live online + recordings',
     seats: 30,
   },
@@ -88,32 +128,17 @@ export const batches = [
   },
 ];
 
-/** Sample numbers for the animated counters on the home page. Replace with real ones. */
+/** Counters on the home and About pages. Only true numbers here. */
 export const stats = [
   { value: 3000, suffix: '+', label: 'Testers trained' },
-  { value: 40, suffix: '+', label: 'Hours of free recordings' },
-  { value: 18, suffix: '', label: 'Countries' },
-  { value: 92, suffix: '%', label: 'Finish with a project on GitHub' },
+  { value: 6, suffix: '', label: 'Live courses' },
+  { value: 20, suffix: '+', label: 'Free cheat sheets and guides' },
+  { value: 100, suffix: '%', label: 'Live sessions recorded for you' },
 ];
 
-/** Sample testimonials. Replace with real ones as they come in. */
-export const testimonials = [
-  {
-    quote:
-      'I had never written a line of code. Eight weeks later I had a Playwright framework on GitHub that I walked through in my interview. Got the offer.',
-    name: 'Priya S.',
-    role: 'Manual tester to SDET, Hyderabad',
-  },
-  {
-    quote:
-      'The real-time project is what sets this apart. We built the app, then tested it. It finally clicked why we test the way we do.',
-    name: 'Daniel M.',
-    role: 'QA Engineer, Toronto',
-  },
-  {
-    quote:
-      'The mock interviews were brutal in the best way. By the real interview I had already answered every question twice.',
-    name: 'Aisha R.',
-    role: 'Automation Engineer, Dubai',
-  },
-];
+/**
+ * Real learner testimonials only. Add entries like:
+ *   { quote: '...', name: 'Priya S.', role: 'SDET at Company, Hyderabad', course: 'Playwright + TypeScript', photo: '/images/testimonials/priya.jpg' }
+ * While this list is empty the site shows a "share your story" invitation instead.
+ */
+export const testimonials: { quote: string; name: string; role: string; course?: string; photo?: string }[] = [];

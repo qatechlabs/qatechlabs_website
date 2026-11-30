@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import CTA from '../../components/CTA.astro';
+import EnrolModal from '../../components/EnrolModal.astro';
+import { getCollection, render } from 'astro:content';
+import { site, formatPrice } from '../../config/site';
+import { breadcrumbs, orgRef } from '../../lib/seo';
+
+export async function getStaticPaths() {
+  const all = await getCollection('resources');
+  return all.map((r) => ({ params: { slug: r.id }, props: { resource: r } }));
+}
+const { resource } = Astro.props;
+const d = resource.data;
+const free = d.access === 'free';
+// Premium content is never rendered into public HTML, only the table of contents.
+const { Content, headings } = free ? await render(resource) : { Content: null, headings: [] };
+const toc = free ? headings.filter((h) => h.depth === 2).map((h) => h.text) : d.contents;
+const pdf = `/downloads/resources/${resource.id}.pdf`;
+const jsonLd = [
+  {
+    '@type': 'LearningResource',
+    name: d.title,
+    description: d.description,
+    url: new URL(`/resources/${resource.id}`, site.url).href,
+    learningResourceType: d.type,
+    educationalLevel: 'Beginner to intermediate',
+    inLanguage: 'en',
+    isAccessibleForFree: free,
+    publisher: orgRef,
+    ...(free ? {} : { offers: { '@type': 'Offer', price: d.price, priceCurrency: 'INR', availability: 'https://schema.org/InStock' } }),
+  },
+  breadcrumbs([['Resources', '/resources'], [d.title, `/resources/${resource.id}`]]),
+];
+const related = (await getCollection('resources'))
+  .filter((r) => r.id !== resource.id && r.data.topic === d.topic)
+  .slice(0, 3);
+---
+<Base title={d.title} description={d.description} jsonLd={jsonLd}>
+  <section class="bg-base py-14 text-white">
+    <div class="container-x grid gap-10 lg:grid-cols-3">
+      <div class="min-w-0 lg:col-span-2">
+        <a href="/resources" class="text-sm text-slate-400 hover:text-white">← All resources</a>
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="eyebrow">{d.type}</span>
+          <span class="rounded-full border border-white/15 px-2.5 py-1 text-xs text-slate-300">{d.topic}</span>
+          {free ? <span class="rounded-full bg-pass/15 px-2.5 py-1 text-xs font-semibold text-pass">Free</span> : <span class="rounded-full bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-400">Premium</span>}
+        </div>
+        <h1 class="mt-4 text-3xl font-bold sm:text-4xl">{d.title}</h1>
+        <p class="mt-4 max-w-2xl text-lg text-slate-300">{d.description}</p>
+      </div>
+      <aside class="rounded-2xl border border-white/10 bg-surface p-6 lg:self-start">
+        {free ? (
+          <>
+            <p class="text-sm text-slate-400">Free download</p>
+            <p class="mt-1 text-3xl font-bold">₹0</p>
+            <a href={pdf} download class="btn-primary mt-5 w-full"><Icon name="download" class="mr-2 h-4 w-4" />Download PDF</a>
+            <a href="#content" class="btn-ghost-light mt-3 w-full">Read online</a>
+          </>
+        ) : (
+          <>
+            <p class="text-sm text-slate-400">One-time purchase</p>
+            <p class="mt-1 text-3xl font-bold">{formatPrice(d.price ?? 0)}</p>
+            {d.pages && <p class="mt-1 text-xs text-dim">{d.pages} page PDF{d.bundle ? ' + project files' : ''}</p>}
+            <a href="#buy" data-enrol class="btn-primary mt-5 w-full">Buy and download</a>
+            <p class="mt-3 text-xs text-dim">Instant download after payment via Razorpay. Free for students enrolled in any live course.</p>
+          </>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  <section id="content" class="container-x grid gap-12 py-14 lg:grid-cols-3">
+    <div class="min-w-0 lg:col-span-2">
+      {free && Content ? (
+        <article class="prose-ql"><Content /></article>
+      ) : (
+        <div>
+          <h2 class="text-2xl font-bold text-ink">What is inside</h2>
+          <ol class="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
+            {toc.map((t, i) => (
+              <li class="flex items-start gap-4 px-5 py-4">
+                <span class="font-mono text-sm font-semibold text-accent-300">{String(i + 1).padStart(2, '0')}</span>
+                <span class="text-muted-strong">{t}</span>
+              </li>
+            ))}
+          </ol>
+          <a href="#buy" data-enrol class="btn-primary mt-8">Buy for {formatPrice(d.price ?? 0)}</a>
+        </div>
+      )}
+    </div>
+    <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+      {toc.length > 0 && free && (
+        <div class="card">
+          <p class="font-semibold text-ink">On this page</p>
+          <ul class="mt-3 space-y-2 text-sm">
+            {headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`} class="text-muted hover:text-lab-300">{h.text}</a></li>)}
+          </ul>
+        </div>
+      )}
+      {related.length > 0 && (
+        <div class="card">
+          <p class="font-semibold text-ink">Related resources</p>
+          <ul class="mt-3 space-y-2 text-sm">
+            {related.map((r) => <li><a href={`/resources/${r.id}`} class="text-muted hover:text-lab-300">{r.data.title}</a></li>)}
+          </ul>
+        </div>
+      )}
+    </aside>
+  </section>
+  {!free && <EnrolModal kind="resource" id={resource.id} title={d.title} shortTitle={d.title} price={d.price ?? 0} />}
+  <CTA />
+</Base>

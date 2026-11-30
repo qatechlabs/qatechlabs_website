@@ -51,10 +51,10 @@ const tracks = [
   },
 ];
 ---
-<Base title="QA Library" description="A free, structured library covering manual testing, Selenium with Java, Cucumber BDD, Playwright + TypeScript automation, API, database, performance testing, AI for QA and QA careers.">
+<Base title="QA Library" seoTitle="Free Software Testing Tutorials and QA Library | QA Tech Labs" description="A free, structured library covering manual testing, Selenium with Java, Cucumber BDD, Playwright + TypeScript automation, API, database, performance testing, AI for QA and QA careers.">
   <section class="bg-base py-16 text-white">
     <div class="container-x">
-      <SectionHeading dark eyebrow="Free library" title="Everything about QA, organised" subtitle="Eight tracks, from first principles to advanced. Each track links to guides, free recordings, downloads and the live course if you want to go deeper. New guides land every week." />
+      <SectionHeading level={1} dark eyebrow="Free library" title="Everything about QA, organised" subtitle="Eight tracks, from first principles to advanced. Each track links to free cheat sheets, checklists and guides you can download as PDFs, and to the live course when you want to go deeper." />
     </div>
   </section>
 
@@ -78,14 +78,14 @@ const tracks = [
             {(tPosts.length > 0 || tRes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
                 {tPosts.map((p) => <li><a href={`/blog/${p.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-slate-400" />{p.data.title}</a></li>)}
-                {tRes.map((r) => <li><a href="/resources" class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-slate-400" />{r.data.title}</a></li>)}
+                {tRes.map((r) => <li><a href={`/resources/${r.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-slate-400" />{r.data.title}</a></li>)}
               </ul>
             )}
             <div class="mt-5 flex flex-wrap gap-3 text-sm font-semibold">
               {t.course && <a href={`/courses/${t.course}`} class="text-lab-300 hover:underline">Live course →</a>}
               {t.extra && <a href={t.extra.href} class="text-lab-300 hover:underline">{t.extra.label}</a>}
               {t.interview && <a href="https://interview.qatechlabs.com" target="_blank" rel="noopener" class="text-lab-300 hover:underline">Practise interviews ↗</a>}
-              <a href="/batches#recordings" class="text-dim hover:text-ink">Free recordings</a>
+              <a href="/resources" class="text-dim hover:text-ink">All free downloads</a>
             </div>
           </article>
         );

@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { site } from '../../config/site';
+
+const topics = ['Manual', 'Selenium', 'Automation', 'API', 'Database', 'Performance', 'AI for QA', 'Career'];
+const label: Record<string, string> = { Automation: 'Playwright / automation', Selenium: 'Selenium, Java, BDD', Career: 'Career and interviews' };
+const field = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base text-ink focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
+const ideas = [
+  'How I moved from manual testing to automation',
+  'The flaky test that took me a week to fix, and what caused it',
+  'An interview question I got wrong, and the answer I give now',
+  'How our team tests payments, OTPs or emails',
+  'What I learned testing my first API',
+  'Using AI in my daily QA work: what helped and what did not',
+];
+---
+<Base title="Write for the community" description="Share your QA experience with thousands of testers. Submit a blog post to QA Tech Labs; we review it and publish it with your name.">
+  <section class="bg-surface-2 py-16">
+    <div class="container-x">
+      <a href="/blog" class="text-sm text-dim hover:text-ink">← Blog</a>
+      <SectionHeading level={1} eyebrow="Community blog" title="Share what you learned the hard way" subtitle="Anyone in QA can write for us: freshers, career switchers, leads. We review every post, help polish it, and publish it with your name and profile link." />
+    </div>
+  </section>
+
+  <section class="container-x grid gap-12 py-14 lg:grid-cols-3">
+    <form id="post-form" class="card lg:col-span-2" data-key={site.web3formsKey} data-email={site.email} novalidate>
+      <div class="grid gap-5 sm:grid-cols-2">
+        <label class="block text-sm font-medium text-ink">Your name
+          <input required name="name" autocomplete="name" maxlength="80" class={field} />
+        </label>
+        <label class="block text-sm font-medium text-ink">Email (not published)
+          <input required name="email" type="email" autocomplete="email" class={field} />
+        </label>
+        <label class="block text-sm font-medium text-ink">Your role (optional)
+          <input name="role" maxlength="80" placeholder="e.g. QA Engineer, Pune" class={field} />
+        </label>
+        <label class="block text-sm font-medium text-ink">LinkedIn or portfolio (optional)
+          <input name="profile" type="url" placeholder="https://" class={field} />
+        </label>
+        <label class="block text-sm font-medium text-ink sm:col-span-2">Post title
+          <input required name="title" maxlength="120" class={field} />
+        </label>
+        <label class="block text-sm font-medium text-ink">Topic
+          <select name="topic" class={field}>
+            {topics.map((t) => <option value={t}>{label[t] ?? t}</option>)}
+          </select>
+        </label>
+        <label class="block text-sm font-medium text-ink">One-line summary
+          <input required name="summary" maxlength="200" class={field} />
+        </label>
+      </div>
+      <label class="mt-5 block text-sm font-medium text-ink">Your post
+        <textarea required name="post" id="post-body" rows="16" minlength="600" class={`${field} font-mono text-sm`} placeholder="Write in plain text or Markdown. Use ## for headings, - for bullet points and ``` for code. Aim for 400 to 1500 words."></textarea>
+      </label>
+      <p id="post-count" class="mt-1 text-right text-xs text-dim">0 words</p>
+      <label class="mt-4 flex items-start gap-3 text-sm text-muted">
+        <input required type="checkbox" name="consent" value="yes" class="mt-1 h-4 w-4 shrink-0 accent-violet-500" />
+        <span>This is my own work, it contains no confidential employer or client information, and I agree to the <a href="/terms" class="underline">terms for community posts</a>.</span>
+      </label>
+      <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" />
+      <button id="post-send" type="submit" class="btn-primary mt-6 w-full sm:w-auto">Submit for review</button>
+      <p id="post-status" class="mt-4 hidden rounded-lg px-3 py-2 text-sm" role="status"></p>
+    </form>
+
+    <aside class="space-y-6">
+      <div class="card">
+        <h2 class="font-bold text-ink">What happens next</h2>
+        <ol class="mt-4 space-y-3 text-sm text-muted">
+          <li class="flex gap-3"><span class="font-mono text-accent-300">01</span>We read every submission within a week.</li>
+          <li class="flex gap-3"><span class="font-mono text-accent-300">02</span>We may suggest edits for clarity. You approve the final version.</li>
+          <li class="flex gap-3"><span class="font-mono text-accent-300">03</span>We publish it with your name and profile link, and share it with our learners.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2 class="font-bold text-ink">Good posts</h2>
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          <li class="flex gap-2"><Icon name="check" class="h-4 w-4 shrink-0 text-lab-400" />Tell a real story: the problem, what you tried, what worked</li>
+          <li class="flex gap-2"><Icon name="check" class="h-4 w-4 shrink-0 text-lab-400" />Include code, steps or examples others can reuse</li>
+          <li class="flex gap-2"><Icon name="check" class="h-4 w-4 shrink-0 text-lab-400" />Remove company names, data and anything confidential</li>
+          <li class="flex gap-2"><Icon name="check" class="h-4 w-4 shrink-0 text-lab-400" />400 to 1500 words is a great length</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2 class="font-bold text-ink">Stuck for an idea?</h2>
+        <ul class="mt-4 space-y-2 text-sm text-muted">
+          {ideas.map((i) => <li>· {i}</li>)}
+        </ul>
+      </div>
+    </aside>
+  </section>
+</Base>
+<script>
+  const form = document.getElementById('post-form') as HTMLFormElement;
+  const body = document.getElementById('post-body') as HTMLTextAreaElement;
+  const count = document.getElementById('post-count')!;
+  const status = document.getElementById('post-status')!;
+  const send = document.getElementById('post-send') as HTMLButtonElement;
+  const DRAFT = 'qtl-post-draft';
+
+  try { const saved = localStorage.getItem(DRAFT); if (saved) body.value = saved; } catch {}
+  const words = () => (body.value.trim().match(/\S+/g) ?? []).length;
+  const update = () => { count.textContent = `${words()} words`; try { localStorage.setItem(DRAFT, body.value); } catch {} };
+  body.addEventListener('input', update); update();
+
+  const show = (ok: boolean, html: string) => {
+    status.className = `mt-4 rounded-lg px-3 py-2 text-sm ${ok ? 'bg-pass/15 text-pass' : 'bg-red-500/10 text-red-300'}`;
+    status.innerHTML = html;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    if (words() < 100) return show(false, 'Please write at least 100 words so readers get real value.');
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    if (data.botcheck) return;
+    const mailto = `mailto:${form.dataset.email}?subject=${encodeURIComponent('Community post: ' + data.title)}`;
+    send.disabled = true; send.textContent = 'Submitting…';
+    try {
+      if (!form.dataset.key) throw new Error('not configured');
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ access_key: form.dataset.key, subject: `Community blog submission: ${data.title}`, from_name: 'qatechlabs.com blog', replyto: data.email, ...data }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.success) throw new Error(out.message || 'failed');
+      try { localStorage.removeItem(DRAFT); } catch {}
+      form.reset(); update();
+      show(true, 'Thank you! Your post is with us. We will email you within a week.');
+    } catch {
+      try { await navigator.clipboard.writeText(`${data.title}\n\n${data.post}`); } catch {}
+      show(false, `We could not submit it automatically. Your post is copied to your clipboard and saved in this browser. <a class="underline" href="${mailto}">Email it to us</a> and paste it in.`);
+    } finally {
+      send.disabled = false; send.textContent = 'Submit for review';
+    }
+  });
+</script>

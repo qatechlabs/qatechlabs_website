@@ -28,7 +28,7 @@ export async function createOrder(
     method: 'POST',
     headers: {
       'content-type': 'application/json',
-      authorization: 'Basic ' + Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString('base64'),
+      authorization: razorpayAuth(keys),
     },
     body: JSON.stringify({ amount: input.amount, currency: 'INR', receipt: input.receipt, notes: input.notes }),
   });
@@ -45,4 +45,43 @@ export function verifySignature(secret: string, orderId: string, paymentId: stri
   const a = Buffer.from(expected, 'utf8');
   const b = Buffer.from(String(signature), 'utf8');
   return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function razorpayAuth(keys: { keyId: string; keySecret: string }) {
+  return 'Basic ' + Buffer.from(`${keys.keyId}:${keys.keySecret}`).toString('base64');
+}
+
+/** Reads an order back from Razorpay so we trust its notes, not the browser. */
+export async function fetchOrder(keys: { keyId: string; keySecret: string }, orderId: string) {
+  const res = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(orderId)}`, {
+    headers: { authorization: razorpayAuth(keys) },
+  });
+  if (!res.ok) throw new Error(`Razorpay order lookup failed (${res.status})`);
+  return (await res.json()) as { id: string; status: string; notes: Record<string, string> };
+}
+
+/**
+ * Signed, expiring download tokens for premium resources.
+ * token = base64url(JSON{r,f,p,e}) + "." + HMAC-SHA256(payload, secret)
+ */
+export function signDownload(secret: string, data: { r: string; f: string; p: string; days?: number }) {
+  const payload = Buffer.from(
+    JSON.stringify({ r: data.r, f: data.f, p: data.p, e: Date.now() + (data.days ?? 30) * 86400000 }),
+  ).toString('base64url');
+  const sig = createHmac('sha256', secret).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+export function readDownload(secret: string, token: string) {
+  const [payload, sig] = String(token).split('.');
+  if (!payload || !sig) return null;
+  const expected = createHmac('sha256', secret).update(payload).digest('base64url');
+  const a = Buffer.from(expected), b = Buffer.from(sig);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString()) as { r: string; f: string; p: string; e: number };
+    return data.e > Date.now() ? data : null;
+  } catch {
+    return null;
+  }
 }

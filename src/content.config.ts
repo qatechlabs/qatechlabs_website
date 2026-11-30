@@ -17,6 +17,10 @@ const courses = defineCollection({
     outcomes: z.array(z.string()),
     paymentLink: z.string().default(''),
     icon: z.string().default('flask'),
+    sessions: z.number(),
+    hours: z.number(),
+    schedule: z.string(),
+    modules: z.array(z.object({ title: z.string(), hours: z.number(), topics: z.array(z.string()) })),
   }),
 });
 
@@ -30,6 +34,10 @@ const blog = defineCollection({
     topic: z.string(),
     readingTime: z.string().default('5 min read'),
     draft: z.boolean().default(false),
+    /** Posts written by learners and the QA community via /blog/write. */
+    community: z.boolean().default(false),
+    authorRole: z.string().optional(),
+    authorLink: z.string().optional(),
   }),
 });
 
@@ -38,11 +46,18 @@ const resources = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    type: z.enum(['Cheat sheet', 'Template', 'Checklist', 'Starter project', 'Question bank', 'Ebook']),
+    type: z.enum(['Cheat sheet', 'Template', 'Checklist', 'Starter project', 'Question bank', 'Ebook', 'Guide', 'Challenge']),
+    /** Shown on premium resources as the table of contents before purchase. */
+    contents: z.array(z.string()).default([]),
+    pages: z.number().optional(),
+    /** Extra file delivered with a premium resource, in private/resources/ (e.g. a .zip). */
+    bundle: z.string().optional(),
     access: z.enum(['free', 'paid']),
     price: z.number().optional(),
     link: z.string().default(''),
     topic: z.string(),
+    /** Challenges only: difficulty shown on the card. */
+    level: z.enum(['Beginner', 'Intermediate', 'Advanced']).optional(),
   }),
 });
 

@@ -7,10 +7,10 @@ import { getCollection } from 'astro:content';
 import { site } from '../../config/site';
 const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
 ---
-<Base title="Courses" description="Live, project-based QA courses: Playwright + TypeScript automation, manual testing, API, database, performance testing and AI for QA engineers.">
+<Base title="Courses" seoTitle="Software Testing Courses Online (Live, in INR) | QA Tech Labs" description="Live online software testing courses: Manual Testing, Selenium with Java, Playwright + TypeScript with AI, API testing (Postman, Rest Assured) and Cucumber BDD.">
   <section class="bg-surface-2 py-16">
     <div class="container-x">
-      <SectionHeading eyebrow="Live courses" title="Pick a path. Build something real." subtitle="Small live batches, recordings for life, weekly code reviews and mock interviews. Every course ends with a project on your GitHub." />
+      <SectionHeading level={1} eyebrow="Live courses" title="Pick a path. Build something real." subtitle="Small live batches, recordings for life, weekly code reviews and mock interviews. Every course ends with a project on your GitHub." />
     </div>
   </section>
   <section class="container-x py-14">
