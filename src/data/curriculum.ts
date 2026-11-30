@@ -295,6 +295,165 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Mini project and presentation', ['Test a public API end to end', 'Present your collection', 'Feedback and next steps'], 'Present your collection and report'),
     ]},
   ],
+  'ai-for-testers': [
+    { module: 'LLMs and prompting for testers', days: [
+      d('How LLMs work for testers', ['Tokens, context window, temperature', 'Why models hallucinate', 'Where AI helps testers and where it hurts'], 'Catch three hallucinations in AI answers about a real app'),
+      d('Prompting for test design', ['Role, context, format and constraints in a prompt', 'User story to test cases', 'Asking for edge and negative cases'], 'Generate and then review test cases for a checkout story'),
+      d('Prompting for test data and SQL', ['Realistic synthetic data', 'SQL and JSON generation', 'Privacy: never paste real customer data'], 'Generate a 50-row data set and validate it'),
+    ]},
+    { module: 'AI coding agents', days: [
+      d('AI coding agents', ['Chatbot vs agent', 'The agent loop: plan, edit, run, review', 'Instructions files and project context'], 'Use an agent to add a feature to a small repo'),
+      d('Build an app with an agent (1)', ['Scoping an app for an agent', 'Generating a bookings app with an API', 'Reading the generated code'], 'Generate the course practice app'),
+      d('Build an app with an agent (2)', ['Adding auth and a database', 'Reviewing AI code like a pull request', 'Deciding what to test first'], 'Write a risk-based test plan for your app'),
+    ]},
+    { module: 'MCP and Playwright MCP', days: [
+      d('MCP explained', ['What the Model Context Protocol is', 'MCP servers, tools and clients', 'Security: what you let an agent touch'], 'Connect two MCP servers and call their tools'),
+      d('Playwright MCP (1)', ['Installing Playwright MCP', 'Letting the agent explore and describe a page', 'Accessibility snapshots vs screenshots'], 'Have the agent map every element on a signup page'),
+      d('Playwright MCP (2)', ['Drafting tests with MCP', 'Fixing weak locators and missing assertions', 'Making tests fail for the right reason'], 'Turn three AI drafts into reliable Playwright tests'),
+      d('AI inside your framework', ['Generating page objects and fixtures in your style', 'Instruction files for consistent output', 'Code review checklist for AI tests'], 'Add a page object to an existing framework with AI'),
+    ]},
+    { module: 'Build your own QA agent and skills', days: [
+      d('Build your own agent (1)', ['Model, instructions, tools and loop', 'A ticket-to-test agent', 'Feeding results back to the agent'], 'Build an agent that writes a test from a ticket'),
+      d('Build your own agent (2)', ['Guardrails: scope, secrets, approvals', 'Human review step', 'Logging and cost control'], 'Add guardrails and a review step to your agent'),
+      d('Agent skills for QA', ['What a skill is', 'Writing a page-object skill and a bug-report skill', 'Sharing skills with a team'], 'Write two QA skills and use them'),
+    ]},
+    { module: 'Testing AI features', days: [
+      d('Testing AI features', ['Why exact-match assertions fail on LLM output', 'Evals, rubrics and golden datasets', 'LLM-as-judge and its limits'], 'Build a 20-case eval set for a support chatbot'),
+      d('AI safety testing', ['Prompt injection and jailbreaks', 'Data leaks and PII', 'Refusals, bias and consistency'], 'Run a prompt-injection test pack against a chatbot'),
+    ]},
+    { module: 'Capstone and mock interview', days: [
+      d('Capstone and mock interview', ['Present your agent, skills and tests', 'Peer review', 'Mock interview on AI in testing'], 'Mock interview on interview.qatechlabs.com'),
+    ]},
+  ],
+
+  'sql-database-testing': [
+    { module: 'SQL foundations', days: [
+      d('Databases for testers', ['Tables, rows, columns, keys', 'Installing MySQL and DBeaver', 'Tour of the shop database'], 'Explore the schema and draw its tables'),
+      d('SELECT, WHERE, ORDER BY', ['Selecting columns', 'Filtering with AND, OR, IN, BETWEEN, LIKE', 'Sorting and LIMIT'], 'Answer 15 questions about orders with queries'),
+      d('Functions and GROUP BY', ['COUNT, SUM, AVG, MIN, MAX', 'GROUP BY and HAVING', 'Dates and string functions'], 'Report sales per city and per month'),
+    ]},
+    { module: 'JOINs and interview queries', days: [
+      d('JOINs (1)', ['INNER JOIN', 'LEFT and RIGHT JOIN', 'Joining three tables'], 'List every order with customer and product names'),
+      d('JOINs (2) and subqueries', ['Self join', 'Subqueries in WHERE and FROM', 'EXISTS and NOT EXISTS'], 'Find customers who never ordered'),
+      d('Classic interview queries', ['Second highest salary', 'Duplicates', 'Top N per group with window functions'], 'Solve 10 interview queries against the clock'),
+    ]},
+    { module: 'Changing data and schema', days: [
+      d('INSERT, UPDATE, DELETE and transactions', ['Creating test data', 'Updating safely with WHERE', 'COMMIT and ROLLBACK'], 'Seed and clean test data inside a transaction'),
+      d('Keys, constraints and normalisation', ['Primary, foreign and unique keys', 'NOT NULL, CHECK, DEFAULT', 'Normal forms in plain words'], 'Break each constraint on purpose and read the errors'),
+      d('Indexes, views and stored procedures', ['How indexes speed reads', 'Reading EXPLAIN', 'Views and stored procedures'], 'Speed up a slow query with an index'),
+    ]},
+    { module: 'Database testing in practice', days: [
+      d('Database testing in practice', ['Verifying UI and API actions in tables', 'Data integrity and migration checks', 'Writing DB test cases'], 'Verify an order placed in the UI, row by row'),
+      d('SQL from automation code', ['JDBC in Java / mysql2 in Node', 'Running queries in tests', 'Keeping credentials safe'], 'Add a database assertion to an automated test'),
+      d('Project and mock interview', ['Data-check suite for the shop app', 'Live SQL interview round', 'Feedback'], 'Live SQL round with feedback'),
+    ]},
+  ],
+
+  'performance-testing-jmeter-k6': [
+    { module: 'Performance testing fundamentals', days: [
+      d('Performance testing basics', ['Load, stress, spike, soak, volume', 'When performance testing pays off', 'Performance test life cycle'], 'Pick the right test type for five scenarios'),
+      d('Key metrics', ['Response time, throughput, concurrency', 'Percentiles vs averages', 'Error rate and saturation'], 'Read a results file and calculate p90 and p95'),
+      d('Workload modelling', ['Using analytics to build a load model', 'Think time and pacing', 'Little\'s law in plain words'], 'Build a workload model for an online shop'),
+    ]},
+    { module: 'JMeter scripting', days: [
+      d('JMeter setup and first test plan', ['Installing JMeter', 'Thread groups, samplers, listeners', 'Running a first test'], 'Load test a public API with 20 users'),
+      d('Recording and scripting', ['HTTP(S) test script recorder', 'Cleaning recorded scripts', 'HTTP defaults and cookie manager'], 'Record and clean a login-to-checkout flow'),
+      d('Correlation', ['Dynamic values: tokens, session IDs', 'Regular expression and JSON extractors', 'Debugging with View Results Tree'], 'Correlate a CSRF token and an order ID'),
+      d('Parameterisation', ['CSV Data Set Config', 'User variables and functions', 'Unique data per virtual user'], 'Run the flow with 100 different users'),
+      d('Assertions and timers', ['Response and duration assertions', 'Constant and random timers', 'Why think time matters'], 'Add assertions and realistic think time'),
+      d('Controllers and logic', ['Transaction, If, Loop, Throughput controllers', 'Modular test plans', 'Include and module controllers'], 'Model a 70/20/10 browse, search, buy mix'),
+    ]},
+    { module: 'JMeter execution and reports', days: [
+      d('Non-GUI runs and reports', ['Why not to load test in GUI mode', 'CLI flags and properties', 'HTML dashboard report'], 'Run from the command line and generate the dashboard'),
+      d('Distributed load', ['Controller and agents', 'Cloud load generators', 'Network and data considerations'], 'Run a two-machine distributed test'),
+      d('JMeter practice day', ['Full e-commerce load test', 'Ramp-up and steady state', 'Presenting results'], 'Deliver a load test report for the shop'),
+    ]},
+    { module: 'k6 and performance in CI', days: [
+      d('k6 basics', ['Installing k6', 'Scripts in JavaScript', 'HTTP requests and checks'], 'Port the JMeter login flow to k6'),
+      d('k6 scenarios and executors', ['Ramping VUs vs arrival rate', 'Open and closed models', 'Multiple scenarios in one test'], 'Model the same load two ways and compare'),
+      d('k6 checks and thresholds', ['Checks vs thresholds', 'Thresholds on p95 and error rate', 'Custom metrics and tags'], 'Fail the test when p95 goes above 800 ms'),
+      d('Performance in CI', ['k6 in GitHub Actions or Jenkins', 'Smoke load on every build', 'Storing and comparing results'], 'Add a performance gate to a pipeline'),
+    ]},
+    { module: 'Monitoring and analysis', days: [
+      d('Server-side monitoring', ['CPU, memory, disk, threads', 'Database and connection pools', 'Grafana dashboards'], 'Correlate a slowdown with server metrics'),
+      d('Analysing bottlenecks', ['Finding the slow tier', 'Reading response-time vs load graphs', 'Writing a performance bug report'], 'Write a bottleneck report developers can act on'),
+      d('Front-end performance', ['Lighthouse', 'Core Web Vitals: LCP, INP, CLS', 'Network throttling'], 'Audit two pages and list fixes'),
+    ]},
+    { module: 'Capstone and mock interview', days: [
+      d('Capstone and mock interview', ['Plan, run and present a load test', 'Peer review', 'Mock interview'], 'Mock interview on interview.qatechlabs.com'),
+    ]},
+  ],
+
+  'appium-mobile-automation': [
+    { module: 'Mobile testing and Appium setup', days: [
+      d('Mobile testing landscape', ['Native, hybrid and mobile web apps', 'Android vs iOS', 'What makes mobile testing different'], 'Classify five popular apps and list their risks'),
+      d('Appium architecture', ['Appium 2 server, clients and drivers', 'UiAutomator2 and XCUITest', 'W3C WebDriver protocol'], 'Draw the request flow from test to device'),
+      d('Environment setup (1)', ['JDK, Android Studio and SDK', 'Node.js and Appium 2', 'ADB commands'], 'Install everything and list devices with adb'),
+      d('Environment setup (2)', ['Creating emulators', 'Connecting a real device', 'Appium doctor and common errors'], 'Run on an emulator and on your phone'),
+      d('Capabilities and first session', ['UiAutomator2Options', 'appPackage, appActivity, app path', 'Starting and ending sessions'], 'Launch the demo app from a Java test'),
+      d('Appium Inspector', ['Inspecting elements', 'Attributes and hierarchy', 'Recording to find locators'], 'Map every element on the login screen'),
+    ]},
+    { module: 'Core mobile automation', days: [
+      d('Mobile locators', ['Accessibility id and resource-id', 'UiAutomator selectors', 'When XPath is acceptable'], 'Write stable locators for 10 elements'),
+      d('Basic actions', ['Tap, type, clear, read text', 'Hiding the keyboard', 'Checking element state'], 'Automate login and signup'),
+      d('Waits and synchronisation', ['Explicit waits on mobile', 'Loaders and slow screens', 'Avoiding sleeps'], 'Stabilise a slow-loading list screen'),
+      d('Gestures (1)', ['W3C actions', 'Swipe and scroll', 'Scroll to an element'], 'Scroll a long product list to a target item'),
+      d('Gestures (2)', ['Long press and drag', 'Pinch and zoom', 'Reusable gesture helpers'], 'Build a gestures utility class'),
+      d('Device features', ['Rotation and screen orientation', 'Notifications, network toggles', 'Permission pop-ups'], 'Handle a location permission pop-up'),
+    ]},
+    { module: 'Hybrid apps, mobile web and iOS', days: [
+      d('Hybrid apps', ['NATIVE_APP and WEBVIEW contexts', 'Switching contexts', 'Chromedriver for webviews'], 'Automate a payment page inside a webview'),
+      d('Mobile web', ['Chrome on Android', 'Responsive checks', 'Mobile web vs app tests'], 'Automate a mobile website flow'),
+      d('App lifecycle', ['Install, uninstall, reset', 'Background and resume', 'Deep links'], 'Open a product screen via deep link'),
+      d('iOS overview', ['XCUITest driver', 'Simulators and real devices', 'Signing and WebDriverAgent basics'], 'Run a test on the iOS simulator (demo)'),
+    ]},
+    { module: 'Mobile framework', days: [
+      d('TestNG for mobile', ['Suites, groups, priorities', 'Listeners for screenshots', 'Parameters per device'], 'Convert scripts into a TestNG suite'),
+      d('Page Object Model for mobile', ['Screen classes', '@AndroidFindBy and @iOSXCUITFindBy', 'Shared tests for both platforms'], 'Build screen objects for login and catalogue'),
+      d('Driver factory and config', ['Capabilities per device in config', 'Starting the Appium server from code', 'ThreadLocal driver'], 'Switch devices from a config file'),
+      d('Data-driven tests', ['Excel and JSON data', 'DataProvider', 'Test data cleanup'], 'Run login with 10 data sets'),
+      d('Reports and screenshots', ['Extent or Allure', 'Screenshots and screen recordings on failure', 'Device logs in reports'], 'Attach screenshots and logs to failures'),
+      d('Parallel runs', ['Multiple devices and ports', 'systemPort and udid', 'TestNG parallel config'], 'Run the suite on two devices at once'),
+      d('Framework review', ['Folder structure walk-through', 'Code review', 'Refactoring'], 'Fix review comments on your framework'),
+    ]},
+    { module: 'Cloud, CI and stability', days: [
+      d('Cloud device farms', ['BrowserStack and Sauce Labs', 'Uploading apps and choosing devices', 'Cost and when to use real devices'], 'Run the suite on three cloud devices'),
+      d('CI with Jenkins', ['Jenkins pipeline for mobile', 'Emulators in CI', 'Publishing reports'], 'Run the mobile suite from Jenkins'),
+      d('API + mobile', ['Creating data via API', 'Verifying backend after app actions', 'Faster setups'], 'Seed an order via API and verify it in the app'),
+      d('Flaky mobile tests', ['Common causes: animations, timing, devices', 'Disabling animations', 'Retries vs fixes'], 'Fix five intentionally flaky tests'),
+      d('Mobile non-functional checks', ['Network throttling and offline mode', 'Interruptions: calls, notifications', 'Battery and app size'], 'Test the app on a poor network'),
+    ]},
+    { module: 'Capstone and interview prep', days: [
+      d('Capstone build (1)', ['Scope a shopping app suite', 'Login, catalogue, cart flows', 'Gestures and data'], 'Automate the core flows'),
+      d('Capstone build (2)', ['Checkout and payments webview', 'Parallel runs and reports', 'CI run'], 'Finish the capstone suite'),
+      d('Capstone review', ['Code review', 'README and repo polish', 'Presenting your framework'], 'Fix review comments'),
+      d('Mock interview', ['Mobile automation questions', 'Explaining your framework', 'Mock interview with feedback'], 'Mock interview on interview.qatechlabs.com'),
+    ]},
+  ],
+
+  'sdet-interview-bootcamp': [
+    { module: 'Hiring process and coding rounds', days: [
+      d('How SDET hiring works', ['Typical rounds and what each tests', 'Resume and LinkedIn review', 'Your 2-minute introduction'], 'Rewrite your resume and record your introduction'),
+      d('Coding round: strings and arrays', ['Reverse, palindrome, anagram', 'Frequency counting', 'Thinking aloud while coding'], 'Solve 6 problems out loud'),
+      d('Coding round: collections and maps', ['HashMap and Set patterns', 'Grouping and sorting', 'Big-O in plain words'], 'Solve 6 map and set problems'),
+      d('Coding round: problem solving', ['Two pointers', 'Sliding window', 'When you get stuck: what to say'], 'Solve 4 medium problems with hints'),
+    ]},
+    { module: 'Language and tool rounds', days: [
+      d('OOP and language deep dive', ['OOP pillars with framework examples', 'Java or TypeScript tricky questions', 'Exceptions and collections'], 'Rapid-fire 30 language questions'),
+      d('Automation tool round', ['Selenium and Playwright deep questions', 'Waits, locators, flakiness', 'Debugging scenarios'], 'Answer 25 tool questions on camera'),
+      d('API round', ['REST, auth and status codes', 'Rest Assured / Postman questions', 'Live API test'], 'Test a live API in 20 minutes'),
+    ]},
+    { module: 'Design and strategy rounds', days: [
+      d('Framework design round', ['Designing a framework from scratch', 'Folder structure, config, data, reporting, CI', 'Trade-offs to mention'], 'Whiteboard a framework for an e-commerce app'),
+      d('Test design and strategy round', ['Test a feature live', 'Test pyramid and risk-based testing', 'Estimating test effort'], 'Test three features live and get feedback'),
+      d('CI/CD, Git and SQL round', ['Pipelines and CI failures', 'Git scenarios', 'SQL questions'], 'Answer a mixed CI, Git and SQL round'),
+    ]},
+    { module: 'Behavioural round and mock interviews', days: [
+      d('Behavioural and managerial round', ['STAR stories', 'Conflict, failure and achievement questions', 'Salary, notice period and offers'], 'Write and rehearse five STAR stories'),
+      d('Full mock interview', ['Technical mock round', 'Managerial mock round', 'Written feedback and next steps'], 'Two mock rounds on interview.qatechlabs.com'),
+    ]},
+  ],
+
 };
 
 export const dayCount = (id: string) => (curriculum[id] ?? []).reduce((n, m) => n + m.days.length, 0);
