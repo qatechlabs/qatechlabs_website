@@ -100,7 +100,7 @@ Rather than toy examples, we build one real project across the whole course:
 
 ## What you get
 
-- Downloadable syllabus PDF with a day-by-day plan
+- Downloadable syllabus PDF with a day-by-day plan and interview questions with model answers for every day
 - Every session recorded, with lifetime access
 - Code reviews on your framework every week
 - Private community with batch mates and alumni

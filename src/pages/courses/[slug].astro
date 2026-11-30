@@ -6,6 +6,7 @@ import EnrolModal from '../../components/EnrolModal.astro';
 import { getCollection, render } from 'astro:content';
 import { site, batches, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
 import { curriculum } from '../../data/curriculum';
+import { interviewFor } from '../../data/interview';
 import { breadcrumbs, orgRef } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -48,7 +49,9 @@ const inst = site.payments.instalment;
 // Day-by-day plan, numbered across the whole course. 4 sessions a week.
 const perWeek = Number.parseInt(d.schedule, 10) || 4;
 let dayNo = 0;
-const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek) }; }) }));
+const qa = interviewFor(course.id);
+const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek), qa: qa[day.title] ?? [] }; }) }));
+const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.length, 0), 0);
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title={d.shortTitle} seoTitle={`${d.shortTitle} Course | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
@@ -102,7 +105,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
           <div>
             <h2 class="text-2xl font-bold text-ink">Full syllabus</h2>
             <p class="mt-1 text-sm text-muted">{d.modules.length} modules · {d.sessions} live sessions · {d.hours} hours · {d.duration}</p>
-            <p class="mt-1 text-sm text-muted">Open a module to see what is covered on each day. One day = one 90-minute live session.</p>
+            <p class="mt-1 text-sm text-muted">Open a module to see what is covered on each day. One day = one 90-minute live session.{qaCount > 0 && ` Every day ends with the interview questions it prepares you for, with model answers (${qaCount} in total).`}</p>
           </div>
           <a href={pdfHref} download class="btn-dark shrink-0"><Icon name="download" class="mr-2 h-4 w-4" />Download PDF</a>
         </div>
@@ -128,6 +131,14 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
                         <p class="mt-1 font-semibold text-ink">{day.title}</p>
                         <p class="mt-1 text-sm text-muted-strong">{day.topics.join(' · ')}</p>
                         <p class="mt-2 text-sm text-muted"><span class="font-semibold text-ink">Practice:</span> {day.practice}</p>
+                        {day.qa.length > 0 && (
+                          <details class="group/qa mt-3 rounded-lg border border-line bg-surface px-3 py-2">
+                            <summary class="cursor-pointer list-none text-sm font-semibold text-lab-300">Interview questions you can answer after this day ({day.qa.length}) <span class="inline-block transition group-open/qa:rotate-90" aria-hidden="true">›</span></summary>
+                            <dl class="mt-2 space-y-3">
+                              {day.qa.map(([q, a]) => (<div><dt class="text-sm font-semibold text-ink">Q. {q}</dt><dd class="mt-0.5 text-sm text-muted-strong">{a}</dd></div>))}
+                            </dl>
+                          </details>
+                        )}
                       </li>
                     ))}
                   </ol>

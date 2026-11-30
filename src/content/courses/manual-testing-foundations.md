@@ -103,7 +103,7 @@ You join a simulated sprint team. Every week you receive user stories for a real
 
 ## What you get
 
-- Downloadable syllabus PDF with a day-by-day plan
+- Downloadable syllabus PDF with a day-by-day plan and interview questions with model answers for every day
 - Every session recorded, with lifetime access
 - Real sprint board and test management tool access
 - One mock interview on interview.qatechlabs.com

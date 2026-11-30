@@ -59,6 +59,8 @@ export const site = {
     currencyNote: 'All fees are in Indian Rupees (INR), inclusive of applicable taxes. Pay securely with UPI, cards, net banking or wallets via Razorpay.',
     /** Live courses can be paid in two parts: this % at enrolment, the rest within balanceDays of the regular sessions starting. */
     instalment: { upfrontPercent: 60, balanceDays: 10 },
+    /** How the balance can be paid: Razorpay (cards, EMI, instalments) or UPI to this number. */
+    balanceMethods: 'a Razorpay link (UPI, cards, EMI) or UPI to +91 99088 55503 (PhonePe, Google Pay, Paytm)',
   },
 
   /**

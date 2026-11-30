@@ -33,7 +33,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         </label>
         <label class={radio}>
           <input type="radio" name="plan" value="part" class="mt-1 accent-lab-500" />
-          <span class="text-sm"><span class="font-semibold">Pay {inst.upfrontPercent}% now</span> · {formatPrice(upfrontAmount(price))}<span class="mt-0.5 block text-xs text-dim">Balance {formatPrice(balanceAmount(price))} due within {inst.balanceDays} days after the regular sessions start. We send you the payment link.</span></span>
+          <span class="text-sm"><span class="font-semibold">Pay {inst.upfrontPercent}% now</span> · {formatPrice(upfrontAmount(price))}<span class="mt-0.5 block text-xs text-dim">Balance {formatPrice(balanceAmount(price))} due within {inst.balanceDays} days after the regular sessions start, by {site.payments.balanceMethods}.</span></span>
         </label>
       </fieldset>
     )}

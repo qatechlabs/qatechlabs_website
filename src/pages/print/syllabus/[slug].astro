@@ -6,6 +6,7 @@
 import { getCollection } from 'astro:content';
 import { site, formatPrice, upfrontAmount, balanceAmount } from '../../../config/site';
 import { curriculum } from '../../../data/curriculum';
+import { interviewFor } from '../../../data/interview';
 
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
@@ -17,7 +18,9 @@ const url = `${site.url}/courses/${course.id}`;
 const inst = site.payments.instalment;
 const perWeek = Number.parseInt(d.schedule, 10) || 4;
 let dayNo = 0;
-const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek) }; }) }));
+const qa = interviewFor(course.id);
+const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek), qa: qa[day.title] ?? [] }; }) }));
+const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.length, 0), 0);
 ---
 <!doctype html>
 <html lang="en">
@@ -64,6 +67,13 @@ const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map(
     td.day { width: 74px; font-weight: 700; color: #7c3aed; white-space: nowrap; font-size: 9pt; }
     td.day small { display: block; font-weight: 500; color: #5b5675; }
     td .prac { margin-top: 3px; font-size: 9pt; color: #0e7490; }
+    .qa { margin-top: 6px; padding: 6px 8px; background: #faf8ff; border-left: 3px solid #c4b5fd; border-radius: 4px; font-size: 9pt; }
+    .qa p { margin: 0 0 4px; }
+    .qa .t { font-size: 7.5pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7c3aed; }
+    .qa b { color: #1e1b2e; }
+    .qa span { display: block; color: #3f3a56; }
+    tr { page-break-inside: auto; }
+    .qa div { page-break-inside: avoid; margin-bottom: 4px; }
   </style>
 </head>
 <body>
@@ -88,7 +98,7 @@ const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map(
     <b>Fee and payment terms</b>
     <ul>
       <li>Course fee: <b>{formatPrice(d.price)}</b> (INR, inclusive of applicable taxes).</li>
-      <li>Pay in full at enrolment, or pay in two parts: <b>{inst.upfrontPercent}% ({formatPrice(upfrontAmount(d.price))}) at the time of enrolment</b> and the <b>balance {100 - inst.upfrontPercent}% ({formatPrice(balanceAmount(d.price))}) within {inst.balanceDays} days after the regular sessions start</b>.</li>
+      <li>Pay in full at enrolment, or pay in two parts: <b>{inst.upfrontPercent}% ({formatPrice(upfrontAmount(d.price))}) at the time of enrolment</b> and the <b>balance {100 - inst.upfrontPercent}% ({formatPrice(balanceAmount(d.price))}) within {inst.balanceDays} days after the regular sessions start</b>. Pay the balance by {site.payments.balanceMethods}.</li>
       <li>Your first class is risk-free: ask before the 2nd live session for a full refund of what you have paid.</li>
     </ul>
   </div>
@@ -122,7 +132,7 @@ const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map(
   {plan.length > 0 && (
     <section class="plan">
       <h2>Day-by-day plan</h2>
-      <p class="summary" style="font-size:9pt">One day = one 90-minute live session, {perWeek} sessions a week. Every session has hands-on practice. The order may shift slightly to suit the batch.</p>
+      <p class="summary" style="font-size:9pt">One day = one 90-minute live session, {perWeek} sessions a week. Every session has hands-on practice{qaCount > 0 && ` and ends with the interview questions it prepares you for, with model answers (${qaCount} questions in total)`}. The order may shift slightly to suit the batch.</p>
       {plan.map((m, i) => (
         <>
           <p class="mod">Module {String(i + 1).padStart(2, '0')}: {m.module}</p>
@@ -131,7 +141,7 @@ const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map(
               {m.days.map((day) => (
                 <tr>
                   <td class="day">Day {day.n}<small>Week {day.week}</small></td>
-                  <td><strong>{day.title}</strong><ul>{day.topics.map((t) => <li>{t}</li>)}</ul><p class="prac">Practice: {day.practice}</p></td>
+                  <td><strong>{day.title}</strong><ul>{day.topics.map((t) => <li>{t}</li>)}</ul><p class="prac">Practice: {day.practice}</p>{day.qa.length > 0 && (<div class="qa"><p class="t">Interview questions</p>{day.qa.map(([q, a]) => (<div><b>Q. {q}</b><span>{a}</span></div>))}</div>)}</td>
                 </tr>
               ))}
             </tbody>
