@@ -16,7 +16,7 @@ export function whatsappConfig() {
   // Alternative names are accepted so a slightly different spelling in Vercel still works.
   const token = env('WHATSAPP_TOKEN'), phoneId = env('WHATSAPP_PHONE_ID') || env('WHATSAPP_PHONE_NUMBER_ID');
   if (!token || !phoneId) return null;
-  return { token, phoneId, to: (env('WHATSAPP_NOTIFY_TO') || env('WHATSAPP_ALERT_TO') || '919908855503').replace(/\D/g, ''), template: env('WHATSAPP_TEMPLATE'), lang: env('WHATSAPP_TEMPLATE_LANG') || 'en' };
+  return { token, phoneId, to: (env('WHATSAPP_NOTIFY_TO') || env('WHATSAPP_ALERT_TO') || '919908313169').replace(/\D/g, ''), template: env('WHATSAPP_TEMPLATE'), lang: env('WHATSAPP_TEMPLATE_LANG') || 'en' };
 }
 
 export type Lead = { name: string; phone: string; email: string; item: string; amount: string; reason: string };
