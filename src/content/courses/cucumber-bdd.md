@@ -78,7 +78,7 @@ Automation testers who know basic Java and Selenium and want to work in BDD team
 
 ## What you get
 
-- Downloadable syllabus PDF with module-wise hours
+- Downloadable syllabus PDF with a day-by-day plan and interview questions with model answers for every day
 - Every session recorded, with lifetime access
 - A Cucumber BDD framework on your GitHub
 - One mock interview on interview.qatechlabs.com

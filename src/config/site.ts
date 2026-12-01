@@ -57,6 +57,10 @@ export const site = {
   payments: {
     currency: 'INR',
     currencyNote: 'All fees are in Indian Rupees (INR), inclusive of applicable taxes. Pay securely with UPI, cards, net banking or wallets via Razorpay.',
+    /** Live courses can be paid in two parts: this % at enrolment, the rest within balanceDays of the regular sessions starting. */
+    instalment: { upfrontPercent: 60, balanceDays: 10 },
+    /** How the balance can be paid: Razorpay (cards, EMI, instalments) or UPI to this number. */
+    balanceMethods: 'a Razorpay link (UPI, cards, EMI) or UPI to +91 99088 55503 (PhonePe, Google Pay, Paytm)',
   },
 
   /**
@@ -142,3 +146,9 @@ export const stats = [
  * While this list is empty the site shows a "share your story" invitation instead.
  */
 export const testimonials: { quote: string; name: string; role: string; course?: string; photo?: string }[] = [];
+
+/** Two-part payment for live courses: 60% at enrolment, 40% within 10 days of the regular sessions starting. */
+export const upfrontAmount = (price: number) => Math.round((price * site.payments.instalment.upfrontPercent) / 100);
+export const balanceAmount = (price: number) => price - upfrontAmount(price);
+export const instalmentNote = (price: number) =>
+  `Pay ${site.payments.instalment.upfrontPercent}% (${formatPrice(upfrontAmount(price))}) at enrolment and the balance ${100 - site.payments.instalment.upfrontPercent}% (${formatPrice(balanceAmount(price))}) within ${site.payments.instalment.balanceDays} days after the regular sessions start.`;
