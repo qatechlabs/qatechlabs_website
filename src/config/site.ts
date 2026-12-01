@@ -10,7 +10,7 @@ export const site = {
   url: 'https://www.qatechlabs.com',
   email: 'support@qatechlabs.com',
   founderEmail: 'karthik@qatechlabs.com',
-  phone: '+91 99088 55503',
+  phone: '+91 99083 13169',
   founder: 'Karthik Kodati',
   interviewUrl: 'https://interview.qatechlabs.com',
 
@@ -27,7 +27,7 @@ export const site = {
     youtube: 'https://www.youtube.com/@qatechlabs', // TODO
     linkedin: 'https://www.linkedin.com/company/qatechlabs', // TODO
     github: 'https://github.com/qatechlabs',
-    whatsapp: 'https://wa.me/919908855503',
+    whatsapp: 'https://wa.me/919908313169',
   },
 
   /**
@@ -60,7 +60,7 @@ export const site = {
     /** Live courses can be paid in two parts: this % at enrolment, the rest within balanceDays of the regular sessions starting. */
     instalment: { upfrontPercent: 60, balanceDays: 10 },
     /** How the balance can be paid: Razorpay (cards, EMI, instalments) or UPI to this number. */
-    balanceMethods: 'a Razorpay link (UPI, cards, EMI) or UPI to +91 99088 55503 (PhonePe, Google Pay, Paytm)',
+    balanceMethods: 'a Razorpay link (UPI, cards, EMI) or UPI to +91 99083 13169 (PhonePe, Google Pay, Paytm)',
   },
 
   /**
