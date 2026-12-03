@@ -37,6 +37,10 @@ Until the keys are set, "Enrol now" shows a message pointing people to the conta
 
 Create a free form at https://formspree.io, copy the endpoint into `site.formEndpoint`. Until then the form opens the visitor's email app.
 
+### WhatsApp AI lead assistant
+
+Answers student enquiries on WhatsApp when you are busy, tracks each lead's status, and sends a daily summary at 9 PM IST. Private leads page: `/admin/leads`. Setup steps: [docs/whatsapp-assistant.md](docs/whatsapp-assistant.md).
+
 ### AI assistant (chat widget)
 
 The floating "Ask QA Tech Labs AI" widget calls `/api/chat`, a serverless function that uses the Claude API with the site's own course, batch, resource and FAQ content as context. It hands off to the contact page or WhatsApp for anything it cannot answer.
