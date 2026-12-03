@@ -5,11 +5,13 @@
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { site } from '../config/site';
+import { activeBatches, batchByKey, batchKey, fmtIst, parseIst, toIstInput } from './schedule';
 import { siteKnowledge } from './knowledge';
 import { LOCKED, STATUSES, type Lead, type LeadStatus, type Msg } from './leadstore';
 
 const MODEL = 'claude-opus-5-5';
 const AI_STATUSES: LeadStatus[] = ['new', 'qualifying', 'looking_for_demo', 'not_interested'];
+/** demo_scheduled is also set, but only from a demo time Karthik confirmed in the chat (demo_confirmed_at). */
 
 let cachedSystem: string | null = null;
 async function system() {
@@ -42,6 +44,10 @@ Return every lead field with what you now know from the whole conversation, or "
 - status: one of ${AI_STATUSES.join(', ')}. new = no real exchange yet; qualifying = questions in progress; looking_for_demo = they want a demo; not_interested = they declined.
 - summary: one plain sentence for Karthik, such as "Manual tester, 3 yrs, wants Playwright to switch jobs, prefers weekday evenings, wants demo".
 - reply: the WhatsApp message to send now. Use "" when told not to reply.
+- demo_confirmed_at: the demo class date and time as YYYY-MM-DDTHH:mm (India time), but ONLY when Karthik (in person) has confirmed a specific slot in the chat, or the student accepted a specific slot Karthik offered. Otherwise "". Never fill it from the student's preferences alone. Use the message timestamps to turn words like "tomorrow 7 PM" into a date.
+- batch: the key of the regular batch the student has committed to join, from this list, or "" if not decided:
+${activeBatches().map((b) => `  ${batchKey(b)} = ${b.title}, starts ${b.starts}, ${b.schedule}`).join('\n') || '  (no batches listed)'}
+- session_timing: if the student agreed a regular class timing that is not one of those batches (one-to-one, a custom slot), describe it briefly, such as "One-to-one, Tue and Fri 8 to 9 PM IST". Otherwise "".
 
 # Facts about ${site.name}
 ${await siteKnowledge()}`;
@@ -52,9 +58,9 @@ const str = { type: 'string' } as const;
 const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['reply', 'name', 'role', 'experience', 'course', 'goal', 'preferred_timing', 'location', 'wants_demo', 'status', 'needs_karthik', 'handoff_reason', 'summary'],
+  required: ['reply', 'demo_confirmed_at', 'batch', 'session_timing', 'name', 'role', 'experience', 'course', 'goal', 'preferred_timing', 'location', 'wants_demo', 'status', 'needs_karthik', 'handoff_reason', 'summary'],
   properties: {
-    reply: str, name: str, role: str, experience: str, course: str, goal: str, preferred_timing: str, location: str,
+    reply: str, demo_confirmed_at: str, batch: str, session_timing: str, name: str, role: str, experience: str, course: str, goal: str, preferred_timing: str, location: str,
     wants_demo: { type: 'string', enum: ['yes', 'no', 'unknown'] },
     status: { type: 'string', enum: AI_STATUSES },
     needs_karthik: { type: 'boolean' },
@@ -64,7 +70,7 @@ const SCHEMA = {
 } as const;
 
 export interface AgentResult {
-  reply: string; name: string; role: string; experience: string; course: string; goal: string; preferred_timing: string;
+  reply: string; demo_confirmed_at: string; batch: string; session_timing: string; name: string; role: string; experience: string; course: string; goal: string; preferred_timing: string;
   location: string; wants_demo: 'yes' | 'no' | 'unknown'; status: LeadStatus; needs_karthik: boolean; handoff_reason: string; summary: string;
 }
 
@@ -78,6 +84,7 @@ function transcript(lead: Lead, msgs: Msg[], mayReply: boolean) {
     name: lead.name ?? lead.profileName ?? '', role: lead.role ?? '', experience: lead.experience ?? '', course: lead.course ?? '', goal: lead.goal ?? '',
     preferred_timing: lead.preferredTiming ?? '', location: lead.location ?? '', wants_demo: lead.wantsDemo ?? 'unknown',
     status: STATUSES[lead.status], paid: lead.paid ?? 0, notes_from_karthik: lead.notes ?? '',
+    demo_confirmed_at: lead.demoAt ? `${toIstInput(lead.demoAt)} (${fmtIst(lead.demoAt)})` : '', batch: lead.batch ?? '', session_timing: lead.sessionTiming ?? '',
   });
   return `What we know so far: ${known}
 
@@ -119,6 +126,13 @@ export function applyResult(lead: Lead, r: AgentResult): LeadStatus | null {
   if (r.wants_demo !== 'unknown') lead.wantsDemo = r.wants_demo;
   if (r.summary) lead.summary = r.summary.slice(0, 300);
   if (r.needs_karthik) { lead.needsKarthik = true; lead.handoffReason = r.handoff_reason.slice(0, 200); }
+  if (r.batch && batchByKey(r.batch)) lead.batch = r.batch;
+  if (r.session_timing.trim()) lead.sessionTiming = r.session_timing.trim().slice(0, 200);
+  const demoAt = parseIst(r.demo_confirmed_at || '');
+  if (Number.isFinite(demoAt) && demoAt !== lead.demoAt) {
+    lead.demoAt = demoAt;
+    if (!LOCKED.includes(lead.status)) return 'demo_scheduled';
+  }
   if (LOCKED.includes(lead.status) || lead.status === 'demo_scheduled') return null;
   return AI_STATUSES.includes(r.status) ? r.status : null;
 }

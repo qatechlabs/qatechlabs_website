@@ -2,6 +2,8 @@
 import type { APIRoute } from 'astro';
 import { isAdmin } from '../../../lib/admin-auth';
 import { leadsApi, sendText } from '../../../lib/whatsapp';
+import { logTimingChanges } from '../../../lib/lead-flow';
+import { batchByKey, parseIst } from '../../../lib/schedule';
 import { MODES, addMsg, getLead, isStatus, saveLead, setMode, setStatus, type Mode } from '../../../lib/leadstore';
 
 export const prerender = false;
@@ -25,6 +27,16 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
       await setStatus(lead, s, 'karthik');
       if (s === 'enrolled_full') lead.balanceDue = 0;
     }
+  } else if (action === 'timing') {
+    const before = { demoAt: lead.demoAt, batch: lead.batch, sessionTiming: lead.sessionTiming };
+    const demo = String(f.get('demoAt') ?? '');
+    const t = parseIst(demo);
+    lead.demoAt = Number.isFinite(t) ? t : demo ? lead.demoAt : undefined;
+    if (lead.demoAt && lead.demoAt !== before.demoAt && !['demo_done', 'enrolled_partial', 'enrolled_full'].includes(lead.status)) await setStatus(lead, 'demo_scheduled', 'karthik');
+    const b = String(f.get('batch') ?? '');
+    lead.batch = batchByKey(b) ? b : undefined;
+    lead.sessionTiming = String(f.get('sessionTiming') ?? '').trim().slice(0, 200) || undefined;
+    await logTimingChanges(lead, before, 'set by Karthik');
   } else if (action === 'note') {
     lead.notes = String(f.get('notes') ?? '').slice(0, 1000);
   } else if (action === 'send') {

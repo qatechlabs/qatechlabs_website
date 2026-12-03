@@ -8,9 +8,10 @@
 import type { APIRoute } from 'astro';
 import { waitUntil } from '@vercel/functions';
 import { STATUSES, MODES, addMsg, firstSeen, getLead, getMsgs, getOrCreateLead, isStatus, listLeads, logEvent, redis, saveLead, setMode, setStatus, type Mode } from '../../../lib/leadstore';
-import { leadLine, processLead } from '../../../lib/lead-flow';
+import { leadLine, logTimingChanges, processLead, sessionLabel } from '../../../lib/lead-flow';
 import { leadsApi, markRead, normalisePhone, sendText, validSignature } from '../../../lib/whatsapp';
-import { buildSummary } from '../../../lib/lead-summary';
+import { buildSummary, dayPlan } from '../../../lib/lead-summary';
+import { activeBatches, batchKey, fmtIst, istDate, parseIst } from '../../../lib/schedule';
 
 export const prerender = false;
 
@@ -110,7 +111,8 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 /**
  * Commands Karthik can send to the business number from a number in WHATSAPP_ADMIN_NUMBERS:
- *   summary | leads | demo | mode auto|busy|off | status <phone> <status> | note <phone> <text> | help
+ *   summary | schedule | leads | demo | batch | mode auto|busy|off | status <phone> <status> | note <phone> <text>
+ *   demo <phone> <YYYY-MM-DD> <HH:MM> | demo <phone> clear | batch <phone> <number> | timing <phone> <text> | help
  */
 async function adminCommand(from: string, text: string) {
   const api = leadsApi();
@@ -126,6 +128,45 @@ async function adminCommand(from: string, text: string) {
     if (!(m in MODES)) return reply('Use: mode auto, mode busy or mode off');
     await setMode(m);
     return reply(`AI mode set: ${MODES[m]}`);
+  }
+  if (c === 'schedule') {
+    const leads = await listLeads(500);
+    const today = istDate(), tomorrow = istDate(Date.now() + 86400_000);
+    const week = leads.filter((l) => l.demoAt && l.demoAt > Date.now() && l.demoAt < Date.now() + 8 * 86400_000).sort((a, b) => a.demoAt! - b.demoAt!);
+    const custom = leads.filter((l) => !l.batch && l.sessionTiming);
+    return reply([
+      '*Today*', ...(dayPlan(today, leads).length ? dayPlan(today, leads) : ['Nothing scheduled']),
+      '', '*Tomorrow*', ...(dayPlan(tomorrow, leads).length ? dayPlan(tomorrow, leads) : ['Nothing scheduled']),
+      ...(week.length ? ['', '*Demos, next 7 days*', ...week.map((l) => `• ${fmtIst(l.demoAt!)}: ${leadLine(l)}`)] : []),
+      ...(custom.length ? ['', '*Custom regular timings*', ...custom.map((l) => `• ${leadLine(l)}: ${l.sessionTiming}`)] : []),
+    ].join('\n'));
+  }
+  if (c === 'batch' && !rest.length) {
+    const list = activeBatches();
+    return reply(list.length ? list.map((b, i) => `${i + 1}. ${b.title}, starts ${b.starts}, ${b.schedule}`).join('\n') + '\n\nAssign: batch <number> <batch no.>' : 'No active batches in the site config.');
+  }
+  if ((c === 'demo' || c === 'batch' || c === 'timing') && rest.length) {
+    const phone = normalisePhone(rest[0] ?? '');
+    const lead = phone ? await getLead(phone) : null;
+    if (!lead) return reply(`No lead found for ${rest[0]}.`);
+    const before = { demoAt: lead.demoAt, batch: lead.batch, sessionTiming: lead.sessionTiming };
+    if (c === 'demo') {
+      if (rest[1]?.toLowerCase() === 'clear') { lead.demoAt = undefined; await saveLead(lead); return reply(`Demo time cleared for ${leadLine(lead)}.`); }
+      const t = parseIst(`${rest[1] ?? ''}T${(rest[2] ?? '').padStart(5, '0')}`);
+      if (!Number.isFinite(t)) return reply('Use: demo <number> <YYYY-MM-DD> <HH:MM>, for example demo 9876543210 2026-12-05 19:00');
+      lead.demoAt = t;
+      if (!['demo_done', 'enrolled_partial', 'enrolled_full'].includes(lead.status)) await setStatus(lead, 'demo_scheduled', 'karthik');
+    } else if (c === 'batch') {
+      const b = activeBatches()[Number(rest[1]) - 1];
+      if (!b) return reply('Send "batch" to see the batch numbers.');
+      lead.batch = batchKey(b);
+    } else {
+      lead.sessionTiming = rest.slice(1).join(' ').slice(0, 200);
+      lead.batch = undefined;
+    }
+    await logTimingChanges(lead, before, 'set by Karthik');
+    await saveLead(lead);
+    return reply(c === 'demo' ? `Demo for ${leadLine(lead)}: ${fmtIst(lead.demoAt!)}` : `Regular sessions for ${leadLine(lead)}: ${sessionLabel(lead)}`);
   }
   if (c === 'leads' || c === 'demo') {
     const leads = (await listLeads(200)).filter((l) => (c === 'demo' ? l.status === 'looking_for_demo' || l.status === 'demo_scheduled' : true)).slice(0, 25);
@@ -148,5 +189,5 @@ async function adminCommand(from: string, text: string) {
     await saveLead(lead);
     return reply(`${leadLine(lead)} is now: ${STATUSES[s]}`);
   }
-  return reply(`Commands:\n• summary\n• leads\n• demo (who wants a demo)\n• mode auto | busy | off\n• status <number> <status>\n• note <number> <text>\n\nStatuses: ${statusHelp}`);
+  return reply(`Commands:\n• summary\n• schedule (today, tomorrow, demos this week)\n• leads\n• demo (who wants a demo)\n• demo <number> 2026-12-05 19:00\n• batch (list) / batch <number> <batch no.>\n• timing <number> <custom timing>\n• mode auto | busy | off\n• status <number> <status>\n• note <number> <text>\n\nStatuses: ${statusHelp}`);
 }

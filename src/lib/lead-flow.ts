@@ -7,6 +7,7 @@ import {
   addMsg, getLead, getMode, getMsgs, logEvent, saveLead, setStatus, withLock, type Lead,
 } from './leadstore';
 import { leadsApi, sendText } from './whatsapp';
+import { batchByKey, fmtIst } from './schedule';
 
 const env = (k: string) => (import.meta.env[k] ?? process.env[k]) as string | undefined;
 const num = (k: string, d: number) => { const n = Number(env(k)); return Number.isFinite(n) && n >= 0 ? n : d; };
@@ -48,7 +49,9 @@ export async function processLead(phone: string, triggerId: string | null) {
     if (!result) return;
 
     const wasFlagged = lead.needsKarthik;
+    const before = { demoAt: lead.demoAt, batch: lead.batch, sessionTiming: lead.sessionTiming };
     const wanted = applyResult(lead, result);
+    await logTimingChanges(lead, before, 'from chat');
     if (wanted) await setStatus(lead, wanted, 'ai');
     if (lead.needsKarthik && !wasFlagged) await logEvent({ type: 'handoff', phone, at: now, reason: lead.handoffReason ?? '' });
 
@@ -74,3 +77,20 @@ export function leadLine(l: Lead) {
   const bits = [l.course, l.role && l.experience ? `${l.role}, ${l.experience}` : l.role || l.experience, l.preferredTiming].filter(Boolean);
   return `${l.name || l.profileName || 'Unknown'} (+${l.phone})${bits.length ? `: ${bits.join(' · ')}` : ''}`;
 }
+
+/** "Playwright ... (Mon to Thu, 7:00 PM)" or the custom timing, for lists. */
+export function sessionLabel(l: Lead) {
+  const b = batchByKey(l.batch);
+  if (b) return `${b.title}, ${b.schedule}`;
+  return l.sessionTiming ?? '';
+}
+
+/** Adds a 'timing' event to the day's log when a demo time or regular timing changes. */
+export async function logTimingChanges(lead: Lead, before: Pick<Lead, 'demoAt' | 'batch' | 'sessionTiming'>, how: string) {
+  const at = Date.now();
+  if (lead.demoAt && lead.demoAt !== before.demoAt) await logEvent({ type: 'timing', phone: lead.phone, at, what: `Demo ${fmtIst(lead.demoAt)} (${how})` });
+  if ((lead.batch && lead.batch !== before.batch) || (lead.sessionTiming && lead.sessionTiming !== before.sessionTiming)) {
+    await logEvent({ type: 'timing', phone: lead.phone, at, what: `Regular sessions: ${sessionLabel(lead)} (${how})` });
+  }
+}
+

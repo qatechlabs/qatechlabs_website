@@ -12,8 +12,11 @@ When a student messages you on WhatsApp, the assistant (Claude) replies for you 
 - **Questionnaire**, one or two questions at a time: name, current role and experience, course, goal, preferred timing and city, and whether they want a free demo class. It never confirms a demo time itself. It tells the student that you will confirm the slot.
 - **Hands over to you** (marked "Needs you") for discounts, refunds, complaints, corporate training, custom schedules, payment problems, or anything it cannot answer from the website's own content.
 - **Statuses:** New, Answering questions, Looking for demo, Demo scheduled, Demo done, Enrolled (part paid), Enrolled (fully paid), Not interested. The AI only sets the first three and Not interested. You set Demo scheduled and Demo done. A Razorpay course payment from the same phone number sets Enrolled (part paid or fully paid) automatically. Mark Enrolled (fully paid) yourself when the 40% balance arrives by UPI.
-- **Daily summary at 9 PM IST:** new leads, active chats, AI replies, payments, counts per status, who needs you, who is waiting for a demo slot, and who owes the balance.
-- **Leads page** at `https://www.qatechlabs.com/admin/leads` (password protected): every lead with its answers, status (change it from a dropdown), notes, payments and the full chat, plus a box to reply to the student yourself.
+- **Demo and regular-session timings.** Each lead keeps the demo date and time you committed to, and the regular batch (or a custom one-to-one timing) the student committed to. The AI fills these in when you confirm a time in the chat yourself, or when the student accepts a slot you offered. It never books a time on its own. You can also set them on the leads page or by WhatsApp command. Setting a demo time moves the lead to Demo scheduled.
+- **Daily summary at 9 PM IST:** tomorrow's demos and regular classes, later demos this week, timings committed today, plus new leads, active chats, AI replies, payments, counts per status, who needs you, who is waiting for a demo slot, and who owes the balance.
+- **Leads page** at `https://www.qatechlabs.com/admin/leads` (password protected): today's and tomorrow's schedule, upcoming demos, each batch with the students committed to it, custom timings, then every lead with its answers, status (change it from a dropdown), demo time and regular timing, notes, payments and the full chat, plus a box to reply to the student yourself.
+
+Regular class days and times for each batch come from `days`, `startTime` and `endTime` in `batches` (`src/config/site.ts`), so fill those in when you add a batch.
 
 Facts about courses, fees and batches come from the website itself (`src/content/courses/*.md` and `batches` in `src/config/site.ts`), so the AI's answers stay current when you update the site.
 
@@ -93,6 +96,11 @@ WhatsApp charges for both options: since 1 October 2026 each number gets 1,000 f
 | Command | What it does |
 | --- | --- |
 | `summary` | Sends today's summary now |
+| `schedule` | Today's and tomorrow's demos and classes, demos in the next 7 days, custom timings |
+| `demo 9876543210 2026-12-05 19:00` | Records a committed demo time (India time). `demo 9876543210 clear` removes it. |
+| `batch` | Numbered list of current batches |
+| `batch 9876543210 1` | The student committed to batch 1 from that list |
+| `timing 9876543210 One-to-one Tue and Fri 8 PM` | A custom regular timing instead of a batch |
 | `leads` | The 25 most recent leads with status |
 | `demo` | Who is waiting for a demo or has one scheduled |
 | `mode auto` / `mode busy` / `mode off` | Changes when the AI replies |

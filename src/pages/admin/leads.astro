@@ -5,6 +5,8 @@
  */
 import Base from '../../layouts/Base.astro';
 import { adminConfigured, isAdmin } from '../../lib/admin-auth';
+import { dayPlan } from '../../lib/lead-summary';
+import { activeBatches, batchByKey, batchKey, fmtIst, istDate, toIstInput } from '../../lib/schedule';
 import { MODES, STATUSES, displayName, getMode, getMsgs, listLeads, redis, type Lead, type Msg } from '../../lib/leadstore';
 
 export const prerender = false;
@@ -27,6 +29,12 @@ for (const l of leads) counts[l.status] = (counts[l.status] ?? 0) + 1;
 const shown = leads.filter((l) => (statusFilter === 'needs_karthik' ? l.needsKarthik : !statusFilter || l.status === statusFilter));
 const back = new URLSearchParams([...(statusFilter ? [['status', statusFilter]] : []), ...(openPhone ? [['phone', openPhone]] : [])]).toString();
 const when = (t?: number) => (t ? new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-');
+const now = Date.now();
+const today = istDate(now), tomorrow = istDate(now + 86400_000);
+const plans = [['Today', dayPlan(today, leads)], ['Tomorrow', dayPlan(tomorrow, leads)]] as const;
+const upcomingDemos = leads.filter((l) => l.demoAt && l.demoAt > now - 2 * 3600_000).sort((a, b) => a.demoAt! - b.demoAt!);
+const batchList = activeBatches();
+const customTimings = leads.filter((l) => !l.batch && l.sessionTiming);
 const inr = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : '');
 ---
 <Base title="Leads" description="Private" noindex>
@@ -58,7 +66,49 @@ const inr = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : '');
           <span class="text-dim">{MODES[mode as keyof typeof MODES]}</span>
         </form>
 
-        <nav class="mt-6 flex flex-wrap gap-2 text-sm">
+        <section class="mt-8 grid gap-4 lg:grid-cols-3">
+          {plans.map(([label, lines]) => (
+            <div class="card">
+              <h2 class="font-semibold text-ink">{label}</h2>
+              {lines.length ? <ul class="mt-3 space-y-1 text-sm text-muted">{lines.map((x) => <li>{x.replace(/^• /, '')}</li>)}</ul> : <p class="mt-3 text-sm text-dim">Nothing scheduled.</p>}
+            </div>
+          ))}
+          <div class="card">
+            <h2 class="font-semibold text-ink">Upcoming demos ({upcomingDemos.length})</h2>
+            {upcomingDemos.length ? (
+              <ul class="mt-3 space-y-1 text-sm text-muted">
+                {upcomingDemos.slice(0, 20).map((l) => <li><span class="text-ink">{fmtIst(l.demoAt!)}</span> · <a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a>{l.course ? ` · ${l.course}` : ''}</li>)}
+              </ul>
+            ) : <p class="mt-3 text-sm text-dim">No demos booked.</p>}
+          </div>
+        </section>
+
+        <section class="mt-4 grid gap-4 lg:grid-cols-2">
+          {batchList.map((b) => {
+            const students = leads.filter((l) => l.batch === batchKey(b));
+            return (
+              <div class="card">
+                <h2 class="font-semibold text-ink">{b.title}</h2>
+                <p class="text-sm text-dim">Starts {b.starts} · {b.schedule}</p>
+                {students.length ? (
+                  <ul class="mt-3 space-y-1 text-sm text-muted">
+                    {students.map((l) => <li><a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a> · {STATUSES[l.status]}{l.balanceDue ? ` · due ${inr(l.balanceDue)}` : ''}</li>)}
+                  </ul>
+                ) : <p class="mt-3 text-sm text-dim">No students committed yet.</p>}
+              </div>
+            );
+          })}
+          {customTimings.length > 0 && (
+            <div class="card">
+              <h2 class="font-semibold text-ink">Custom regular timings</h2>
+              <ul class="mt-3 space-y-1 text-sm text-muted">
+                {customTimings.map((l) => <li><a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a>: {l.sessionTiming}</li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <nav class="mt-8 flex flex-wrap gap-2 text-sm">
           <a href="/admin/leads" class={`rounded-full border px-3 py-1 ${!statusFilter ? 'border-accent-500 text-ink' : 'border-line text-muted'}`}>All ({leads.length})</a>
           <a href="?status=needs_karthik" class={`rounded-full border px-3 py-1 ${statusFilter === 'needs_karthik' ? 'border-accent-500 text-ink' : 'border-line text-muted'}`}>Needs you ({leads.filter((l) => l.needsKarthik).length})</a>
           {Object.entries(STATUSES).map(([k, label]) => (
@@ -67,9 +117,9 @@ const inr = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : '');
         </nav>
 
         <div class="mt-6 overflow-x-auto">
-          <table class="w-full min-w-[900px] text-left text-sm">
+          <table class="w-full min-w-[1150px] text-left text-sm">
             <thead class="text-dim">
-              <tr><th class="py-2 pr-3">Lead</th><th class="pr-3">About</th><th class="pr-3">Status</th><th class="pr-3">Paid</th><th class="pr-3">Last message</th><th>Notes</th></tr>
+              <tr><th class="py-2 pr-3">Lead</th><th class="pr-3">About</th><th class="pr-3">Status</th><th class="pr-3">Demo and regular timing</th><th class="pr-3">Paid</th><th class="pr-3">Last message</th><th>Notes</th></tr>
             </thead>
             <tbody>
               {shown.map((l) => (
@@ -97,12 +147,25 @@ const inr = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : '');
                       </select>
                     </form>
                   </td>
+                  <td class="pr-3">
+                    <form method="post" action="/api/admin/leads" class="flex flex-col gap-1">
+                      <input type="hidden" name="action" value="timing" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
+                      <label class="text-xs text-dim">Demo (IST)<input type="datetime-local" name="demoAt" value={toIstInput(l.demoAt)} class="ml-1 rounded border border-line bg-surface px-1 py-0.5 text-ink" /></label>
+                      <select name="batch" class="rounded border border-line bg-surface px-1 py-0.5 text-xs text-ink">
+                        <option value="">Regular batch: not decided</option>
+                        {batchList.map((b) => <option value={batchKey(b)} selected={l.batch === batchKey(b)}>{b.title} ({b.starts})</option>)}
+                        {l.batch && !batchByKey(l.batch) && <option value={l.batch} selected>{l.batch}</option>}
+                      </select>
+                      <input name="sessionTiming" value={l.sessionTiming ?? ''} placeholder="or custom timing, e.g. 1:1 Tue/Fri 8 PM" class="rounded border border-line bg-surface px-1 py-0.5 text-xs text-ink" />
+                      <button class="self-start text-xs text-dim underline">save timings</button>
+                    </form>
+                  </td>
                   <td class="pr-3 text-muted">{inr(l.paid)}{l.balanceDue ? <div class="text-amber-400">due {inr(l.balanceDue)}</div> : null}</td>
                   <td class="pr-3 text-dim">{when(l.lastInboundAt)}</td>
                   <td>
                     <form method="post" action="/api/admin/leads" class="flex gap-2">
                       <input type="hidden" name="action" value="note" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
-                      <input name="notes" value={l.notes ?? ''} placeholder="e.g. demo Sat 11 AM" class="w-48 rounded border border-line bg-surface px-2 py-1 text-ink" />
+                      <input name="notes" value={l.notes ?? ''} placeholder="note" class="w-48 rounded border border-line bg-surface px-2 py-1 text-ink" />
                       <button class="text-xs text-dim underline">save</button>
                     </form>
                   </td>

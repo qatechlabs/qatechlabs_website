@@ -2,6 +2,18 @@
 import { site } from '../config/site';
 import { STATUSES, displayName, eventsFor, istDay, listLeads, type Lead, type LeadStatus } from './leadstore';
 import { leadLine } from './lead-flow';
+import { ampm, batchKey, fmtIst, istDate, sessionsOn } from './schedule';
+
+/** Demos and regular batch sessions on one India date, as summary lines. Custom one-to-one timings are free text, so they are listed on the leads page instead. */
+export function dayPlan(day: string, leads: Lead[]) {
+  const start = Date.parse(`${day}T00:00:00+05:30`), end = start + 86400_000;
+  const demos = leads.filter((l) => l.demoAt && l.demoAt >= start && l.demoAt < end).sort((a, b) => a.demoAt! - b.demoAt!);
+  const sessions = sessionsOn(day);
+  return [
+    ...demos.map((l) => `• ${fmtIst(l.demoAt!, { hour: 'numeric', minute: '2-digit' })} demo: ${displayName(l)} (+${l.phone})${l.course ? `, ${l.course}` : ''}`),
+    ...sessions.map((b) => `• ${ampm(b.startTime)}${b.endTime ? ` to ${ampm(b.endTime)}` : ''} class: ${b.title} (${leads.filter((l) => l.batch === batchKey(b)).length} committed)`),
+  ];
+}
 
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
@@ -15,6 +27,10 @@ export async function buildSummary(day = istDay()) {
   const contacted = new Set(events.map((e) => e.phone));
   const payments = events.filter((e) => e.type === 'payment');
   const moves = events.filter((e) => e.type === 'status' && e.by !== 'payment');
+  const timings = events.filter((e) => e.type === 'timing');
+  const tomorrow = istDate(Date.parse(`${day}T12:00:00+05:30`) + 86400_000);
+  const plan = dayPlan(tomorrow, leads);
+  const nextDemos = leads.filter((l) => l.demoAt && l.demoAt > Date.parse(`${tomorrow}T23:59:59+05:30`) && l.demoAt < Date.now() + 8 * 86400_000).sort((a, b) => a.demoAt! - b.demoAt!);
 
   const counts = new Map<LeadStatus, number>();
   for (const l of leads) counts.set(l.status, (counts.get(l.status) ?? 0) + 1);
@@ -28,6 +44,9 @@ export async function buildSummary(day = istDay()) {
     '',
     '*All leads by status*',
     ...(Object.keys(STATUSES) as LeadStatus[]).filter((s) => counts.get(s)).map((s) => `${STATUSES[s]}: ${counts.get(s)}`),
+    ...(plan.length ? [`\n*Tomorrow, ${fmtIst(Date.parse(`${tomorrow}T12:00:00+05:30`), { weekday: 'short', day: 'numeric', month: 'short' })}*`, ...plan] : [`\nNothing scheduled tomorrow.`]),
+    ...(nextDemos.length ? ['\n*Later demos this week*', ...nextDemos.map((l) => `• ${fmtIst(l.demoAt!)}: ${displayName(l)} (+${l.phone})`)] : []),
+    ...(timings.length ? ['\n*Timings committed today*', ...timings.slice(0, 15).map((e) => (e.type === 'timing' ? `• ${name(e.phone)}: ${e.what}` : ''))] : []),
     ...list('Need you personally', leads.filter((l) => l.needsKarthik), (l) => (l.handoffReason ? `, ${l.handoffReason}` : '')),
     ...list('Waiting for a demo slot', leads.filter((l) => l.status === 'looking_for_demo')),
     ...list('Part paid, 40% balance due', leads.filter((l) => l.status === 'enrolled_partial'), (l) => (l.balanceDue ? `, due ${inr(l.balanceDue)}` : '')),

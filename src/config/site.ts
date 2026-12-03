@@ -101,13 +101,21 @@ export const nav = [
   { label: 'About', href: '/about' },
 ];
 
-/** Upcoming live batches. Edit freely; past dates are hidden automatically. */
-export const batches = [
+/**
+ * Upcoming live batches. Edit freely; past dates are hidden automatically.
+ * days (0 = Sunday ... 6 = Saturday), startTime and endTime (24-hour, IST) let the leads page and
+ * the daily WhatsApp summary list each day's regular sessions. weeks sets when the batch ends.
+ */
+export const batches: {
+  course: string; title: string; starts: string; schedule: string; duration: string; mode: string; seats: number;
+  days?: number[]; startTime?: string; endTime?: string; weeks?: number;
+}[] = [
   {
     course: 'playwright-typescript-automation',
     title: 'Playwright + TypeScript Automation (Live, Weekday)',
     starts: '2026-12-07',
     schedule: 'Mon to Thu, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
+    days: [1, 2, 3, 4], startTime: '19:00', endTime: '20:30', weeks: 12,
     duration: '12 weeks',
     mode: 'Live online + recordings',
     seats: 25,
@@ -117,6 +125,7 @@ export const batches = [
     title: 'Manual Testing Foundations (Live, Weekend)',
     starts: '2026-11-29',
     schedule: 'Sat and Sun, 10:00 AM to 1:00 PM IST',
+    days: [6, 0], startTime: '10:00', endTime: '13:00', weeks: 6,
     duration: '6 weeks',
     mode: 'Live online + recordings',
     seats: 30,
@@ -126,6 +135,7 @@ export const batches = [
     title: 'API Testing Manual with Postman (Live, Weekend)',
     starts: '2026-12-13',
     schedule: 'Sat and Sun, 6:00 to 8:00 PM IST',
+    days: [6, 0], startTime: '18:00', endTime: '20:00', weeks: 4,
     duration: '4 weeks',
     mode: 'Live online + recordings',
     seats: 25,

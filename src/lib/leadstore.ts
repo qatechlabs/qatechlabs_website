@@ -50,6 +50,12 @@ export interface Lead {
   preferredTiming?: string;
   location?: string;
   wantsDemo?: 'yes' | 'no' | 'unknown';
+  /** Demo class time Karthik committed to (epoch ms). */
+  demoAt?: number;
+  /** Regular sessions: the batch the student committed to (see batchKey in schedule.ts) ... */
+  batch?: string;
+  /** ... or, for one-to-one or a custom slot, the timing agreed in words. */
+  sessionTiming?: string;
   status: LeadStatus;
   needsKarthik?: boolean;
   handoffReason?: string;
@@ -88,7 +94,8 @@ export type LeadEvent =
   | { type: 'status'; phone: string; at: number; from: LeadStatus; to: LeadStatus; by: string }
   | { type: 'payment'; phone: string; at: number; amount: number; item: string; plan: string }
   | { type: 'ai_reply'; phone: string; at: number }
-  | { type: 'handoff'; phone: string; at: number; reason: string };
+  | { type: 'handoff'; phone: string; at: number; reason: string }
+  | { type: 'timing'; phone: string; at: number; what: string };
 
 export async function logEvent(e: LeadEvent) {
   const r = redis();
