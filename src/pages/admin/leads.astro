@@ -1,0 +1,212 @@
+---
+/**
+ * Private list of WhatsApp leads for Karthik. Password: ADMIN_PASSWORD (Vercel env).
+ * Filter with ?status=looking_for_demo, open a chat with ?phone=91...
+ */
+import Base from '../../layouts/Base.astro';
+import { adminConfigured, isAdmin } from '../../lib/admin-auth';
+import { dayPlan } from '../../lib/lead-summary';
+import { activeBatches, batchByKey, batchKey, fmtIst, istDate, toIstInput } from '../../lib/schedule';
+import { MODES, STATUSES, displayName, getMode, getMsgs, listLeads, redis, type Lead, type Msg } from '../../lib/leadstore';
+
+export const prerender = false;
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const authed = isAdmin(Astro.cookies);
+const store = !!redis();
+const statusFilter = Astro.url.searchParams.get('status') ?? '';
+const openPhone = Astro.url.searchParams.get('phone') ?? '';
+let leads: Lead[] = [];
+let mode = 'auto';
+let chat: Msg[] = [];
+if (authed && store) {
+  [leads, mode] = await Promise.all([listLeads(500), getMode()]);
+  if (openPhone) chat = await getMsgs(openPhone);
+}
+const counts: Record<string, number> = {};
+for (const l of leads) counts[l.status] = (counts[l.status] ?? 0) + 1;
+const shown = leads.filter((l) => (statusFilter === 'needs_karthik' ? l.needsKarthik : !statusFilter || l.status === statusFilter));
+const back = new URLSearchParams([...(statusFilter ? [['status', statusFilter]] : []), ...(openPhone ? [['phone', openPhone]] : [])]).toString();
+const when = (t?: number) => (t ? new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '-');
+const now = Date.now();
+const today = istDate(now), tomorrow = istDate(now + 86400_000);
+const plans = [['Today', dayPlan(today, leads)], ['Tomorrow', dayPlan(tomorrow, leads)]] as const;
+const upcomingDemos = leads.filter((l) => l.demoAt && l.demoAt > now - 2 * 3600_000).sort((a, b) => a.demoAt! - b.demoAt!);
+const batchList = activeBatches();
+const customTimings = leads.filter((l) => !l.batch && l.sessionTiming);
+const inr = (n?: number) => (n ? `₹${n.toLocaleString('en-IN')}` : '');
+---
+<Base title="Leads" description="Private" noindex>
+  <section class="container-x py-10">
+    <h1 class="text-3xl font-bold text-ink">WhatsApp leads</h1>
+
+    {!adminConfigured() && <p class="mt-4 text-muted">Set ADMIN_PASSWORD in the Vercel project to use this page.</p>}
+
+    {adminConfigured() && !authed && (
+      <form method="post" action="/api/admin/login" class="card mt-6 max-w-sm">
+        <label class="block text-sm text-muted" for="pw">Password</label>
+        <input id="pw" name="password" type="password" required autocomplete="current-password" class="mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink" />
+        {Astro.url.searchParams.get('error') && <p class="mt-2 text-sm text-red-400">Wrong password.</p>}
+        <button class="btn-primary mt-4" type="submit">Sign in</button>
+      </form>
+    )}
+
+    {authed && !store && <p class="mt-4 text-muted">Add Upstash Redis to the Vercel project (Storage, then Marketplace) to start tracking leads.</p>}
+
+    {authed && store && (
+      <>
+        <form method="post" action="/api/admin/leads" class="mt-6 flex flex-wrap items-center gap-3 text-sm">
+          <input type="hidden" name="action" value="mode" />
+          <input type="hidden" name="back" value={back} />
+          <span class="text-muted">AI replies:</span>
+          {Object.entries(MODES).map(([k, label]) => (
+            <button name="mode" value={k} class={`rounded-full border px-3 py-1 ${mode === k ? 'border-accent-500 bg-surface-2 text-ink' : 'border-line text-muted'}`} title={label}>{k === 'auto' ? 'Auto' : k === 'busy' ? 'Busy (reply now)' : 'Off'}</button>
+          ))}
+          <span class="text-dim">{MODES[mode as keyof typeof MODES]}</span>
+        </form>
+
+        <section class="mt-8 grid gap-4 lg:grid-cols-3">
+          {plans.map(([label, lines]) => (
+            <div class="card">
+              <h2 class="font-semibold text-ink">{label}</h2>
+              {lines.length ? <ul class="mt-3 space-y-1 text-sm text-muted">{lines.map((x) => <li>{x.replace(/^• /, '')}</li>)}</ul> : <p class="mt-3 text-sm text-dim">Nothing scheduled.</p>}
+            </div>
+          ))}
+          <div class="card">
+            <h2 class="font-semibold text-ink">Upcoming demos ({upcomingDemos.length})</h2>
+            {upcomingDemos.length ? (
+              <ul class="mt-3 space-y-1 text-sm text-muted">
+                {upcomingDemos.slice(0, 20).map((l) => <li><span class="text-ink">{fmtIst(l.demoAt!)}</span> · <a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a>{l.course ? ` · ${l.course}` : ''}</li>)}
+              </ul>
+            ) : <p class="mt-3 text-sm text-dim">No demos booked.</p>}
+          </div>
+        </section>
+
+        <section class="mt-4 grid gap-4 lg:grid-cols-2">
+          {batchList.map((b) => {
+            const students = leads.filter((l) => l.batch === batchKey(b));
+            return (
+              <div class="card">
+                <h2 class="font-semibold text-ink">{b.title}</h2>
+                <p class="text-sm text-dim">Starts {b.starts} · {b.schedule}</p>
+                {students.length ? (
+                  <ul class="mt-3 space-y-1 text-sm text-muted">
+                    {students.map((l) => <li><a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a> · {STATUSES[l.status]}{l.balanceDue ? ` · due ${inr(l.balanceDue)}` : ''}</li>)}
+                  </ul>
+                ) : <p class="mt-3 text-sm text-dim">No students committed yet.</p>}
+              </div>
+            );
+          })}
+          {customTimings.length > 0 && (
+            <div class="card">
+              <h2 class="font-semibold text-ink">Custom regular timings</h2>
+              <ul class="mt-3 space-y-1 text-sm text-muted">
+                {customTimings.map((l) => <li><a class="hover:underline" href={`?phone=${l.phone}#chat`}>{displayName(l)}</a>: {l.sessionTiming}</li>)}
+              </ul>
+            </div>
+          )}
+        </section>
+
+        <nav class="mt-8 flex flex-wrap gap-2 text-sm">
+          <a href="/admin/leads" class={`rounded-full border px-3 py-1 ${!statusFilter ? 'border-accent-500 text-ink' : 'border-line text-muted'}`}>All ({leads.length})</a>
+          <a href="?status=needs_karthik" class={`rounded-full border px-3 py-1 ${statusFilter === 'needs_karthik' ? 'border-accent-500 text-ink' : 'border-line text-muted'}`}>Needs you ({leads.filter((l) => l.needsKarthik).length})</a>
+          {Object.entries(STATUSES).map(([k, label]) => (
+            <a href={`?status=${k}`} class={`rounded-full border px-3 py-1 ${statusFilter === k ? 'border-accent-500 text-ink' : 'border-line text-muted'}`}>{label} ({counts[k] ?? 0})</a>
+          ))}
+        </nav>
+
+        <div class="mt-6 overflow-x-auto">
+          <table class="w-full min-w-[1150px] text-left text-sm">
+            <thead class="text-dim">
+              <tr><th class="py-2 pr-3">Lead</th><th class="pr-3">About</th><th class="pr-3">Status</th><th class="pr-3">Demo and regular timing</th><th class="pr-3">Paid</th><th class="pr-3">Last message</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              {shown.map((l) => (
+                <tr class="border-t border-line align-top">
+                  <td class="py-3 pr-3">
+                    <a class="font-semibold text-ink hover:underline" href={`?${new URLSearchParams([...(statusFilter ? [['status', statusFilter]] : []), ['phone', l.phone]])}#chat`}>{displayName(l)}</a>
+                    <div><a class="text-dim hover:underline" href={`https://wa.me/${l.phone}`} target="_blank" rel="noopener">+{l.phone}</a></div>
+                    {l.needsKarthik && (
+                      <form method="post" action="/api/admin/leads" class="mt-1">
+                        <input type="hidden" name="action" value="done" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
+                        <span class="text-amber-400">Needs you{l.handoffReason ? `: ${l.handoffReason}` : ''}</span> <button class="text-xs text-dim underline">done</button>
+                      </form>
+                    )}
+                  </td>
+                  <td class="pr-3 text-muted">
+                    <div>{[l.course, l.role, l.experience].filter(Boolean).join(' · ') || '-'}</div>
+                    <div class="text-dim">{[l.goal, l.preferredTiming, l.location, l.wantsDemo === 'yes' ? 'wants demo' : ''].filter(Boolean).join(' · ')}</div>
+                    {l.summary && <div class="mt-1 text-xs text-dim">{l.summary}</div>}
+                  </td>
+                  <td class="pr-3">
+                    <form method="post" action="/api/admin/leads">
+                      <input type="hidden" name="action" value="status" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
+                      <select name="status" class="rounded border border-line bg-surface px-2 py-1 text-ink" onchange="this.form.submit()">
+                        {Object.entries(STATUSES).map(([k, label]) => <option value={k} selected={l.status === k}>{label}</option>)}
+                      </select>
+                    </form>
+                  </td>
+                  <td class="pr-3">
+                    <form method="post" action="/api/admin/leads" class="flex flex-col gap-1">
+                      <input type="hidden" name="action" value="timing" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
+                      <label class="text-xs text-dim">Demo (IST)<input type="datetime-local" name="demoAt" value={toIstInput(l.demoAt)} class="ml-1 rounded border border-line bg-surface px-1 py-0.5 text-ink" /></label>
+                      <select name="batch" class="rounded border border-line bg-surface px-1 py-0.5 text-xs text-ink">
+                        <option value="">Regular batch: not decided</option>
+                        {batchList.map((b) => <option value={batchKey(b)} selected={l.batch === batchKey(b)}>{b.title} ({b.starts})</option>)}
+                        {l.batch && !batchByKey(l.batch) && <option value={l.batch} selected>{l.batch}</option>}
+                      </select>
+                      <input name="sessionTiming" value={l.sessionTiming ?? ''} placeholder="or custom timing, e.g. 1:1 Tue/Fri 8 PM" class="rounded border border-line bg-surface px-1 py-0.5 text-xs text-ink" />
+                      <button class="self-start text-xs text-dim underline">save timings</button>
+                    </form>
+                  </td>
+                  <td class="pr-3 text-muted">{inr(l.paid)}{l.balanceDue ? <div class="text-amber-400">due {inr(l.balanceDue)}</div> : null}</td>
+                  <td class="pr-3 text-dim">{when(l.lastInboundAt)}</td>
+                  <td>
+                    <form method="post" action="/api/admin/leads" class="flex gap-2">
+                      <input type="hidden" name="action" value="note" /><input type="hidden" name="phone" value={l.phone} /><input type="hidden" name="back" value={back} />
+                      <input name="notes" value={l.notes ?? ''} placeholder="note" class="w-48 rounded border border-line bg-surface px-2 py-1 text-ink" />
+                      <button class="text-xs text-dim underline">save</button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!shown.length && <p class="mt-4 text-muted">No leads here yet.</p>}
+        </div>
+
+        {openPhone && (
+          <div id="chat" class="card mt-8 max-w-3xl">
+            <h2 class="font-semibold text-ink">Chat with +{openPhone}</h2>
+            <div class="mt-4 flex flex-col gap-2 text-sm">
+              {chat.map((m) => (
+                <div class={`max-w-[85%] rounded-lg px-3 py-2 ${m.from === 'student' ? 'self-start bg-surface-2 text-ink' : 'self-end border border-line text-muted'}`}>
+                  <div class="text-xs text-dim">{m.from === 'student' ? 'Student' : m.from === 'ai' ? 'AI' : 'You'} · {when(m.at)}</div>
+                  <div class="whitespace-pre-wrap">{m.text}</div>
+                </div>
+              ))}
+            </div>
+            {(() => {
+              const l = leads.find((x) => x.phone === openPhone);
+              const open = !!l?.lastInboundAt && Date.now() - l.lastInboundAt < 24 * 3600_000;
+              return (
+                <form method="post" action="/api/admin/leads" class="mt-4 flex flex-col gap-2">
+                  <input type="hidden" name="action" value="send" /><input type="hidden" name="phone" value={openPhone} /><input type="hidden" name="back" value={back} />
+                  <textarea name="text" rows="3" required placeholder="Reply as Karthik. The AI then stays quiet in this chat." class="w-full rounded-lg border border-line bg-surface px-3 py-2 text-ink"></textarea>
+                  <div class="flex items-center gap-3">
+                    <button class="btn-primary" type="submit">Send on WhatsApp</button>
+                    {!open && <span class="text-xs text-amber-400">More than 24 hours since their last message, so WhatsApp will not deliver free text until they write again.</span>}
+                    {Astro.url.searchParams.get('sendError') && <span class="text-xs text-red-400">Sending failed. Check the Vercel logs.</span>}
+                  </div>
+                </form>
+              );
+            })()}
+          </div>
+        )}
+
+        <form method="post" action="/api/admin/login" class="mt-10"><button name="logout" value="1" class="text-xs text-dim underline">Sign out</button></form>
+      </>
+    )}
+  </section>
+</Base>
