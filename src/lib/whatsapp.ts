@@ -21,15 +21,25 @@ export function whatsappConfig() {
 
 export type Lead = { name: string; phone: string; email: string; item: string; amount: string; reason: string };
 
-export async function sendLeadWhatsApp(cfg: NonNullable<ReturnType<typeof whatsappConfig>>, lead: Lead, heading = 'Payment not completed on qatechlabs.com') {
+/**
+ * Sends one alert. `template` overrides WHATSAPP_TEMPLATE with another approved template and its
+ * own body variables (in order), for example a separate enquiry template.
+ */
+export async function sendLeadWhatsApp(
+  cfg: NonNullable<ReturnType<typeof whatsappConfig>>,
+  lead: Lead,
+  heading = 'Payment not completed on qatechlabs.com',
+  template?: { name: string; params: string[] },
+) {
   const one = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 200) || '-'; // template variables cannot contain new lines
-  const message = cfg.template
+  const tpl = template ?? (cfg.template ? { name: cfg.template, params: [lead.name, lead.phone, lead.email, lead.item, lead.amount, lead.reason] } : null);
+  const message = tpl
     ? {
         type: 'template',
         template: {
-          name: cfg.template,
+          name: tpl.name,
           language: { code: cfg.lang },
-          components: [{ type: 'body', parameters: [lead.name, lead.phone, lead.email, lead.item, lead.amount, lead.reason].map((t) => ({ type: 'text', text: one(t) })) }],
+          components: [{ type: 'body', parameters: tpl.params.map((t) => ({ type: 'text', text: one(t) })) }],
         },
       }
     : {
