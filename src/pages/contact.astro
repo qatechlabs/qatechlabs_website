@@ -88,7 +88,7 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
     if (message) message.value = `Please send me: ${resource}`;
   }
 
-  // Submit through Web3Forms; fall back to WhatsApp if it is not configured or fails.
+  // Submit through Web3Forms (plus a WhatsApp alert to Karthik); fall back to WhatsApp if it is not configured or fails.
   const form = document.getElementById('contact-form') as HTMLFormElement;
   const status = document.getElementById('contact-status')!;
   const send = document.getElementById('contact-send') as HTMLButtonElement;
@@ -113,6 +113,8 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
       });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.success) throw new Error(out.message || 'failed');
+      // Also alert Karthik on WhatsApp (best effort; the email has already gone).
+      fetch('/api/enquiry', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
       form.reset();
       show(true, 'Thanks! Your message has reached us. We reply within one working day.');
     } catch {

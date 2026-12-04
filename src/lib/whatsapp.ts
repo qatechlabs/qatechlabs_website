@@ -21,7 +21,7 @@ export function whatsappConfig() {
 
 export type Lead = { name: string; phone: string; email: string; item: string; amount: string; reason: string };
 
-export async function sendLeadWhatsApp(cfg: NonNullable<ReturnType<typeof whatsappConfig>>, lead: Lead) {
+export async function sendLeadWhatsApp(cfg: NonNullable<ReturnType<typeof whatsappConfig>>, lead: Lead, heading = 'Payment not completed on qatechlabs.com') {
   const one = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 200) || '-'; // template variables cannot contain new lines
   const message = cfg.template
     ? {
@@ -34,7 +34,7 @@ export async function sendLeadWhatsApp(cfg: NonNullable<ReturnType<typeof whatsa
       }
     : {
         type: 'text',
-        text: { body: `Payment not completed on qatechlabs.com\n\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email}\nItem: ${lead.item}\nAmount: ${lead.amount}\nWhat happened: ${lead.reason}` },
+        text: { body: `${heading}\n\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email}\nItem: ${lead.item}\nAmount: ${lead.amount}\nWhat happened: ${lead.reason}` },
       };
   const res = await fetch(`https://graph.facebook.com/v21.0/${encodeURIComponent(cfg.phoneId)}/messages`, {
     method: 'POST',

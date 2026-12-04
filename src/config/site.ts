@@ -48,6 +48,12 @@ export const site = {
   analytics: 'vercel' as '' | 'vercel',
 
   /**
+   * Google Analytics 4 Measurement ID (looks like G-XXXXXXXXXX), for live visitor counts
+   * (Reports, Realtime) and the Google Analytics phone app. Leave empty to turn it off.
+   */
+  ga4Id: '',
+
+  /**
    * Payments run through Razorpay Checkout (see src/pages/api/razorpay/*).
    * Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the Vercel project
    * environment variables. Until they are set, Enrol shows a friendly
