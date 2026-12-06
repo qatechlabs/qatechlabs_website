@@ -10,6 +10,7 @@ import { fetchOrder, json, razorpayKeys, signDownload, verifySignature } from '.
 import { alertPaid, webhookSecret } from '../../../lib/payment-alert';
 import { licenceForPayment } from '../../../lib/pro';
 import { licenceSecret } from '../../../lib/license';
+import { maskingLicenceForPayment, maskingPrivateKey } from '../../../lib/masking-licence';
 
 export const prerender = false;
 
@@ -35,7 +36,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   // What was bought comes from the order Razorpay holds, not from the browser.
   let downloads: { label: string; url: string }[] = [];
-  let licence: { key: string; plan: string; expires: string } | null = null;
+  let licence: { key: string; plan: string; expires: string; product?: string; company?: string } | null = null;
   try {
     const order = await fetchOrder(keys, orderId) as Awaited<ReturnType<typeof fetchOrder>> & { amount?: number; amount_paid?: number };
     // With the Razorpay webhook set up, the webhook sends the alert (it also covers closed tabs).
@@ -43,6 +44,11 @@ export const POST: APIRoute = async ({ request }) => {
     if (order.notes?.kind === 'pro') {
       const secret = licenceSecret();
       if (secret) licence = await licenceForPayment(keys, secret, paymentId);
+    }
+    if (order.notes?.kind === 'masking') {
+      const pem = maskingPrivateKey();
+      if (pem) licence = await maskingLicenceForPayment(keys, pem, paymentId);
+      else console.error('TESTVAULT_LICENCE_PRIVATE_KEY is not set: masking key not issued', { paymentId });
     }
     if (order.notes?.kind === 'resource') {
       const res = await getEntry('resources', order.notes.item_id);

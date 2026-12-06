@@ -1,37 +1,53 @@
 ---
 import Base from '../../layouts/Base.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
+import EnrolModal from '../../components/EnrolModal.astro';
 import Icon from '../../components/Icon.astro';
 import { breadcrumbs } from '../../lib/seo';
+import { formatPrice } from '../../config/site';
 import { MAIN_TOOL } from '../../data/testdata-tools';
+import { MASKING_PLANS, ENTERPRISE_FROM, TRIAL_ROWS } from '../../config/masking';
 
 const path = '/tools/test-data-masking';
+const plans = Object.entries(MASKING_PLANS).map(([id, p]) => ({ id, label: p.label, price: p.price, days: p.days, seats: p.seats }));
+const yearly = MASKING_PLANS['team-365'];
+const n = (v: number) => v.toLocaleString('en-IN');
+const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base text-ink focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
+
 const steps: [string, string][] = [
-  ['Connect a test database', 'PostgreSQL and MySQL today, SQL Server next. Runs on your own computer or as a Docker container inside your network.'],
-  ['Review what it found', 'It scans for names, mobile numbers, emails, Aadhaar, PAN, GSTIN, bank accounts, IFSC, UPI IDs, addresses and dates of birth, and lists them for a one-click review.'],
-  ['Mask into a safe copy', 'Real values become realistic fake ones that still pass format checks. The same real value always becomes the same fake value, so links between tables and test logins keep working.'],
-  ['Share the report', 'After masking it checks that no real value is left, then gives you a report (save it as PDF) of which tables and columns were masked, when and by whom, for your security or compliance team.'],
+  ['Connect a copy of your database', 'PostgreSQL or MySQL (SQL Server next). Runs on your own computer or as a Docker container inside your network.'],
+  ['Review what it found', 'It looks for names, mobile numbers, emails, Aadhaar, PAN, GSTIN, bank accounts, IFSC, UPI IDs, addresses and dates of birth, and lists them for a quick review.'],
+  ['Mask in place', 'Real values become realistic fake ones that still pass format checks. The same real value always becomes the same fake value, so links between tables and test logins keep working.'],
+  ['Check and share the report', 'It reads the data back to prove no real identifier is left, then writes a report (save it as PDF) of which tables and columns were masked, when and by whom.'],
 ];
 const faq: [string, string][] = [
-  ['Does our data leave our network?', 'No. The tool runs on your own machine or server. Customer data is never sent to QA Tech Labs.'],
-  ['Why does this matter now?', 'India’s Digital Personal Data Protection (DPDP) Rules were notified in November 2025, with most duties applying after an 18-month rollout. Real customer data sitting in test environments is one of the easiest places for it to leak.'],
+  ['Does our data leave our network?', 'No. The app runs on your own machine or server. Customer data is never sent to QA Tech Labs, and the licence is checked offline.'],
+  ['Can we try it before paying?', `Yes. Download it and run it without a key: it masks the first ${n(TRIAL_ROWS)} rows of every table, with the same checks and report. A key removes the limit.`],
   ['Will our automated tests still work after masking?', 'That is the point of consistent masking: every copy of a value maps to the same fake value, and formats stay valid, so joins, validations and test logins keep working.'],
+  ['Is it a subscription?', 'No. You pay once for 30 days or a year. Nothing renews automatically; buy again when you want more time. Your key stays valid until its end date.'],
+  ['What does "one team" mean?', `One licence key for one QA team (up to ${MASKING_PLANS['team-30'].seats} people) and its CI pipelines. Several teams or business units: ask about Enterprise.`],
+  ['Why does this matter now?', 'India’s Digital Personal Data Protection (DPDP) Rules were notified in November 2025, with most duties applying after an 18-month rollout. Real customer data sitting in test environments is one of the easiest places for it to leak.'],
   ['Does it make us DPDP compliant?', 'No single tool does. It removes personal data from test environments and gives you evidence that you did, which is one part of compliance.'],
-  ['When is it available?', 'We are taking a small group of teams for a free pilot first. Join the early access list and we will contact you.'],
+  ['I lost our key. What now?', 'Use the recovery form on this page with the Razorpay payment ID and the email used to pay.'],
 ];
 const jsonLd = [
-  breadcrumbs([['Indian test data generator', MAIN_TOOL], ['Test data masking', path]]),
+  breadcrumbs([['Tools', '/tools'], ['Test data masking', path]]),
+  {
+    '@type': 'SoftwareApplication', name: 'QA Tech Labs Test Data Masking', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux (Docker or Node.js 20+)',
+    offers: plans.map((p) => ({ '@type': 'Offer', name: `Team, ${p.label}`, price: p.price, priceCurrency: 'INR' })),
+  },
   { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
 ];
 ---
-<Base title="Test data masking for Indian teams" seoTitle="Test Data Masking for Indian QA Teams (Aadhaar, PAN, DPDP) | QA Tech Labs" description="Mask Aadhaar, PAN, phone, bank and address data in your test databases with realistic fake values. Runs inside your network, keeps tables linked, gives a DPDP evidence report. Early access open." jsonLd={jsonLd}>
+<Base title="Test data masking for Indian teams" seoTitle="Test Data Masking for Indian QA Teams (Aadhaar, PAN, DPDP) | QA Tech Labs" description="Mask Aadhaar, PAN, phone, bank and address data in PostgreSQL and MySQL test databases with realistic fake values. Runs inside your network, keeps tables linked, proves nothing real is left. Free trial." jsonLd={jsonLd}>
   <section class="bg-surface-2 py-14">
     <div class="container-x">
-      <SectionHeading level={1} eyebrow="Early access" title="Take real customer data out of your test environments" subtitle="Our masking tool finds personal data in your test databases and replaces it with realistic Indian fake data, so your tests keep working and real customers stay protected." />
+      <SectionHeading level={1} eyebrow="Test data masking" title="Take real customer data out of your test environments" subtitle="Find personal data in your test databases and replace it with realistic Indian fake data, so your tests keep working and real customers stay protected." />
       <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-        <a href="/contact?intent=tool" class="btn-primary">Join the early access list</a>
-        <a href={MAIN_TOOL} class="btn-dark">Try the free data generator</a>
+        <a href="/tools/test-data-masking/download" class="btn-primary">Download free trial</a>
+        <a href="#pricing" class="btn-dark">See prices</a>
       </div>
+      <p class="mt-4 text-sm text-dim">Free trial masks the first {n(TRIAL_ROWS)} rows of every table. No sign-up.</p>
     </div>
   </section>
 
@@ -52,9 +68,67 @@ const jsonLd = [
     <h2 class="text-2xl font-bold text-ink">Built for Indian data</h2>
     <ul class="mt-6 grid gap-4 md:grid-cols-3">
       <li class="card"><Icon name="lock" class="h-5 w-5 text-lab-300" /><h3 class="mt-3 font-bold text-ink">Stays in your network</h3><p class="mt-2 text-sm text-muted">No uploads and no cloud copy of your data. Your security team can approve it quickly.</p></li>
-      <li class="card"><Icon name="book" class="h-5 w-5 text-lab-300" /><h3 class="mt-3 font-bold text-ink">Indian formats, valid checks</h3><p class="mt-2 text-sm text-muted">Fake Aadhaar numbers pass the Verhoeff check, GSTINs keep the right state code, PIN codes match the city.</p></li>
-      <li class="card"><Icon name="users" class="h-5 w-5 text-lab-300" /><h3 class="mt-3 font-bold text-ink">No training needed</h3><p class="mt-2 text-sm text-muted">Connect, review, run. Teams can repeat the same masking every night with one command in CI.</p></li>
+      <li class="card"><Icon name="book" class="h-5 w-5 text-lab-300" /><h3 class="mt-3 font-bold text-ink">Indian formats, valid checks</h3><p class="mt-2 text-sm text-muted">Fake Aadhaar numbers pass the Verhoeff check, PANs keep their holder type, GSTINs keep the state code, PIN codes keep their region.</p></li>
+      <li class="card"><Icon name="users" class="h-5 w-5 text-lab-300" /><h3 class="mt-3 font-bold text-ink">No training needed</h3><p class="mt-2 text-sm text-muted">Connect, review, run from a simple web screen. Repeat the same masking every night with one command in CI.</p></li>
     </ul>
+  </section>
+
+  <section id="pricing" class="container-x pb-12">
+    <h2 class="text-2xl font-bold text-ink">Prices</h2>
+    <div class="mt-6 grid gap-6 lg:grid-cols-4 md:grid-cols-2">
+      <div class="card">
+        <p class="text-sm font-semibold text-dim">Free trial</p>
+        <p class="mt-2 text-3xl font-extrabold text-ink">₹0</p>
+        <ul class="mt-5 space-y-2 text-sm text-muted">
+          <li>First {n(TRIAL_ROWS)} rows of every table</li>
+          <li>All checks and the report</li>
+          <li>No sign-up, no key</li>
+        </ul>
+        <a href="/tools/test-data-masking/download" class="btn-dark mt-6 w-full">Download</a>
+      </div>
+      {plans.map((p) => (
+        <div class={`card ${p.id === 'team-365' ? 'border-lab-500/60' : ''}`}>
+          <p class="text-sm font-semibold text-lab-300">Team · {p.label}</p>
+          <p class="mt-2 text-3xl font-extrabold text-ink">{formatPrice(p.price)}</p>
+          <ul class="mt-5 space-y-2 text-sm text-muted">
+            <li>Unlimited rows and databases</li>
+            <li>One team, up to {p.seats} people, plus CI</li>
+            <li>Key right after payment</li>
+            <li>{p.days} days, one-time payment</li>
+          </ul>
+          <a href="#enrol" data-enrol data-plan={p.id} class={`${p.id === 'team-365' ? 'btn-primary' : 'btn-dark'} mt-6 w-full`}>Buy {p.label}</a>
+        </div>
+      ))}
+      <div class="card">
+        <p class="text-sm font-semibold text-dim">Enterprise</p>
+        <p class="mt-2 text-3xl font-extrabold text-ink">From {formatPrice(ENTERPRISE_FROM)}<span class="text-base font-semibold text-dim">/yr</span></p>
+        <ul class="mt-5 space-y-2 text-sm text-muted">
+          <li>Many teams and business units</li>
+          <li>Invoice and purchase order</li>
+          <li>Setup help and priority support</li>
+        </ul>
+        <a href="/contact?intent=tool" class="btn-dark mt-6 w-full">Talk to us</a>
+      </div>
+    </div>
+    <p class="mt-4 text-sm text-dim">Payments by UPI, cards and net banking via Razorpay. Prices in INR. See the <a href="/refund-policy" class="underline">refund policy</a>.</p>
+  </section>
+
+  <section id="recover" class="container-x pb-12">
+    <div class="card max-w-2xl">
+      <h2 class="text-xl font-bold text-ink">Lost your licence key?</h2>
+      <p class="mt-2 text-sm text-muted">Enter the Razorpay payment ID from your receipt email and the email used to pay.</p>
+      <form id="recover-form" class="mt-4 grid gap-4 sm:grid-cols-2" novalidate>
+        <label class="block text-sm font-medium text-ink">Payment ID
+          <input required name="paymentId" placeholder="pay_..." class={input} />
+        </label>
+        <label class="block text-sm font-medium text-ink">Email
+          <input required name="email" type="email" autocomplete="email" class={input} />
+        </label>
+        <button type="submit" class="btn-dark sm:col-span-2 sm:w-auto sm:justify-self-start">Recover my key</button>
+      </form>
+      <p id="recover-status" class="mt-4 hidden text-sm" role="status"></p>
+      <textarea id="recover-key" readonly rows="4" class="mt-3 hidden w-full rounded-lg border border-line p-3 font-mono text-xs"></textarea>
+    </div>
   </section>
 
   <section class="container-x pb-12">
@@ -65,10 +139,39 @@ const jsonLd = [
   </section>
 
   <section class="container-x pb-16">
-    <div class="card text-center">
-      <h2 class="text-2xl font-bold text-ink">Want a free pilot for your team?</h2>
-      <p class="mx-auto mt-3 max-w-2xl text-muted">We are working with a small group of QA teams first. Tell us your database and team size, and we will set up a pilot with you.</p>
-      <a href="/contact?intent=tool" class="btn-primary mt-6">Join the early access list</a>
-    </div>
+    <a href={MAIN_TOOL} class="card flex items-center gap-4">
+      <span class="rounded-xl bg-accent-500/15 p-3 text-lab-300"><Icon name="database" /></span>
+      <span><span class="block font-bold text-ink">Need fresh test data instead?</span><span class="mt-1 block text-sm text-muted">Generate valid fake Indian test data in your browser, free →</span></span>
+    </a>
   </section>
+
+  <EnrolModal kind="masking" id="team-365" title="Test Data Masking, Team" shortTitle="Test Data Masking" price={yearly.price} plans={plans} />
 </Base>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-plan]').forEach((b) => b.addEventListener('click', () => {
+    const r = document.querySelector<HTMLInputElement>(`input[name="proplan"][value="${b.dataset.plan}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  }));
+
+  const form = document.getElementById('recover-form') as HTMLFormElement;
+  const status = document.getElementById('recover-status')!;
+  const keyBox = document.getElementById('recover-key') as HTMLTextAreaElement;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(form));
+    status.className = 'mt-4 text-sm text-muted'; status.textContent = 'Checking…';
+    keyBox.classList.add('hidden');
+    try {
+      const res = await fetch('/api/testdata/recover', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error);
+      keyBox.value = out.key; keyBox.classList.remove('hidden');
+      status.className = 'mt-4 text-sm text-pass';
+      status.textContent = `Found it. Valid until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Paste it in the app under Licence → Add key.`;
+    } catch {
+      status.className = 'mt-4 text-sm text-red-300';
+      status.textContent = 'We could not find a purchase with that payment ID and email. Check both, or contact us.';
+    }
+  });
+</script>
