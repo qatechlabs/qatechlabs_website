@@ -160,6 +160,20 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
               .then((x) => x.json()).catch(() => ({ ok: false }));
             const q = new URLSearchParams({ item: String(order.title ?? title), kind: String(kind), pid: r.razorpay_payment_id });
             if (v.ok) {
+              // Email Karthik that the payment went through (WhatsApp is sent by the server).
+              if (w3f) fetch('https://api.web3forms.com/submit', {
+                method: 'POST', keepalive: true,
+                headers: { 'content-type': 'application/json', accept: 'application/json' },
+                body: JSON.stringify({
+                  access_key: w3f,
+                  subject: `Payment received: ${details.name} (${order.title ?? title})`,
+                  from_name: 'qatechlabs.com payments',
+                  replyto: details.email,
+                  Name: details.name, Phone: details.phone, Email: details.email, Item: order.title ?? title,
+                  Amount: `Rs ${(Number(order.amount) / 100).toLocaleString('en-IN')}`,
+                  'Razorpay payment': r.razorpay_payment_id, 'Razorpay order': r.razorpay_order_id,
+                }),
+              }).catch(() => {});
               try { sessionStorage.setItem('qtl-downloads', JSON.stringify(v.downloads ?? [])); } catch {}
               location.href = `/payment/success?${q}`;
             }
