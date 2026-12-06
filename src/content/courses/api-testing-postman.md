@@ -4,7 +4,7 @@ shortTitle: "API Testing (Postman)"
 summary: "Understand HTTP and REST APIs from first principles and test them by hand with Postman: collections, environments, scripts, assertions and Newman runs."
 level: "Beginner"
 duration: "4 weeks, live"
-price: 5000
+price: 8000
 order: 4
 tools: ["Postman", "Newman", "Swagger / OpenAPI", "JSON", "Jira"]
 outcomes:
