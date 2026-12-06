@@ -11,7 +11,7 @@ const proFrom = Math.min(...Object.values(PRO_PLANS).map((p) => p.price));
 const main = [
   { icon: 'database', tag: 'Free', title: 'Indian test data generator', body: 'Realistic fake Indian people and businesses: names, Aadhaar, PAN, GSTIN, UPI, IFSC, mobile, address. Every ID passes its format check. Download CSV, JSON or SQL.', href: MAIN_TOOL, cta: 'Generate test data' },
   { icon: 'bolt', tag: `From ${formatPrice(proFrom)}`, title: 'Test Data Pro', body: 'Up to 50,000 rows per download, more fields at once, and an API for your automation scripts.', href: '/tools/test-data-pro', cta: 'See Pro' },
-  { icon: 'lock', tag: 'For teams', title: 'Test data masking', body: 'Finds real customer data in your test databases and replaces it with valid fake data, then gives you a privacy report. Runs inside your network.', href: '/tools/test-data-masking', cta: 'Ask for a pilot' },
+  { icon: 'lock', tag: 'For teams', title: 'Test data masking', body: 'Finds real customer data in your PostgreSQL and MySQL test databases and replaces it with valid fake data, then proves nothing real is left. Runs inside your network. Free trial.', href: '/tools/test-data-masking', cta: 'Try it free' },
 ];
 ---
 <Base title="Free testing tools" seoTitle="Free Software Testing Tools: Indian Test Data Generator and More | QA Tech Labs" description="Free tools for testers: generate valid fake Aadhaar, PAN, GSTIN, UPI and IFSC test data, upgrade to Test Data Pro, or mask real data in your test databases." jsonLd={[breadcrumbs([['Tools', '/tools']])]}>

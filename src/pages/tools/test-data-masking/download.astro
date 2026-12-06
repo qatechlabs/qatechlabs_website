@@ -1,0 +1,83 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import { breadcrumbs } from '../../../lib/seo';
+import { site } from '../../../config/site';
+import { MASKING_RELEASE as R, TRIAL_ROWS } from '../../../config/masking';
+
+const fileName = R.file.split('/').pop()!;
+const n = (v: number) => v.toLocaleString('en-IN');
+const code = 'overflow-x-auto whitespace-pre-wrap break-all rounded-xl border border-line bg-surface-2 p-4 text-xs text-muted-strong';
+const dockerUi = `docker run --rm -p 127.0.0.1:4545:4545 -v "$PWD:/work" ${R.docker} ui`;
+const nodeUi = `node ${fileName} ui`;
+const ci = `# once: find personal data and save the plan (review it, then commit it)
+docker run --rm -v "$PWD:/work" ${R.docker} scan --db "$UAT_DB_URL" --out masking-plan.json
+
+# every time the test database is refreshed
+docker run --rm -v "$PWD:/work" \\
+  -e TESTVAULT_SECRET -e TESTVAULT_LICENCE \\
+  ${R.docker} mask --db "$UAT_DB_URL" --plan masking-plan.json --yes`;
+const urls = `postgres://user:password@db-host:5432/shop_uat
+mysql://user:password@db-host:3306/shop_uat?ssl=true`;
+---
+<Base title="Download test data masking" seoTitle="Download Test Data Masking (Free Trial) | QA Tech Labs" description="Download the QA Tech Labs test data masking app for PostgreSQL and MySQL. Docker or a single file for Node.js. Free trial masks the first 1,000 rows of every table." jsonLd={[breadcrumbs([['Tools', '/tools'], ['Test data masking', '/tools/test-data-masking'], ['Download', '/tools/test-data-masking/download']])]}>
+  <section class="bg-surface-2 py-14">
+    <div class="container-x">
+      <SectionHeading level={1} eyebrow={`Version ${R.version}`} title="Download and set up" subtitle={`Runs on Windows, Mac and Linux. Without a licence key it masks the first ${n(TRIAL_ROWS)} rows of every table, so you can try everything first.`} />
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="card">
+        <p class="text-sm font-semibold text-lab-300">Option 1 · Recommended</p>
+        <h2 class="mt-1 text-xl font-bold text-ink">Docker</h2>
+        <p class="mt-2 text-sm text-muted">Needs <a href="https://www.docker.com/products/docker-desktop/" target="_blank" rel="noopener" class="underline">Docker Desktop</a>. Start the app:</p>
+        <pre class={`mt-3 ${code}`}><code>{dockerUi}</code></pre>
+        <p class="mt-3 text-sm text-muted">Then open the link it prints. If the database runs on the same computer, use <code class="text-ink">host.docker.internal</code> instead of <code class="text-ink">localhost</code> in the database address.</p>
+      </div>
+      <div class="card">
+        <p class="text-sm font-semibold text-lab-300">Option 2</p>
+        <h2 class="mt-1 text-xl font-bold text-ink">Single file (Node.js)</h2>
+        <p class="mt-2 text-sm text-muted">Needs <a href="https://nodejs.org/" target="_blank" rel="noopener" class="underline">Node.js 20 or newer</a>. Download one file, then start the app:</p>
+        <div class="mt-3 flex flex-wrap gap-3">
+          <a href={R.file} download class="btn-primary">Download {fileName}</a>
+          <a href={R.sha256} class="btn-dark" download>SHA-256 checksum</a>
+        </div>
+        <pre class={`mt-3 ${code}`}><code>{nodeUi}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x pb-12">
+    <h2 class="text-2xl font-bold text-ink">Your first masking run</h2>
+    <ol class="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <li class="card"><span class="text-sm font-semibold text-lab-300">Step 1</span><h3 class="mt-2 font-bold text-ink">Make a copy</h3><p class="mt-2 text-sm text-muted">Restore a backup into a test or UAT database. Masking changes data in place, so never point it at production.</p></li>
+      <li class="card"><span class="text-sm font-semibold text-lab-300">Step 2</span><h3 class="mt-2 font-bold text-ink">Connect and scan</h3><p class="mt-2 text-sm text-muted">Paste the copy's address in the app and click <b>Find personal data</b>.</p></li>
+      <li class="card"><span class="text-sm font-semibold text-lab-300">Step 3</span><h3 class="mt-2 font-bold text-ink">Review and mask</h3><p class="mt-2 text-sm text-muted">Switch columns on or off, tick that it is a copy, and click <b>Mask</b>.</p></li>
+      <li class="card"><span class="text-sm font-semibold text-lab-300">Step 4</span><h3 class="mt-2 font-bold text-ink">Keep the report</h3><p class="mt-2 text-sm text-muted">Open the privacy report and save it as PDF for your security or compliance team.</p></li>
+    </ol>
+    <h3 class="mt-8 font-semibold text-ink">Database address examples</h3>
+    <pre class={`mt-2 ${code}`}><code>{urls}</code></pre>
+  </section>
+
+  <section class="container-x pb-12">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="card">
+        <h2 class="text-xl font-bold text-ink">Add your licence key</h2>
+        <p class="mt-2 text-sm text-muted">In the app, scroll to <b>Licence</b>, paste the key and click <b>Add key</b>. In CI, set the <code class="text-ink">TESTVAULT_LICENCE</code> environment variable. No key yet? <a href="/tools/test-data-masking#pricing" class="underline">Buy one</a>; it appears right after payment.</p>
+      </div>
+      <div class="card">
+        <h2 class="text-xl font-bold text-ink">Keep the masking secret</h2>
+        <p class="mt-2 text-sm text-muted">The first run creates <code class="text-ink">.testvault-secret</code>. Keep it (or set <code class="text-ink">TESTVAULT_SECRET</code>) so every refresh gives the same fake values and your test scripts keep working. Store it like a password.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x pb-16">
+    <h2 class="text-2xl font-bold text-ink">Run it in CI</h2>
+    <p class="mt-2 max-w-3xl text-muted">Exit code 0 means passed, 2 means real values were found after masking (don't use the database), 3 means partial (trial limit or a skipped table), 1 means an error.</p>
+    <pre class={`mt-4 ${code}`}><code>{ci}</code></pre>
+    <p class="mt-6 text-sm text-dim">Stuck? Email <a href={`mailto:${site.email}`} class="underline">{site.email}</a> or WhatsApp {site.phone}.</p>
+  </section>
+</Base>

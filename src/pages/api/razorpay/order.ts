@@ -1,7 +1,8 @@
 /**
  * POST /api/razorpay/order
- * Body: { kind: 'course' | 'resource' | 'pro', id, name, email, phone, plan?: 'full' | 'part' }
+ * Body: { kind: 'course' | 'resource' | 'pro' | 'masking', id, name, email, phone, plan?: 'full' | 'part', company? }
  * For kind 'pro', id is a Test Data Pro plan key from src/config/testdata-pro.ts.
+ * For kind 'masking', id is a plan key from src/config/masking.ts and company goes on the licence.
  * plan 'part' (courses only) charges the upfront share (60%) now; the balance is collected later.
  * (older clients may send { course } instead of kind/id)
  * Creates a Razorpay order. The amount always comes from the content files on
@@ -12,6 +13,8 @@ import { getEntry } from 'astro:content';
 import { createOrder, json, razorpayKeys } from '../../../lib/razorpay';
 import { upfrontAmount, balanceAmount } from '../../../config/site';
 import { PRO_PLANS, isProPlan } from '../../../config/testdata-pro';
+import { MASKING_PLANS, isMaskingPlan } from '../../../config/masking';
+import { maskingPrivateKey } from '../../../lib/masking-key';
 
 export const prerender = false;
 
@@ -28,11 +31,12 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'bad_request' }, 400);
   }
 
-  const kind = body.kind === 'resource' ? 'resource' : body.kind === 'pro' ? 'pro' : 'course';
+  const kind = body.kind === 'resource' ? 'resource' : body.kind === 'pro' ? 'pro' : body.kind === 'masking' ? 'masking' : 'course';
   const id = clean(body.id ?? body.course, 80);
   const name = clean(body.name);
   const email = clean(body.email);
   const phone = clean(body.phone, 20);
+  const company = clean(body.company, 80);
   if (!name || !/^\S+@\S+\.\S+$/.test(email) || !/^[+\d][\d\s-]{6,18}$/.test(phone)) {
     return json({ error: 'invalid_details' }, 400);
   }
@@ -45,6 +49,13 @@ export const POST: APIRoute = async ({ request }) => {
     title = course.data.title;
     price = course.data.price;
     if (body.plan === 'part') plan = 'part';
+  } else if (kind === 'masking') {
+    if (!isMaskingPlan(id)) return json({ error: 'unknown_item' }, 404);
+    if (!company) return json({ error: 'invalid_details' }, 400);
+    // Never take money for a licence we can't issue: the signing key must be configured.
+    if (!maskingPrivateKey()) return json({ error: 'not_configured' }, 503);
+    title = MASKING_PLANS[id].title;
+    price = MASKING_PLANS[id].price;
   } else if (kind === 'pro') {
     if (!isProPlan(id)) return json({ error: 'unknown_item' }, 404);
     title = PRO_PLANS[id].title;
@@ -64,6 +75,7 @@ export const POST: APIRoute = async ({ request }) => {
       receipt: `${id}-${Date.now()}`.slice(0, 40),
       notes: {
         kind, item_id: id, item: label.slice(0, 250), name, email, phone, plan,
+        ...(kind === 'masking' ? { company } : {}),
         ...(plan === 'part' ? { course_fee: String(price), balance_due: String(balanceAmount(price)) } : {}),
       },
     });

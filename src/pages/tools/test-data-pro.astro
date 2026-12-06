@@ -126,7 +126,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line px-3 py-2.5 text-base
   <section class="container-x pb-16">
     <a href="/tools/test-data-masking" class="card flex items-center gap-4">
       <span class="rounded-xl bg-accent-500/15 p-3 text-lab-300"><Icon name="lock" /></span>
-      <span><span class="block font-bold text-ink">Need to mask a real test database?</span><span class="mt-1 block text-sm text-muted">Our masking tool for teams is in early access. See how it works →</span></span>
+      <span><span class="block font-bold text-ink">Need to mask a real test database?</span><span class="mt-1 block text-sm text-muted">Our masking app finds and replaces real customer data in PostgreSQL and MySQL. Try it free →</span></span>
     </a>
   </section>
 
@@ -153,9 +153,11 @@ const input = 'mt-1.5 w-full rounded-lg border border-line px-3 py-2.5 text-base
       const out = await res.json();
       if (!out.ok) throw new Error(out.error);
       keyBox.value = out.key; keyBox.classList.remove('hidden');
-      try { localStorage.setItem('qtl-pro-key', out.key); } catch {}
+      if (out.product !== 'masking') try { localStorage.setItem('qtl-pro-key', out.key); } catch {}
       status.className = 'mt-4 text-sm text-pass';
-      status.textContent = `Found it. Valid until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Pro is now on in this browser.`;
+      status.textContent = out.product === 'masking'
+        ? `Found it: this is a Test Data Masking key, valid until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Paste it in the masking app.`
+        : `Found it. Valid until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Pro is now on in this browser.`;
     } catch {
       status.className = 'mt-4 text-sm text-red-300';
       status.textContent = 'We could not find a Pro purchase with that payment ID and email. Check both, or contact us.';

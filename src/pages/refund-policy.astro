@@ -3,7 +3,7 @@ import Legal from '../layouts/Legal.astro';
 import { site } from '../config/site';
 import Grievance from '../components/Grievance.astro';
 ---
-<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses, digital downloads and Test Data Pro, and how to ask for one." updated="6 December 2026">
+<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses, digital downloads, Test Data Pro and Test Data Masking, and how to ask for one." updated="6 December 2026">
   <p>We want every learner to be confident they picked the right course. This policy explains when fees are refundable. It applies to purchases made on {site.url.replace('https://', '')} and paid through Razorpay.</p>
 
   <h2>Live courses</h2>
@@ -23,6 +23,14 @@ import Grievance from '../components/Grievance.astro';
     <li><strong>Delivered instantly, so not refundable once your key is issued.</strong> Pro is a one-time payment for 30 days or 1 year. It does not renew automatically, so there is nothing to cancel.</li>
     <li><strong>If your key does not work.</strong> If your Pro key or the Pro features do not work and we cannot fix it within 3 working days of you telling us, we refund you in full.</li>
     <li><strong>Lost key.</strong> A lost key is not a reason for a refund: recover it on the <a href="/tools/test-data-pro#recover">Test Data Pro page</a> with your payment ID and email, or contact us.</li>
+  </ul>
+
+  <h2>Test Data Masking (Team licence)</h2>
+  <ul>
+    <li><strong>Try it first.</strong> The free trial does everything except it masks only the first 1,000 rows of each table, so please check it works with your databases before buying.</li>
+    <li><strong>Delivered instantly, so not refundable once your licence key is issued.</strong> A Team licence is a one-time payment for 30 days or 1 year. It does not renew automatically, so there is nothing to cancel.</li>
+    <li><strong>If your key does not work.</strong> If your licence key does not unlock the app, or the app does not work on a supported database (PostgreSQL or MySQL), and we cannot fix it within 3 working days of you telling us, we refund you in full.</li>
+    <li><strong>Lost key.</strong> Recover it on the <a href="/tools/test-data-masking#recover">Test Data Masking page</a> with your payment ID and email, or contact us.</li>
   </ul>
 
   <h2>Free demo classes</h2>
