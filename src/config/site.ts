@@ -100,6 +100,7 @@ export const nav = [
   { label: 'Courses', href: '/courses' },
   { label: 'Batches', href: '/batches' },
   { label: 'Resources', href: '/resources' },
+  { label: 'Tools', href: '/tools' },
   { label: 'Challenges', href: '/challenges' },
   { label: "What's new", href: '/radar' },
   { label: 'Blog', href: '/blog' },

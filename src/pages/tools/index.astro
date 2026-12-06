@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs } from '../../lib/seo';
+import { tools, MAIN_TOOL } from '../../data/testdata-tools';
+import { PRO_PLANS } from '../../config/testdata-pro';
+import { formatPrice } from '../../config/site';
+
+const proFrom = Math.min(...Object.values(PRO_PLANS).map((p) => p.price));
+const main = [
+  { icon: 'database', tag: 'Free', title: 'Indian test data generator', body: 'Realistic fake Indian people and businesses: names, Aadhaar, PAN, GSTIN, UPI, IFSC, mobile, address. Every ID passes its format check. Download CSV, JSON or SQL.', href: MAIN_TOOL, cta: 'Generate test data' },
+  { icon: 'bolt', tag: `From ${formatPrice(proFrom)}`, title: 'Test Data Pro', body: 'Up to 50,000 rows per download, more fields at once, and an API for your automation scripts.', href: '/tools/test-data-pro', cta: 'See Pro' },
+  { icon: 'lock', tag: 'For teams', title: 'Test data masking', body: 'Finds real customer data in your test databases and replaces it with valid fake data, then gives you a privacy report. Runs inside your network.', href: '/tools/test-data-masking', cta: 'Ask for a pilot' },
+];
+---
+<Base title="Free testing tools" seoTitle="Free Software Testing Tools: Indian Test Data Generator and More | QA Tech Labs" description="Free tools for testers: generate valid fake Aadhaar, PAN, GSTIN, UPI and IFSC test data, upgrade to Test Data Pro, or mask real data in your test databases." jsonLd={[breadcrumbs([['Tools', '/tools']])]}>
+  <section class="bg-surface-2 py-14">
+    <div class="container-x">
+      <SectionHeading level={1} eyebrow="Tools" title="Tools for testers" subtitle="Made by QA Tech Labs for the problems we hit on real projects. Start free in your browser." />
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <div class="grid gap-6 md:grid-cols-3">
+      {main.map((t) => (
+        <a href={t.href} class="card group flex flex-col">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex rounded-xl bg-accent-500/15 p-3 text-accent-300"><Icon name={t.icon} /></span>
+            <span class="rounded-full border border-line px-3 py-1 text-xs font-semibold text-lab-300">{t.tag}</span>
+          </div>
+          <h2 class="mt-5 text-lg font-bold text-ink">{t.title}</h2>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{t.body}</p>
+          <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{t.cta} <span aria-hidden="true">→</span></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-x pb-16">
+    <h2 class="text-2xl font-bold text-ink">Quick generators</h2>
+    <p class="mt-2 text-muted">Jump straight to one kind of test data.</p>
+    <ul class="mt-6 flex flex-wrap gap-3">
+      {tools.map((t) => (
+        <li><a href={`/tools/${t.slug}`} class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-accent-500"><Icon name="check" class="h-4 w-4 text-lab-400" />{t.name}</a></li>
+      ))}
+    </ul>
+  </section>
+</Base>

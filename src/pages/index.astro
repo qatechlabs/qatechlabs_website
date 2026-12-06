@@ -28,6 +28,12 @@ const pillars = [
   { icon: 'mic', title: 'Interview practice', body: 'Mock interviews, question banks and timed practice at interview.qatechlabs.com.', href: site.interviewUrl, cta: 'Practise', external: true },
 ];
 
+const homeTools = [
+  { icon: 'database', tag: 'Free', title: 'Indian test data generator', body: 'Fake names, Aadhaar, PAN, GSTIN, UPI, IFSC, mobile and addresses that pass format checks. Download CSV, JSON or SQL.', href: '/tools/indian-test-data-generator', cta: 'Generate test data' },
+  { icon: 'bolt', tag: 'Pro', title: 'Test Data Pro', body: 'Up to 50,000 rows per download and an API for your automation scripts.', href: '/tools/test-data-pro', cta: 'See Pro' },
+  { icon: 'lock', tag: 'For teams', title: 'Test data masking', body: 'Replace real customer data in test databases with valid fake data, with a privacy report.', href: '/tools/test-data-masking', cta: 'Ask for a pilot' },
+];
+
 const topics = [
   { name: 'Manual Testing', icon: 'clipboard' },
   { name: 'Selenium with Java', icon: 'code' },
@@ -140,6 +146,29 @@ const topics = [
     </div>
     <div class="mt-12 grid gap-6 md:grid-cols-3">
       {featured.map((c) => <CourseCard course={c} />)}
+    </div>
+  </section>
+
+  <!-- Free tools -->
+  <section class="border-y border-line bg-surface-2 py-16 sm:py-20">
+    <div class="container-x">
+      <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <SectionHeading eyebrow="Free tools" title="Tools for testers" subtitle="Valid fake Indian test data in seconds, right in your browser. No sign-up." />
+        <a href="/tools" class="btn-ghost shrink-0">All tools</a>
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {homeTools.map((t) => (
+          <a href={t.href} class="card group flex flex-col">
+            <div class="flex items-center justify-between">
+              <span class="inline-flex rounded-xl bg-accent-500/15 p-3 text-accent-300"><Icon name={t.icon} /></span>
+              <span class="rounded-full border border-line px-3 py-1 text-xs font-semibold text-lab-300">{t.tag}</span>
+            </div>
+            <h3 class="mt-5 text-lg font-bold text-ink">{t.title}</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{t.body}</p>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{t.cta} <span aria-hidden="true">→</span></span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 

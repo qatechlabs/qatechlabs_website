@@ -4,7 +4,7 @@ import { nav } from '../config/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="sticky top-0 z-50 border-b border-line/80 bg-base/80 backdrop-blur">
-  <div class="container-x flex h-16 items-center justify-between gap-6">
+  <div class="container-x flex h-16 items-center justify-between gap-4 2xl:gap-6">
     <Logo />
     <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
@@ -17,14 +17,14 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             rel={item.external ? 'noopener' : undefined}
             data-active={active ? '' : undefined}
             aria-current={active ? 'page' : undefined}
-            class={`glass-tab relative z-10 rounded-full px-3 py-2 text-sm font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
+            class={`glass-tab relative z-10 whitespace-nowrap rounded-full px-2.5 py-2 text-sm 2xl:px-3 font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
           >{item.label}{item.external && <span class="ml-1 text-slate-400" aria-hidden="true">↗</span>}</a>
         );
       })}
     </nav>
     <div class="hidden items-center gap-3 xl:flex">
-      <a href="/contact" class="text-sm font-medium text-muted hover:text-ink">Contact</a>
-      <a href="/courses" class="btn-primary !py-2">Join a batch</a>
+      <a href="/contact" class="whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
+      <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
     <button id="menu-btn" class="rounded-md p-2 text-ink xl:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
       <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
