@@ -7,10 +7,10 @@ import { MAIN_TOOL } from '../../data/testdata-tools';
 
 const path = '/tools/test-data-masking';
 const steps: [string, string][] = [
-  ['Connect a test database', 'PostgreSQL, MySQL or SQL Server first, Oracle later. Runs as a desktop app or a Docker container inside your network.'],
+  ['Connect a test database', 'PostgreSQL and MySQL today, SQL Server next. Runs on your own computer or as a Docker container inside your network.'],
   ['Review what it found', 'It scans for names, mobile numbers, emails, Aadhaar, PAN, GSTIN, bank accounts, IFSC, UPI IDs, addresses and dates of birth, and lists them for a one-click review.'],
   ['Mask into a safe copy', 'Real values become realistic fake ones that still pass format checks. The same real value always becomes the same fake value, so links between tables and test logins keep working.'],
-  ['Share the report', 'A PDF lists which tables and columns were masked, when and by whom, for your security or compliance team.'],
+  ['Share the report', 'After masking it checks that no real value is left, then gives you a report (save it as PDF) of which tables and columns were masked, when and by whom, for your security or compliance team.'],
 ];
 const faq: [string, string][] = [
   ['Does our data leave our network?', 'No. The tool runs on your own machine or server. Customer data is never sent to QA Tech Labs.'],

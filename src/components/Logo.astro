@@ -8,7 +8,7 @@ interface Props { class?: string; size?: number; wordmark?: boolean; light?: boo
 const { class: cls = '', size = 36, wordmark = true } = Astro.props;
 const id = 'qtl-' + Math.random().toString(36).slice(2, 7);
 ---
-<a href="/" class={`group inline-flex items-center gap-2.5 ${cls}`} aria-label="QA Tech Labs home">
+<a href="/" class={`group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap ${cls}`} aria-label="QA Tech Labs home">
   <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
     <defs>
       <linearGradient id={id} x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
