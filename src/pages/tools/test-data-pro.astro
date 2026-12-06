@@ -40,6 +40,7 @@ const faq: [string, string][] = [
   ['Is this a subscription?', 'No. You pay once for 30 days or for a year. Nothing renews automatically; buy again when you want more time.'],
   ['What does Pro add over the free generator?', `Up to ${n(PRO_MAX_ROWS)} rows per download instead of ${n(FREE_MAX_ROWS)}, and the data API so your automated tests can fetch fresh Indian test data on every run.`],
   ['Can my whole team use one key?', 'A key is for one person. For a team, contact us for team pricing and the upcoming database masking tool.'],
+  ['Can I get a refund?', 'Pro is delivered instantly, so it is not refundable once your key is issued. If your key or the Pro features do not work and we cannot fix it within 3 working days, we refund you in full. See the refund policy.'],
   ['I lost my key. What now?', 'Use the recovery form on this page with your Razorpay payment ID and the email you paid with.'],
   ['Is the data the same as the free version?', 'Yes, the same rules: Aadhaar with a valid check digit, PAN matched to the surname, GSTIN with the right state code and check character, example.com emails.'],
 ];
@@ -84,7 +85,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line px-3 py-2.5 text-base
         </div>
       ))}
     </div>
-    <p class="mt-4 text-sm text-dim">Payments by UPI, cards and net banking via Razorpay. Prices in INR.</p>
+    <p class="mt-4 text-sm text-dim">Payments by UPI, cards and net banking via Razorpay. Prices in INR. See the <a href="/refund-policy" class="underline">refund policy</a>.</p>
   </section>
 
   <section id="api" class="container-x pb-12">
