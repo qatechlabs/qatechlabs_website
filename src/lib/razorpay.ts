@@ -85,3 +85,12 @@ export function readDownload(secret: string, token: string) {
     return null;
   }
 }
+
+/** Reads a payment back from Razorpay (status, order, email, time). */
+export async function fetchPayment(keys: { keyId: string; keySecret: string }, paymentId: string) {
+  const res = await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(paymentId)}`, {
+    headers: { authorization: razorpayAuth(keys) },
+  });
+  if (!res.ok) throw new Error(`Razorpay payment lookup failed (${res.status})`);
+  return (await res.json()) as { id: string; status: string; order_id: string; email?: string; created_at: number };
+}

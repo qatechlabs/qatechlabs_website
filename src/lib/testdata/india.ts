@@ -219,16 +219,19 @@ export function person(r: Rng, today = new Date()): Record<Field, string> {
   };
 }
 
-export function generate(count: number, fields: Field[], seed: number): Row[] {
+export function generate(count: number, fields: Field[], seed: number, max = MAX_ROWS): Row[] {
   const r = makeRng(seed);
-  const n = Math.max(1, Math.min(Math.floor(count) || 1, MAX_ROWS));
+  const n = Math.max(1, Math.min(Math.floor(count) || 1, max));
   return Array.from({ length: n }, () => {
     const p = person(r);
     return Object.fromEntries(fields.map((f) => [f, p[f]])) as Row;
   });
 }
 
+/** Free limit per download. Pro raises it (see src/config/testdata-pro.ts). */
 export const MAX_ROWS = 1000;
+
+export const isField = (v: string): v is Field => v in FIELDS;
 
 /* ---------- export formats ---------- */
 

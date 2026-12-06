@@ -1,5 +1,6 @@
 ---
 import { tools, MAIN_TOOL } from '../data/testdata-tools';
+import { PRO_MAX_ROWS } from '../config/testdata-pro';
 interface Props { current?: string }
 const { current } = Astro.props;
 const others = [{ slug: '', name: 'All Indian test data', href: MAIN_TOOL }, ...tools.map((t) => ({ ...t, href: `/tools/${t.slug}` }))].filter((t) => t.href !== current);
@@ -18,6 +19,10 @@ const others = [{ slug: '', name: 'All Indian test data', href: MAIN_TOOL }, ...
   </div>
 </section>
 <section class="container-x py-10">
+  <a href="/tools/test-data-pro" class="card mb-8 flex flex-wrap items-center justify-between gap-4">
+    <span><span class="block font-bold text-ink">Need more rows, or data inside your automated tests?</span><span class="mt-1 block text-sm text-muted">Test Data Pro: up to {PRO_MAX_ROWS.toLocaleString('en-IN')} rows per download and a data API for Playwright, Selenium and Postman.</span></span>
+    <span class="btn-primary">See Pro</span>
+  </a>
   <h2 class="text-xl font-bold text-ink">More free test data generators</h2>
   <div class="mt-4 flex flex-wrap gap-3">
     {others.map((t) => <a href={t.href} class="btn-dark !py-2">{t.name}</a>)}
