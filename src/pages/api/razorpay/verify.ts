@@ -7,6 +7,8 @@
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { fetchOrder, json, razorpayKeys, signDownload, verifySignature } from '../../../lib/razorpay';
+import { firstSeen, recordPayment } from '../../../lib/leadstore';
+import { normalisePhone } from '../../../lib/whatsapp';
 
 export const prerender = false;
 
@@ -33,7 +35,15 @@ export const POST: APIRoute = async ({ request }) => {
   // What was bought comes from the order Razorpay holds, not from the browser.
   let downloads: { label: string; url: string }[] = [];
   try {
-    const order = await fetchOrder(keys, orderId);
+    const order = (await fetchOrder(keys, orderId)) as Awaited<ReturnType<typeof fetchOrder>> & { amount?: number };
+    if (order.notes?.kind !== 'resource' && order.notes?.phone && (await firstSeen(`pay:${paymentId}`))) {
+      // Mark the WhatsApp lead with the same number as enrolled (part or fully paid).
+      const n = order.notes;
+      await recordPayment({
+        phone: normalisePhone(n.phone), name: n.name, amount: (order.amount ?? 0) / 100, item: n.item ?? n.item_id ?? 'Course', plan: n.plan ?? 'full',
+        courseFee: n.course_fee ? Number(n.course_fee) : undefined, balanceDue: n.balance_due ? Number(n.balance_due) : undefined,
+      }).catch((err) => console.error('lead payment update failed', err));
+    }
     if (order.notes?.kind === 'resource') {
       const res = await getEntry('resources', order.notes.item_id);
       if (res) {
