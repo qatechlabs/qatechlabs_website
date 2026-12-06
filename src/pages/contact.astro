@@ -30,6 +30,7 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
           <select name="interest" id="interest" class="mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30">
             {courses.map((c) => <option>{c.data.shortTitle}</option>)}
             <option>Free demo class</option>
+            <option>Test data tool (early access)</option>
             <option>A free resource</option>
             <option>Sharing my learner story</option>
             <option>Booking a 15-minute call</option>
@@ -83,6 +84,10 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
     if (message) message.value = 'Course and year:\nWhere I work now:\nMy story (2 to 4 lines):\nOK to use my photo: yes/no';
   }
   if (interest && params.get('intent') === 'demo') interest.value = 'Free demo class';
+  if (interest && params.get('intent') === 'tool') {
+    interest.value = 'Test data tool (early access)';
+    if (message) message.value = 'Please add me to the early access list for the test data masking tool.\nCompany:\nDatabase (PostgreSQL / MySQL / SQL Server / Oracle):\nTeam size:';
+  }
   if (interest && resource) {
     interest.value = 'A free resource';
     if (message) message.value = `Please send me: ${resource}`;

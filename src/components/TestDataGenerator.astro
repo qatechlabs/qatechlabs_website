@@ -1,0 +1,160 @@
+---
+import { FIELDS, type Field } from '../lib/testdata/india';
+import { FREE_MAX_ROWS, PRO_MAX_ROWS } from '../config/testdata-pro';
+
+interface Props {
+  /** Fields ticked when the page opens. */
+  preset?: Field[];
+  rows?: number;
+}
+const { preset = ['full_name', 'email', 'mobile', 'aadhaar', 'pan', 'city', 'state', 'pin_code'], rows = 25 } = Astro.props;
+const fields = Object.entries(FIELDS) as [Field, string][];
+const input = 'mt-1.5 w-full rounded-lg border border-line px-3 py-2 text-sm focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
+---
+<div id="tdg" class="rounded-2xl border border-line bg-surface p-5 sm:p-6" data-free={FREE_MAX_ROWS} data-pro={PRO_MAX_ROWS}>
+  <div id="tdg-plan" class="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm">
+    <span id="tdg-plan-text" class="text-muted">Free: up to {FREE_MAX_ROWS.toLocaleString('en-IN')} rows per download.</span>
+    <a id="tdg-pro-link" href="/tools/test-data-pro" class="font-semibold text-lab-300 hover:underline">Get Pro for {PRO_MAX_ROWS.toLocaleString('en-IN')} rows and the API →</a>
+    <details id="tdg-key-box" class="ml-auto">
+      <summary class="cursor-pointer text-dim hover:text-ink">I have a Pro key</summary>
+      <div class="mt-2 flex gap-2">
+        <input id="tdg-key" type="text" placeholder="QTL...." class="w-64 rounded-lg border border-line px-3 py-1.5 font-mono text-xs" />
+        <button id="tdg-key-save" type="button" class="btn-dark !px-3 !py-1.5">Unlock</button>
+      </div>
+    </details>
+  </div>
+  <fieldset>
+    <legend class="text-sm font-semibold text-ink">Columns</legend>
+    <div class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-6">
+      {fields.map(([key, label]) => (
+        <label class="flex items-center gap-2 text-sm text-muted-strong">
+          <input type="checkbox" name="field" value={key} checked={preset.includes(key)} class="h-4 w-4 accent-violet-500" />
+          {label}
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <label class="block text-sm font-medium text-ink">Rows (1 to <span id="tdg-max">{FREE_MAX_ROWS.toLocaleString('en-IN')}</span>)
+      <input id="tdg-rows" type="number" min="1" max={FREE_MAX_ROWS} value={rows} class={input} />
+    </label>
+    <label class="block text-sm font-medium text-ink">Format
+      <select id="tdg-format" class={input}>
+        <option value="csv">CSV</option>
+        <option value="json">JSON</option>
+        <option value="sql">SQL INSERT</option>
+      </select>
+    </label>
+    <label class="block text-sm font-medium text-ink">SQL table name
+      <input id="tdg-table" type="text" value="test_users" class={input} />
+    </label>
+    <label class="block text-sm font-medium text-ink">Seed (same seed = same data)
+      <input id="tdg-seed" type="number" placeholder="Random" class={input} />
+    </label>
+  </div>
+
+  <div class="mt-6 flex flex-wrap gap-3">
+    <button id="tdg-generate" type="button" class="btn-primary">Generate</button>
+    <button id="tdg-download" type="button" class="btn-dark" disabled>Download</button>
+    <button id="tdg-copy" type="button" class="btn-dark" disabled>Copy</button>
+    <span id="tdg-status" class="self-center text-sm text-dim" role="status"></span>
+  </div>
+
+  <div class="mt-6 overflow-x-auto rounded-lg border border-line">
+    <table class="min-w-full text-left text-xs">
+      <thead id="tdg-head" class="bg-surface-2 text-dim"></thead>
+      <tbody id="tdg-body" class="font-mono text-muted-strong"></tbody>
+    </table>
+  </div>
+  <p class="mt-3 text-xs text-dim">Preview shows the first 10 rows. Data is made in your browser; nothing is uploaded. Values pass format checks but are fake. A number can match a real one by chance, so use them for testing only.</p>
+</div>
+
+<script>
+  import { generate, toCsv, toJson, toSql, type Field, type Row } from '../lib/testdata/india';
+
+  const root = document.getElementById('tdg')!;
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const status = $('tdg-status');
+  const download = $<HTMLButtonElement>('tdg-download');
+  const copy = $<HTMLButtonElement>('tdg-copy');
+  let output = { text: '', ext: 'csv', type: 'text/csv' };
+  let maxRows = Number(root.dataset.free);
+  const rowsInput = $<HTMLInputElement>('tdg-rows');
+
+  async function unlock(key: string, quiet: boolean) {
+    if (!key) return;
+    try {
+      const res = await fetch('/api/testdata/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key }) });
+      const out = await res.json();
+      if (!out.ok) {
+        if (!quiet) status.textContent = 'That key is not valid or has expired.';
+        if (quiet && out.error === 'invalid_or_expired') localStorage.removeItem('qtl-pro-key');
+        return;
+      }
+      localStorage.setItem('qtl-pro-key', key);
+      maxRows = Number(root.dataset.pro);
+      rowsInput.max = String(maxRows);
+      $('tdg-max').textContent = maxRows.toLocaleString('en-IN');
+      $('tdg-plan-text').textContent = `Pro is on until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}: up to ${maxRows.toLocaleString('en-IN')} rows per download.`;
+      $('tdg-pro-link').textContent = 'API guide →';
+      $<HTMLAnchorElement>('tdg-pro-link').href = '/tools/test-data-pro#api';
+      $('tdg-key-box').classList.add('hidden');
+      if (!quiet) status.textContent = 'Pro unlocked.';
+    } catch {
+      if (!quiet) status.textContent = 'Could not check the key. Try again.';
+    }
+  }
+  $('tdg-key-save').addEventListener('click', () => unlock($<HTMLInputElement>('tdg-key').value.trim(), false));
+  try { unlock(localStorage.getItem('qtl-pro-key') ?? '', true); } catch { /* storage blocked */ }
+
+  const selected = () => [...root.querySelectorAll<HTMLInputElement>('input[name=field]:checked')].map((c) => c.value as Field);
+
+  function render(rows: Row[], fields: Field[]) {
+    const head = $('tdg-head'), body = $('tdg-body');
+    head.replaceChildren(); body.replaceChildren();
+    const tr = document.createElement('tr');
+    for (const f of fields) { const th = document.createElement('th'); th.className = 'px-3 py-2 font-semibold whitespace-nowrap'; th.textContent = f; tr.append(th); }
+    head.append(tr);
+    for (const row of rows.slice(0, 10)) {
+      const r = document.createElement('tr'); r.className = 'border-t border-line';
+      for (const f of fields) { const td = document.createElement('td'); td.className = 'px-3 py-1.5 whitespace-nowrap'; td.textContent = row[f] ?? ''; r.append(td); }
+      body.append(r);
+    }
+  }
+
+  function run() {
+    const fields = selected();
+    if (!fields.length) { status.textContent = 'Tick at least one column.'; return; }
+    const asked = Number(rowsInput.value);
+    if (asked > maxRows) {
+      status.innerHTML = '';
+      status.append(`The free version makes up to ${maxRows.toLocaleString('en-IN')} rows. `, Object.assign(document.createElement('a'), { href: '/tools/test-data-pro', className: 'text-lab-300 underline', textContent: 'Get Pro for more' }));
+      rowsInput.value = String(maxRows);
+    }
+    const count = Math.min(asked, maxRows);
+    const seedText = $<HTMLInputElement>('tdg-seed').value.trim();
+    const seed = seedText ? Number(seedText) : Math.floor(Math.random() * 2 ** 31);
+    const rows = generate(count, fields, seed, maxRows);
+    const format = $<HTMLSelectElement>('tdg-format').value;
+    output = format === 'json' ? { text: toJson(rows), ext: 'json', type: 'application/json' }
+      : format === 'sql' ? { text: toSql(rows, fields, $<HTMLInputElement>('tdg-table').value), ext: 'sql', type: 'application/sql' }
+      : { text: toCsv(rows, fields), ext: 'csv', type: 'text/csv' };
+    render(rows, fields);
+    download.disabled = copy.disabled = false;
+    if (asked <= maxRows) status.textContent = `${rows.length.toLocaleString('en-IN')} rows ready (seed ${seed}).`;
+  }
+
+  $('tdg-generate').addEventListener('click', run);
+  download.addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([output.text], { type: output.type }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `indian-test-data.${output.ext}` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(output.text); status.textContent = 'Copied.'; }
+    catch { status.textContent = 'Copy is blocked here. Use Download instead.'; }
+  });
+  run();
+</script>

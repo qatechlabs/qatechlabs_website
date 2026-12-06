@@ -1,6 +1,7 @@
 /**
  * POST /api/razorpay/order
- * Body: { kind: 'course' | 'resource', id, name, email, phone, plan?: 'full' | 'part' }
+ * Body: { kind: 'course' | 'resource' | 'pro', id, name, email, phone, plan?: 'full' | 'part' }
+ * For kind 'pro', id is a Test Data Pro plan key from src/config/testdata-pro.ts.
  * plan 'part' (courses only) charges the upfront share (60%) now; the balance is collected later.
  * (older clients may send { course } instead of kind/id)
  * Creates a Razorpay order. The amount always comes from the content files on
@@ -10,6 +11,7 @@ import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { createOrder, json, razorpayKeys } from '../../../lib/razorpay';
 import { upfrontAmount, balanceAmount } from '../../../config/site';
+import { PRO_PLANS, isProPlan } from '../../../config/testdata-pro';
 
 export const prerender = false;
 
@@ -26,7 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ error: 'bad_request' }, 400);
   }
 
-  const kind = body.kind === 'resource' ? 'resource' : 'course';
+  const kind = body.kind === 'resource' ? 'resource' : body.kind === 'pro' ? 'pro' : 'course';
   const id = clean(body.id ?? body.course, 80);
   const name = clean(body.name);
   const email = clean(body.email);
@@ -43,6 +45,10 @@ export const POST: APIRoute = async ({ request }) => {
     title = course.data.title;
     price = course.data.price;
     if (body.plan === 'part') plan = 'part';
+  } else if (kind === 'pro') {
+    if (!isProPlan(id)) return json({ error: 'unknown_item' }, 404);
+    title = PRO_PLANS[id].title;
+    price = PRO_PLANS[id].price;
   } else {
     const res = id ? await getEntry('resources', id) : undefined;
     if (!res || res.data.access !== 'paid' || !res.data.price) return json({ error: 'unknown_item' }, 404);

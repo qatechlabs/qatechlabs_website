@@ -4,9 +4,9 @@
  * Opening /courses/<slug>#enrol opens it straight away (used by the Batches page).
  */
 import { formatPrice, site, upfrontAmount, balanceAmount } from '../config/site';
-interface Props { kind?: 'course' | 'resource'; id: string; title: string; shortTitle: string; price: number }
-const { kind = 'course', id, title, shortTitle, price } = Astro.props;
-const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : `/contact?resource=${encodeURIComponent(shortTitle)}`;
+interface Props { kind?: 'course' | 'resource' | 'pro'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[] }
+const { kind = 'course', id, title, shortTitle, price, plans = [] } = Astro.props;
+const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : kind === 'pro' ? '/contact?intent=tool' : `/contact?resource=${encodeURIComponent(shortTitle)}`;
 const inst = site.payments.instalment;
 const radio = 'flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-2 p-3 has-[:checked]:border-lab-500 has-[:checked]:bg-lab-500/10';
 const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base text-ink focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
@@ -16,14 +16,25 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
   <form id="enrol-form" method="dialog" class="p-6 sm:p-8" novalidate>
     <div class="flex items-start justify-between gap-4">
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">{kind === 'course' ? 'Enrol' : 'Buy and download'}</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">{kind === 'course' ? 'Enrol' : kind === 'pro' ? 'Buy Pro' : 'Buy and download'}</p>
         <h2 class="mt-1 text-xl font-bold">{title}</h2>
-        <p class="mt-1 text-2xl font-extrabold">{formatPrice(price)}</p>
+        <p id="enrol-price" class="mt-1 text-2xl font-extrabold">{formatPrice(price)}</p>
       </div>
       <button type="button" id="enrol-close" class="rounded-full border border-line p-1.5 text-muted hover:text-ink" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
+    {kind === 'pro' && (
+      <fieldset class="mt-5 grid gap-2">
+        <legend class="mb-2 text-sm font-medium">Choose your plan</legend>
+        {plans.map((p, i) => (
+          <label class={radio}>
+            <input type="radio" name="proplan" value={p.id} data-price={formatPrice(p.price)} checked={p.price === price || (i === 0 && !plans.some((x) => x.price === price))} class="mt-1 accent-lab-500" />
+            <span class="text-sm"><span class="font-semibold">{p.label}</span> · {formatPrice(p.price)}</span>
+          </label>
+        ))}
+      </fieldset>
+    )}
     {kind === 'course' && (
       <fieldset class="mt-5 grid gap-2">
         <legend class="mb-2 text-sm font-medium">How would you like to pay?</legend>
@@ -49,7 +60,8 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       </label>
     </div>
     <p id="enrol-error" class="mt-4 hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert"></p>
-    <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-slate-200"><span class="font-semibold text-white">First class is risk-free:</span> ask before the 2nd live session and you get a full refund.</p>
+    {kind === 'course' && <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-slate-200"><span class="font-semibold text-white">First class is risk-free:</span> ask before the 2nd live session and you get a full refund.</p>}
+    {kind === 'pro' && <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-slate-200">Your Pro key appears right after payment. It is a one-time payment, not a subscription: nothing renews automatically. <a href="/refund-policy" class="underline">Refund policy</a></p>}
     <button id="enrol-pay" type="submit" class="btn-primary mt-4 w-full">Pay {formatPrice(price)} securely</button>
     <p class="mt-3 text-center text-xs text-dim">UPI, cards, net banking and wallets via Razorpay. {site.payments.currencyNote.split('.')[0]}.</p>
     <p class="mt-1 text-center text-xs text-dim">If your payment does not go through, we may contact you on WhatsApp or email to help you complete it. <a href="/privacy" class="underline">Privacy</a></p>
@@ -65,8 +77,15 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const pay = document.getElementById('enrol-pay') as HTMLButtonElement;
     const { kind, id, title, contact, name: brand, w3f, price, part } = dialog.dataset;
     const plan = () => (form.querySelector<HTMLInputElement>('input[name="plan"]:checked')?.value === 'part' ? 'part' : 'full');
-    const payText = () => `Pay ${plan() === 'part' ? part : price} securely`;
-    form.querySelectorAll('input[name="plan"]').forEach((r) => r.addEventListener('change', () => { if (!pay.disabled) pay.textContent = payText(); }));
+    const proPlan = () => form.querySelector<HTMLInputElement>('input[name="proplan"]:checked');
+    const itemId = () => (kind === 'pro' ? proPlan()?.value ?? id : id);
+    const shownPrice = () => (kind === 'pro' ? proPlan()?.dataset.price ?? price : plan() === 'part' ? part : price);
+    const payText = () => `Pay ${shownPrice()} securely`;
+    const priceEl = document.getElementById('enrol-price');
+    form.querySelectorAll('input[name="plan"], input[name="proplan"]').forEach((r) => r.addEventListener('change', () => {
+      if (kind === 'pro' && priceEl) priceEl.textContent = shownPrice() ?? '';
+      if (!pay.disabled) pay.textContent = payText();
+    }));
 
     /**
      * Follow-up lead: if someone starts a payment and does not finish it, tell the owner.
@@ -89,7 +108,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
           subject: `Payment not completed: ${d.name} (${title})`,
           from_name: 'qatechlabs.com payments',
           replyto: d.email,
-          Name: d.name, Phone: d.phone, Email: d.email, Item: title, Amount: plan() === 'part' ? `${part} (60% part payment)` : price,
+          Name: d.name, Phone: d.phone, Email: d.email, Item: title, Amount: kind === 'course' && plan() === 'part' ? `${part} (60% part payment)` : shownPrice(),
           'What happened': reason,
           'Razorpay order': orderId,
           'Message them on WhatsApp': wa,
@@ -125,7 +144,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       busy(true);
       try {
         const [res] = await Promise.all([
-          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id, plan: plan(), ...details }) }),
+          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id: itemId(), plan: plan(), ...details }) }),
           loadSdk(),
         ]);
         const order = await res.json().catch(() => ({}));
@@ -148,7 +167,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
           description: order.title,
           image: `${location.origin}/favicon.svg`,
           prefill: { name: details.name, email: details.email, contact: details.phone },
-          notes: { kind, id, plan: plan() },
+          notes: { kind, id: itemId(), plan: plan() },
           theme: { color: '#7c3aed' },
           modal: { ondismiss: () => { lead(failure || 'Closed the payment window without paying'); removeEventListener('pagehide', onLeave); document.documentElement.classList.remove('rzp-open'); busy(false); if (!dialog.open) dialog.showModal(); } },
           handler: async (r: Record<string, string>) => {
@@ -175,6 +194,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
                 }),
               }).catch(() => {});
               try { sessionStorage.setItem('qtl-downloads', JSON.stringify(v.downloads ?? [])); } catch {}
+              if (v.licence) try { sessionStorage.setItem('qtl-licence', JSON.stringify(v.licence)); localStorage.setItem('qtl-pro-key', v.licence.key); } catch {}
               location.href = `/payment/success?${q}`;
             }
             else { busy(false); showError(`We received a response from Razorpay but could not confirm it. Your payment ID is <strong>${r.razorpay_payment_id}</strong>. Please <a class="underline" href="${contact}">contact us</a> with it and we will sort it out.`); }

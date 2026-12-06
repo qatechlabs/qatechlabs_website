@@ -2,12 +2,14 @@
  * POST /api/razorpay/verify
  * Body: { razorpay_order_id, razorpay_payment_id, razorpay_signature }
  * Confirms the payment really came from Razorpay. For a premium resource it
- * also returns a signed download link (valid 30 days).
+ * also returns a signed download link (valid 30 days). For Test Data Pro it returns the licence key.
  */
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { fetchOrder, json, razorpayKeys, signDownload, verifySignature } from '../../../lib/razorpay';
 import { alertPaid, webhookSecret } from '../../../lib/payment-alert';
+import { licenceForPayment } from '../../../lib/pro';
+import { licenceSecret } from '../../../lib/license';
 
 export const prerender = false;
 
@@ -33,10 +35,15 @@ export const POST: APIRoute = async ({ request }) => {
 
   // What was bought comes from the order Razorpay holds, not from the browser.
   let downloads: { label: string; url: string }[] = [];
+  let licence: { key: string; plan: string; expires: string } | null = null;
   try {
     const order = await fetchOrder(keys, orderId) as Awaited<ReturnType<typeof fetchOrder>> & { amount?: number; amount_paid?: number };
     // With the Razorpay webhook set up, the webhook sends the alert (it also covers closed tabs).
     if (!webhookSecret()) await alertPaid(order, paymentId).catch((err) => console.error(err));
+    if (order.notes?.kind === 'pro') {
+      const secret = licenceSecret();
+      if (secret) licence = await licenceForPayment(keys, secret, paymentId);
+    }
     if (order.notes?.kind === 'resource') {
       const res = await getEntry('resources', order.notes.item_id);
       if (res) {
@@ -51,6 +58,6 @@ export const POST: APIRoute = async ({ request }) => {
   } catch (err) {
     console.error(err);
   }
-  return json({ ok: true, paymentId, downloads });
+  return json({ ok: true, paymentId, downloads, licence });
 };
 

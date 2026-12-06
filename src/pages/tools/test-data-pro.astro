@@ -1,0 +1,164 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import EnrolModal from '../../components/EnrolModal.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs } from '../../lib/seo';
+import { formatPrice, site } from '../../config/site';
+import { MAIN_TOOL } from '../../data/testdata-tools';
+import { PRO_PLANS, FREE_MAX_ROWS, PRO_MAX_ROWS, API_MAX_ROWS } from '../../config/testdata-pro';
+import { FIELDS } from '../../lib/testdata/india';
+
+const path = '/tools/test-data-pro';
+const plans = Object.entries(PRO_PLANS).map(([id, p]) => ({ id, label: p.label, price: p.price, days: p.days }));
+const yearly = PRO_PLANS['pro-365'], monthly = PRO_PLANS['pro-30'];
+const saving = Math.round((1 - yearly.price / (monthly.price * 12)) * 100);
+const api = `${site.url}/api/testdata/generate`;
+const fieldList = Object.keys(FIELDS).join(', ');
+const n = (v: number) => v.toLocaleString('en-IN');
+const curl = `curl -H "Authorization: Bearer YOUR_PRO_KEY" \\
+  "${api}?rows=5&fields=full_name,mobile,aadhaar,pan&format=json"`;
+const playwright = `import { test, expect, request } from '@playwright/test';
+
+test('sign-up accepts a valid Indian user', async ({ page }) => {
+  const api = await request.newContext();
+  const res = await api.get('${api}', {
+    headers: { Authorization: \`Bearer \${process.env.QTL_PRO_KEY}\` },
+    params: { rows: 1, fields: 'full_name,email,mobile,pan' },
+  });
+  const [user] = await res.json();
+
+  await page.goto('/signup');
+  await page.getByLabel('Full name').fill(user.full_name);
+  await page.getByLabel('Email').fill(user.email);
+  await page.getByLabel('Mobile').fill(user.mobile);
+  await page.getByLabel('PAN').fill(user.pan);
+  await page.getByRole('button', { name: 'Create account' }).click();
+  await expect(page.getByText('Welcome')).toBeVisible();
+});`;
+const faq: [string, string][] = [
+  ['Is this a subscription?', 'No. You pay once for 30 days or for a year. Nothing renews automatically; buy again when you want more time.'],
+  ['What does Pro add over the free generator?', `Up to ${n(PRO_MAX_ROWS)} rows per download instead of ${n(FREE_MAX_ROWS)}, and the data API so your automated tests can fetch fresh Indian test data on every run.`],
+  ['Can my whole team use one key?', 'A key is for one person. For a team, contact us for team pricing and the upcoming database masking tool.'],
+  ['Can I get a refund?', 'Pro is delivered instantly, so it is not refundable once your key is issued. If your key or the Pro features do not work and we cannot fix it within 3 working days, we refund you in full. See the refund policy.'],
+  ['I lost my key. What now?', 'Use the recovery form on this page with your Razorpay payment ID and the email you paid with.'],
+  ['Is the data the same as the free version?', 'Yes, the same rules: Aadhaar with a valid check digit, PAN matched to the surname, GSTIN with the right state code and check character, example.com emails.'],
+];
+const jsonLd = [
+  breadcrumbs([['Indian test data generator', MAIN_TOOL], ['Test Data Pro', path]]),
+  { '@type': 'SoftwareApplication', name: 'Test Data Pro', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any (web browser)', url: new URL(path, site.url).href,
+    offers: plans.map((p) => ({ '@type': 'Offer', name: p.label, price: String(p.price), priceCurrency: 'INR' })), publisher: { '@id': `${site.url}/#organization` } },
+  { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const input = 'mt-1.5 w-full rounded-lg border border-line px-3 py-2.5 text-base focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
+---
+<Base title="Test Data Pro" seoTitle="Test Data Pro: Indian Test Data API and Bulk Generator | QA Tech Labs" description={`Generate up to ${n(PRO_MAX_ROWS)} rows of Indian test data and fetch it from your automated tests with a simple API. Aadhaar, PAN, GSTIN, UPI and more. From ${formatPrice(monthly.price)}.`} jsonLd={jsonLd}>
+  <section class="bg-surface-2 py-14">
+    <div class="container-x">
+      <SectionHeading level={1} eyebrow="Test Data Pro" title="Indian test data for every test run" subtitle={`Bulk downloads of up to ${n(PRO_MAX_ROWS)} rows and an API your Playwright, Selenium or Postman tests can call for fresh data. One-time payment, no subscription.`} />
+    </div>
+  </section>
+
+  <section class="container-x py-12">
+    <div class="grid gap-6 md:grid-cols-3">
+      <div class="card">
+        <p class="text-sm font-semibold text-dim">Free</p>
+        <p class="mt-2 text-3xl font-extrabold text-ink">₹0</p>
+        <ul class="mt-5 space-y-2 text-sm text-muted">
+          <li>Up to {n(FREE_MAX_ROWS)} rows per download</li>
+          <li>All 17 columns, CSV, JSON, SQL</li>
+          <li>Runs in your browser</li>
+        </ul>
+        <a href={MAIN_TOOL} class="btn-dark mt-6 w-full">Use the free generator</a>
+      </div>
+      {plans.map((p) => (
+        <div class={`card ${p.id === 'pro-365' ? 'border-lab-500/60' : ''}`}>
+          <p class="text-sm font-semibold text-lab-300">Pro · {p.label}{p.id === 'pro-365' && <span class="ml-2 rounded-full bg-lab-500/15 px-2 py-0.5 text-xs">Save {saving}%</span>}</p>
+          <p class="mt-2 text-3xl font-extrabold text-ink">{formatPrice(p.price)}</p>
+          <ul class="mt-5 space-y-2 text-sm text-muted">
+            <li>Up to {n(PRO_MAX_ROWS)} rows per download</li>
+            <li>Data API: up to {n(API_MAX_ROWS)} rows per call</li>
+            <li>Repeatable data with seeds</li>
+            <li>{p.days} days, one-time payment</li>
+          </ul>
+          <a href="#enrol" data-enrol data-plan={p.id} class={`${p.id === 'pro-365' ? 'btn-primary' : 'btn-dark'} mt-6 w-full`}>Buy {p.label}</a>
+        </div>
+      ))}
+    </div>
+    <p class="mt-4 text-sm text-dim">Payments by UPI, cards and net banking via Razorpay. Prices in INR. See the <a href="/refund-policy" class="underline">refund policy</a>.</p>
+  </section>
+
+  <section id="api" class="container-x pb-12">
+    <h2 class="text-2xl font-bold text-ink">Using the API</h2>
+    <p class="mt-3 max-w-3xl text-muted">Send your Pro key in the <code class="text-ink">Authorization</code> header. Options go in the query string (or a JSON body with POST): <code class="text-ink">rows</code> (1 to {n(API_MAX_ROWS)}), <code class="text-ink">fields</code>, <code class="text-ink">seed</code> for repeatable data, <code class="text-ink">format</code> (json, csv or sql) and <code class="text-ink">table</code> for SQL.</p>
+    <p class="mt-3 text-sm text-dim">Fields: {fieldList}</p>
+    <h3 class="mt-6 font-semibold text-ink">curl</h3>
+    <pre class="mt-2 overflow-x-auto rounded-xl border border-line bg-surface-2 p-4 text-xs text-muted-strong"><code>{curl}</code></pre>
+    <h3 class="mt-6 font-semibold text-ink">Playwright (TypeScript)</h3>
+    <pre class="mt-2 overflow-x-auto rounded-xl border border-line bg-surface-2 p-4 text-xs text-muted-strong"><code>{playwright}</code></pre>
+  </section>
+
+  <section id="recover" class="container-x pb-12">
+    <div class="card max-w-2xl">
+      <h2 class="text-xl font-bold text-ink">Lost your key?</h2>
+      <p class="mt-2 text-sm text-muted">Enter the Razorpay payment ID from your receipt email and the email you paid with.</p>
+      <form id="recover-form" class="mt-4 grid gap-4 sm:grid-cols-2" novalidate>
+        <label class="block text-sm font-medium text-ink">Payment ID
+          <input required name="paymentId" placeholder="pay_..." class={input} />
+        </label>
+        <label class="block text-sm font-medium text-ink">Email
+          <input required name="email" type="email" autocomplete="email" class={input} />
+        </label>
+        <button type="submit" class="btn-dark sm:col-span-2 sm:w-auto sm:justify-self-start">Recover my key</button>
+      </form>
+      <p id="recover-status" class="mt-4 hidden text-sm" role="status"></p>
+      <textarea id="recover-key" readonly rows="4" class="mt-3 hidden w-full rounded-lg border border-line p-3 font-mono text-xs"></textarea>
+    </div>
+  </section>
+
+  <section class="container-x pb-12">
+    <h2 class="text-2xl font-bold text-ink">Questions</h2>
+    <div class="mt-4 space-y-3">
+      {faq.map(([q, a]) => <details class="card"><summary class="cursor-pointer font-semibold text-ink">{q}</summary><p class="mt-2 text-muted">{a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="container-x pb-16">
+    <a href="/tools/test-data-masking" class="card flex items-center gap-4">
+      <span class="rounded-xl bg-accent-500/15 p-3 text-lab-300"><Icon name="lock" /></span>
+      <span><span class="block font-bold text-ink">Need to mask a real test database?</span><span class="mt-1 block text-sm text-muted">Our masking tool for teams is in early access. See how it works →</span></span>
+    </a>
+  </section>
+
+  <EnrolModal kind="pro" id="pro-365" title="Test Data Pro" shortTitle="Test Data Pro" price={yearly.price} plans={plans} />
+</Base>
+<script>
+  // Pre-select the plan of the button that opened checkout.
+  document.querySelectorAll<HTMLElement>('[data-plan]').forEach((b) => b.addEventListener('click', () => {
+    const r = document.querySelector<HTMLInputElement>(`input[name="proplan"][value="${b.dataset.plan}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  }));
+
+  const form = document.getElementById('recover-form') as HTMLFormElement;
+  const status = document.getElementById('recover-status')!;
+  const keyBox = document.getElementById('recover-key') as HTMLTextAreaElement;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const data = Object.fromEntries(new FormData(form));
+    status.className = 'mt-4 text-sm text-muted'; status.textContent = 'Checking…';
+    keyBox.classList.add('hidden');
+    try {
+      const res = await fetch('/api/testdata/recover', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error);
+      keyBox.value = out.key; keyBox.classList.remove('hidden');
+      try { localStorage.setItem('qtl-pro-key', out.key); } catch {}
+      status.className = 'mt-4 text-sm text-pass';
+      status.textContent = `Found it. Valid until ${new Date(out.expires).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}. Pro is now on in this browser.`;
+    } catch {
+      status.className = 'mt-4 text-sm text-red-300';
+      status.textContent = 'We could not find a Pro purchase with that payment ID and email. Check both, or contact us.';
+    }
+  });
+</script>

@@ -1,0 +1,30 @@
+---
+import { tools, MAIN_TOOL } from '../data/testdata-tools';
+import { PRO_MAX_ROWS } from '../config/testdata-pro';
+interface Props { current?: string }
+const { current } = Astro.props;
+const others = [{ slug: '', name: 'All Indian test data', href: MAIN_TOOL }, ...tools.map((t) => ({ ...t, href: `/tools/${t.slug}` }))].filter((t) => t.href !== current);
+---
+<section class="container-x pb-6">
+  <div class="card grid gap-6 border-lab-500/40 md:grid-cols-3 md:items-center">
+    <div class="md:col-span-2">
+      <span class="eyebrow">Coming soon</span>
+      <h2 class="mt-3 text-2xl font-bold text-ink">Mask real customer data in your test database</h2>
+      <p class="mt-2 text-muted">India’s DPDP Rules make copying production data into test environments a legal risk. Our tool finds Aadhaar, PAN, phone, bank and address columns in your database and swaps them for realistic fake data, keeping tables linked. It runs inside your network and gives you a report for your security team.</p>
+    </div>
+    <div class="md:text-right">
+      <a href="/contact?intent=tool" class="btn-primary">Join the early access list</a>
+      <p class="mt-2 text-xs text-dim">Free pilot for the first teams. <a href="/tools/test-data-masking" class="text-lab-300 underline">How it works</a></p>
+    </div>
+  </div>
+</section>
+<section class="container-x py-10">
+  <a href="/tools/test-data-pro" class="card mb-8 flex flex-wrap items-center justify-between gap-4">
+    <span><span class="block font-bold text-ink">Need more rows, or data inside your automated tests?</span><span class="mt-1 block text-sm text-muted">Test Data Pro: up to {PRO_MAX_ROWS.toLocaleString('en-IN')} rows per download and a data API for Playwright, Selenium and Postman.</span></span>
+    <span class="btn-primary">See Pro</span>
+  </a>
+  <h2 class="text-xl font-bold text-ink">More free test data generators</h2>
+  <div class="mt-4 flex flex-wrap gap-3">
+    {others.map((t) => <a href={t.href} class="btn-dark !py-2">{t.name}</a>)}
+  </div>
+</section>

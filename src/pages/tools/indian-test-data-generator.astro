@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import TestDataGenerator from '../../components/TestDataGenerator.astro';
+import TestDataExtras from '../../components/TestDataExtras.astro';
+import CTA from '../../components/CTA.astro';
+import { breadcrumbs } from '../../lib/seo';
+import { MAIN_TOOL } from '../../data/testdata-tools';
+import { site } from '../../config/site';
+
+const faq: [string, string][] = [
+  ['Is this test data real?', 'No. Every value is generated in your browser. Aadhaar, PAN, GSTIN and IFSC values follow the official formats and checksums, but they are not issued numbers. A value can match a real one by chance, so use the data for testing only.'],
+  ['Is anything uploaded?', 'No. The generator runs entirely in your browser. Nothing you generate reaches our server.'],
+  ['Can I get the same data again?', 'Yes. Enter a seed. The same seed and columns always give the same rows, which helps when a test needs fixed data.'],
+  ['Why do the emails use example.com?', 'example.com is reserved for testing, so a test that sends email can never reach a real person.'],
+  ['How many rows can I make?', 'Up to 1,000 rows at a time, as CSV, JSON or SQL INSERT statements.'],
+];
+const jsonLd = [
+  breadcrumbs([['Indian test data generator', MAIN_TOOL]]),
+  { '@type': 'SoftwareApplication', name: 'Indian Test Data Generator', applicationCategory: 'DeveloperApplication', operatingSystem: 'Any (web browser)', url: new URL(MAIN_TOOL, site.url).href, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': `${site.url}/#organization` } },
+  { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+---
+<Base title="Indian test data generator" seoTitle="Indian Test Data Generator: Fake Aadhaar, PAN, GSTIN, UPI, IFSC | QA Tech Labs" description="Free Indian test data generator for QA teams. Fake names, mobiles, Aadhaar, PAN, GSTIN, IFSC, UPI IDs and addresses that pass format checks. Download CSV, JSON or SQL." jsonLd={jsonLd}>
+  <section class="bg-surface-2 py-14">
+    <div class="container-x">
+      <SectionHeading level={1} eyebrow="Free tool" title="Indian test data generator" subtitle="Realistic fake Indian data for testing forms, KYC, payments and databases. Aadhaar, PAN, GSTIN and IFSC values pass the same format checks real systems use. Made in your browser, nothing uploaded." />
+    </div>
+  </section>
+  <section class="container-x py-10">
+    <TestDataGenerator />
+  </section>
+  <section class="container-x pb-10">
+    <h2 class="text-2xl font-bold text-ink">What makes this data useful for testing</h2>
+    <ul class="mt-4 grid gap-4 md:grid-cols-2">
+      <li class="card"><b class="text-ink">Passes validation.</b> <span class="text-muted">Aadhaar numbers carry a correct Verhoeff check digit and GSTINs a correct check character, so your forms accept them like real input.</span></li>
+      <li class="card"><b class="text-ink">Consistent per person.</b> <span class="text-muted">The PAN’s 5th letter matches the surname, the GSTIN state code matches the address, and PIN codes fall in the right city’s range.</span></li>
+      <li class="card"><b class="text-ink">Safe by design.</b> <span class="text-muted">Emails use example.com, which can never reach a real inbox. No real customer data is ever involved.</span></li>
+      <li class="card"><b class="text-ink">Repeatable.</b> <span class="text-muted">Use a seed to get the same rows every time, for stable automated tests.</span></li>
+    </ul>
+  </section>
+  <section class="container-x pb-10">
+    <h2 class="text-2xl font-bold text-ink">Questions</h2>
+    <div class="mt-4 space-y-3">
+      {faq.map(([q, a]) => <details class="card"><summary class="cursor-pointer font-semibold text-ink">{q}</summary><p class="mt-2 text-muted">{a}</p></details>)}
+    </div>
+  </section>
+  <TestDataExtras current={MAIN_TOOL} />
+  <CTA title="Learn to test with data like a pro" body="Our live courses cover test data design, database testing and automation with Playwright, Selenium and APIs." />
+</Base>

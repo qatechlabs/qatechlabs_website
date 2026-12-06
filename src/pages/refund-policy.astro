@@ -3,7 +3,7 @@ import Legal from '../layouts/Legal.astro';
 import { site } from '../config/site';
 import Grievance from '../components/Grievance.astro';
 ---
-<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses and digital downloads, and how to ask for one." updated="30 November 2026">
+<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses, digital downloads and Test Data Pro, and how to ask for one." updated="6 December 2026">
   <p>We want every learner to be confident they picked the right course. This policy explains when fees are refundable. It applies to purchases made on {site.url.replace('https://', '')} and paid through Razorpay.</p>
 
   <h2>Live courses</h2>
@@ -18,13 +18,20 @@ import Grievance from '../components/Grievance.astro';
   <h2>Digital downloads</h2>
   <p>Premium resources (ebooks, question banks, starter projects) are delivered instantly as files, so they are <strong>not refundable</strong> once the download link is issued. If a file is broken or does not match its description, email us and we will fix it or refund you.</p>
 
+  <h2>Test Data Pro</h2>
+  <ul>
+    <li><strong>Delivered instantly, so not refundable once your key is issued.</strong> Pro is a one-time payment for 30 days or 1 year. It does not renew automatically, so there is nothing to cancel.</li>
+    <li><strong>If your key does not work.</strong> If your Pro key or the Pro features do not work and we cannot fix it within 3 working days of you telling us, we refund you in full.</li>
+    <li><strong>Lost key.</strong> A lost key is not a reason for a refund: recover it on the <a href="/tools/test-data-pro#recover">Test Data Pro page</a> with your payment ID and email, or contact us.</li>
+  </ul>
+
   <h2>Free demo classes</h2>
   <p>Demo classes are free. No payment is taken.</p>
 
   <h2>How to ask for a refund</h2>
   <ol>
     <li>Email <a href={`mailto:${site.email}`}>{site.email}</a> or message us on WhatsApp at {site.phone}.</li>
-    <li>Include your name, the course, and the Razorpay payment ID from your receipt.</li>
+    <li>Include your name, the course or product, and the Razorpay payment ID from your receipt.</li>
     <li>We confirm within 2 working days.</li>
   </ol>
 
