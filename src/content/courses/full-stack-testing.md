@@ -4,7 +4,7 @@ shortTitle: "Full Stack Testing (Job-ready SDET)"
 summary: "One 20-week program that takes you from zero to a job-ready full stack tester: manual testing, SQL, Postman, TypeScript, Playwright UI and API automation, performance testing with k6, CI/CD with Docker and Jenkins, AI agents and MCP, a capstone project and SDET interview prep."
 level: "All levels"
 duration: "20 weeks (4.5 months), live"
-price: 45000
+price: 55000
 featured: true
 order: 0
 tools: ["Jira", "SQL", "Postman", "TypeScript", "Playwright", "k6", "GitHub Actions", "Docker", "Jenkins", "Playwright MCP", "AI agents"]
@@ -116,7 +116,7 @@ One practice app, tested every way a real team tests it:
 
 ## Why one program
 
-Buying the same topics as separate courses (Manual, SQL, Postman, Playwright, Performance, AI for Testers and the SDET Interview Bootcamp) costs ₹71,500. This program covers them in one connected track for ₹45,000, and you can pay 60% at enrolment and the rest after classes start.
+Buying the same topics as separate courses (Manual, SQL, Postman, Playwright, Performance, AI for Testers and the SDET Interview Bootcamp) costs ₹71,500. This program covers them in one connected track for ₹55,000, and you can pay 60% at enrolment and the rest after classes start.
 
 ## What you get
 
