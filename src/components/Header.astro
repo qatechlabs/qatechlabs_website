@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import { nav } from '../config/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
-<header class="sticky top-0 z-50 border-b border-line/80 bg-base/80 backdrop-blur">
+<header class="sticky top-0 z-50 border-b border-line/80 bg-base/75 backdrop-blur-xl">
   <div class="container-x flex h-16 items-center justify-between gap-4 2xl:gap-6">
     <Logo />
     <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
@@ -18,7 +18,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
             data-active={active ? '' : undefined}
             aria-current={active ? 'page' : undefined}
             class={`glass-tab relative z-10 whitespace-nowrap rounded-full px-2.5 py-2 text-sm 2xl:px-3 font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-          >{item.label}{item.external && <span class="ml-1 text-slate-400" aria-hidden="true">↗</span>}</a>
+          >{item.label}{item.external && <span class="ml-1 text-muted" aria-hidden="true">↗</span>}</a>
         );
       })}
     </nav>
@@ -26,33 +26,41 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       <a href="/contact" class="whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
       <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
-    <button id="menu-btn" class="rounded-md p-2 text-ink xl:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
-      <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
-    </button>
+    <div class="xl:hidden"><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
   </div>
-  <div id="mobile-menu" class="hidden border-t border-line bg-surface xl:hidden">
-    <nav class="container-x flex flex-col py-3" aria-label="Mobile">
-      {nav.map((item) => (
-        <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined} class="rounded-md px-3 py-3 text-base font-medium text-ink hover:bg-white/5">{item.label}</a>
-      ))}
-      <a href="/contact" class="rounded-md px-3 py-3 text-base font-medium text-ink hover:bg-white/5">Contact</a>
-      <a href="/courses" class="btn-primary mt-2">Join a batch</a>
-    </nav>
-  </div>
+  <!-- Below the wide layout every link stays visible in one row that scrolls sideways: no hamburger. -->
+  <nav id="strip-nav" class="strip-nav border-t border-line/70 xl:hidden" aria-label="Main">
+    <div class="strip-row container-x flex h-11 items-center gap-1 overflow-x-auto">
+      {[...nav, { label: 'Contact', href: '/contact', external: false }].map((item) => {
+        const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
+        return (
+          <a href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined} aria-current={active ? 'page' : undefined}
+            class={`strip-link shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${active ? 'bg-ink text-base' : 'text-muted-strong hover:bg-ink/5 hover:text-ink'}`}>{item.label}{item.external && <span class="ml-1 opacity-60" aria-hidden="true">↗</span>}</a>
+        );
+      })}
+    </div>
+  </nav>
 </header>
 <style is:global>
+  :root { --header-h: 108px; }
+  @media (min-width: 1280px) { :root { --header-h: 64px; } }
+  .strip-row { scrollbar-width: none; scroll-snap-type: x proximity; }
+  .strip-row::-webkit-scrollbar { display: none; }
+  .strip-nav { position: relative; }
+  .strip-nav::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 36px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--color-base)); }
+  .strip-link { scroll-snap-align: start; }
   /* Liquid glass pill that glides and stretches between the menu tabs */
   .glass-pill {
     position: absolute; top: 50%; left: 0; right: 100%; height: 2.25rem; translate: 0 -50%; border-radius: 9999px; opacity: 0; pointer-events: none;
-    background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05) 45%, rgb(139 92 246 / .12));
+    background: rgb(255 255 255 / .08);
     -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgb(255 255 255 / .16);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -6px 12px -8px rgb(34 211 238 / .45), 0 8px 24px -10px rgb(139 92 246 / .6);
+    border: 1px solid rgb(255 255 255 / .14);
+    box-shadow: inset 0 -2px 0 rgb(167 139 250 / .9);
     transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s, scale .3s;
   }
   .glass-pill::before { /* moving specular highlight */
     content: ''; position: absolute; inset: 1px; border-radius: inherit;
-    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, rgb(255 255 255 / .35), transparent 60%);
+    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, rgb(255 255 255 / .25), transparent 60%);
     transition: background .2s linear;
   }
   .glass-pill.on { opacity: 1; }
@@ -105,10 +113,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     addEventListener('resize', () => { if (active && navEl.offsetWidth) place(edges(active), true); });
   }
 
-  const btn = document.getElementById('menu-btn');
-  const menu = document.getElementById('mobile-menu');
-  btn?.addEventListener('click', () => {
-    const open = menu?.classList.toggle('hidden') === false;
-    btn.setAttribute('aria-expanded', String(open));
-  });
+  // Narrow layout: bring the current page's link into view in the scrolling link row.
+  const row = document.querySelector<HTMLElement>('#strip-nav .strip-row');
+  const cur = row?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (row && cur) row.scrollLeft = Math.max(0, cur.offsetLeft - row.clientWidth / 2 + cur.offsetWidth / 2);
 </script>

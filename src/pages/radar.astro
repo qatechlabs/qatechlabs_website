@@ -115,7 +115,7 @@ const jsonLd = [
     const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
     const day = (t: string) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
     document.getElementById('latest-list')!.innerHTML = d.items.slice(0, 12).map((n: { title: string; url: string; date: string; source: string }) =>
-      `<li><a href="${esc(n.url)}" target="_blank" rel="noopener" class="flex flex-col gap-1 px-5 py-4 hover:bg-white/5 sm:flex-row sm:items-baseline sm:gap-4"><span class="w-16 shrink-0 font-mono text-xs text-dim">${day(n.date)}</span><span class="flex-1 text-ink">${esc(n.title)}</span><span class="text-xs text-dim">${esc(n.source)} ↗</span></a></li>`).join('');
+      `<li><a href="${esc(n.url)}" target="_blank" rel="noopener" class="flex flex-col gap-1 px-5 py-4 hover:bg-ink/5 sm:flex-row sm:items-baseline sm:gap-4"><span class="w-16 shrink-0 font-mono text-xs text-dim">${day(n.date)}</span><span class="flex-1 text-ink">${esc(n.title)}</span><span class="text-xs text-dim">${esc(n.source)} ↗</span></a></li>`).join('');
     document.getElementById('latest-updated')!.textContent = `Last refreshed ${new Date(d.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}.`;
     document.getElementById('latest')!.hidden = false;
   }).catch(() => {});

@@ -6,6 +6,7 @@ import Footer from '../components/Footer.astro';
 import Cursor from '../components/Cursor.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import ChatWidget from '../components/ChatWidget.astro';
+import Guide from '../components/Guide.astro';
 import { site } from '../config/site';
 
 interface Props {
@@ -75,7 +76,7 @@ const graph = [
     <meta name="twitter:image" content={ogImage} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
     {site.analyticsScript && <Fragment set:html={site.analyticsScript} />}
     {site.ga4Id && import.meta.env.PROD && (
@@ -101,6 +102,7 @@ const graph = [
     </main>
     <Footer />
     <WhatsAppFloat />
+    {!noindex && <Guide path={path} />}
     {site.chatEnabled && <ChatWidget />}
     <Cursor />
     <script>

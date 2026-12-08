@@ -3,7 +3,7 @@ import Logo from './Logo.astro';
 import { site } from '../config/site';
 const year = new Date().getFullYear();
 ---
-<footer class="bg-surface-2 text-slate-300">
+<footer class="border-t border-line bg-[#05070c] text-slate-300 [&_.text-ink]:!text-white">
   <div class="container-x grid gap-10 py-14 md:grid-cols-4">
     <div class="md:col-span-1">
       <Logo />
@@ -66,5 +66,8 @@ const year = new Date().getFullYear();
         <a href="/delivery-policy" class="hover:text-white">Delivery</a>
       </p>
     </div>
+  </div>
+  <div class="overflow-hidden border-t border-white/10" aria-hidden="true">
+    <p id="foot-word" class="container-x select-none whitespace-nowrap py-6 font-display text-[15.5vw] font-semibold leading-[.85] tracking-[-.06em] text-white xl:text-[13rem]">{'QATechLabs'.split('').map((c) => <span class="inline-block transition-[transform,color] duration-500 [transition-timing-function:cubic-bezier(.2,1.4,.4,1)] hover:-translate-y-[12%] hover:text-[#22d3ee]">{c}</span>)}</p>
   </div>
 </footer>

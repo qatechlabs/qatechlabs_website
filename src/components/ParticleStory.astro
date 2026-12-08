@@ -1,0 +1,159 @@
+---
+/**
+ * Homepage hero told as a scroll story. A sticky WebGL canvas of particles morphs
+ * globe > bug > </> > check > ring while five lines take turns on screen. Without
+ * WebGL or JS, the first line (the real h1 + CTAs) still shows. Reduced motion:
+ * no drift, no word animation, shapes still change with scroll.
+ */
+import { site, whatsappLink } from '../config/site';
+interface Props { batchLabel?: string; batchStarts?: string }
+const { batchLabel, batchStarts } = Astro.props;
+---
+<section class="ps" id="story" aria-label="Introduction">
+  <div class="ps-stick">
+    <canvas class="ps-cv" aria-hidden="true"></canvas>
+    <div class="ps-lines container-x">
+      <div class="ps-ln on">
+        {batchLabel ? <a href="/batches" class="eyebrow" data-starts={batchStarts}><span class="h-2 w-2 animate-pulse rounded-full bg-accent-500"></span><span class="ps-hi">{batchLabel}</span></a> : <span class="eyebrow ps-hi">Live QA and SDET training</span>}
+        <h1 class="ps-words">Become a job-ready QA engineer.</h1>
+        <p>Finish with a working automation framework on your GitHub, interview practice behind you, and the confidence to explain every line of it. Taught live by a Quality Engineering Architect with 9+ years in enterprise automation.</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href="/courses" class="btn-primary">Explore live courses</a>
+          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Book a free demo class</a>
+        </div>
+      </div>
+      <div class="ps-ln" aria-hidden="true"><span class="eyebrow">01 · The problem</span><p class="ps-h ps-words">Every app ships with bugs.</p><p>Testers find them before users do. It is a real career, and teams are hiring people who can automate it.</p></div>
+      <div class="ps-ln" aria-hidden="true"><span class="eyebrow">02 · The skill</span><p class="ps-h ps-words">We teach you to automate the hunt.</p><p>Manual, SQL, Postman, Selenium, Playwright, API and performance. From "what is a variable?" to a framework you wrote yourself.</p></div>
+      <div class="ps-ln" aria-hidden="true"><span class="eyebrow">03 · The outcome</span><p class="ps-h ps-words">Then we make you interview-ready.</p><p>Every class ends with real SDET interview questions. Live, small batches, evenings IST.</p></div>
+      <div class="ps-ln" aria-hidden="true"><span class="eyebrow">04 · Your turn</span><p class="ps-h ps-words">So, where do you want to start?</p><p>Ask about fees, timings or which course fits you. You get a real answer, from the trainer.</p><div class="mt-7 flex flex-col gap-3 sm:flex-row"><a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary" data-open-chat>Ask Karthik on WhatsApp</a><a href="/courses" class="btn-ghost">See all courses</a></div></div>
+    </div>
+    <div class="ps-dots" aria-hidden="true"></div>
+    <div class="ps-hint font-mono" aria-hidden="true"><i></i>Scroll</div>
+  </div>
+</section>
+
+<style>
+  .ps { position: relative; }
+  .ps-stick { position: relative; min-height: 92svh; overflow: hidden; }
+  .ps.ready { height: 560vh; }
+  .ps.ready .ps-stick { position: sticky; top: var(--header-h, 64px); height: calc(100svh - var(--header-h, 64px)); }
+  .ps-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ps-lines { position: absolute; inset: 0; pointer-events: none; }
+  .ps-ln { position: absolute; left: max(4vw, 16px); right: 16px; bottom: clamp(48px, 11vh, 120px); max-width: min(680px, 92vw); opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+  .ps-ln.on { opacity: 1; transform: none; pointer-events: auto; }
+  .ps-ln h1, .ps-ln .ps-h { font-size: clamp(40px, 6.4vw, 92px); line-height: .95; letter-spacing: -.045em; font-weight: 600; margin: 18px 0 18px; text-wrap: balance; color: var(--color-ink); }
+  .ps-ln p:not(.ps-h) { color: var(--color-muted); font-size: clamp(16px, 1.4vw, 19px); max-width: 48ch; }
+  .ps-words :global(span) { display: inline-block; opacity: 0; transform: translateY(.4em); transition: opacity .5s, transform .5s; }
+  .ps-ln.on .ps-words :global(span) { opacity: 1; transform: none; }
+  .ps-words :global(span.ps-hl) { background: linear-gradient(90deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+  .ps-dots { position: absolute; right: max(3vw, 14px); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
+  .ps-dots :global(i) { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--color-muted); transition: background .3s, transform .3s; }
+  .ps-dots :global(i.on) { background: var(--color-accent-500); border-color: var(--color-accent-500); transform: scale(1.4); }
+  .ps-hint { position: absolute; right: max(4vw, 16px); bottom: clamp(48px, 11vh, 120px); color: var(--color-muted); display: flex; gap: 10px; align-items: center; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+  .ps-hint i { width: 1px; height: 46px; background: linear-gradient(var(--color-muted) 50%, transparent 50%); background-size: 1px 12px; animation: ps-sd 1s linear infinite; }
+  @keyframes ps-sd { to { background-position: 0 12px; } }
+  @media (max-width: 860px) { .ps-hint { display: none; } .ps-ln { bottom: 32px; } }
+  @media (prefers-reduced-motion: reduce) { .ps-words :global(span) { opacity: 1; transform: none; transition: none; } }
+</style>
+
+<script>
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function init() {
+    const story = document.getElementById('story');
+    if (!story || (story as any)._ps) return;
+    (story as any)._ps = true;
+    story.classList.add('ready');
+    const cv = story.querySelector<HTMLCanvasElement>('.ps-cv')!;
+    const lines = [...story.querySelectorAll<HTMLElement>('.ps-ln')];
+    const dots = story.querySelector<HTMLElement>('.ps-dots')!;
+    dots.innerHTML = lines.map(() => '<i></i>').join('');
+    const di = [...dots.children];
+    // Key words in each line are highlighted in the logo's violet-to-cyan gradient.
+    const hl = /^(job-ready|bugs\.|automate|interview-ready\.|start\?)$/;
+    story.querySelectorAll<HTMLElement>('.ps-words').forEach((h) => {
+      const words = (h.textContent || '').trim().split(/\s+/);
+      h.textContent = '';
+      words.forEach((w, i) => { const s = document.createElement('span'); s.textContent = w; if (hl.test(w)) s.className = 'ps-hl'; s.style.transitionDelay = `${i * 60}ms`; h.append(s, ' '); });
+    });
+    // When the on-site assistant is switched on, the last step opens it instead of WhatsApp.
+    const openChat = story.querySelector<HTMLAnchorElement>('[data-open-chat]');
+    const toggle = document.getElementById('chat-toggle');
+    if (openChat && toggle) {
+      openChat.textContent = 'Ask the assistant';
+      openChat.addEventListener('click', (e) => { e.preventDefault(); if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click(); });
+    }
+    const hr = new Date().getHours();
+    const hi = story.querySelector('.ps-hi');
+    if (hi && !hi.closest('a')) hi.textContent = `${hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'} · Live QA and SDET training`;
+
+    const N = innerWidth < 700 ? 5000 : 9000;
+    const fromCanvas = (draw: (x: CanvasRenderingContext2D) => void) => {
+      const W = 400, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d')!; x.fillStyle = '#000'; x.strokeStyle = '#000'; draw(x);
+      const d = x.getImageData(0, 0, W, H).data, pts: number[][] = [];
+      for (let y = 0; y < H; y += 2) for (let i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 128) pts.push([(i / W - .5) * 2, -(y / H - .5) * 2]);
+      const o = new Float32Array(N * 3);
+      for (let k = 0; k < N; k++) { const p = pts[(Math.random() * pts.length) | 0] || [0, 0]; o[k*3] = p[0] + (Math.random() - .5) * .01; o[k*3+1] = p[1] + (Math.random() - .5) * .01; o[k*3+2] = (Math.random() - .5) * .18; }
+      return o;
+    };
+    const sphere = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = .78 * (.96 + Math.random() * .04), s = Math.sqrt(1 - u * u); o[k*3] = r * s * Math.cos(t); o[k*3+1] = r * u; o[k*3+2] = r * s * Math.sin(t); } return o; };
+    const torus = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2, R = .62, r = .16 * Math.sqrt(Math.random()); o[k*3] = (R + r * Math.cos(b)) * Math.cos(a); o[k*3+1] = (R + r * Math.cos(b)) * Math.sin(a) * .95; o[k*3+2] = r * Math.sin(b); } return o; };
+    const bug = fromCanvas((x) => { x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.ellipse(200, 225, 78, 110, 0, 0, 7); x.fill(); x.beginPath(); x.arc(200, 110, 48, 0, 7); x.fill();
+      [[140,180,60,140],[130,230,48,230],[140,280,60,330],[260,180,340,140],[270,230,352,230],[260,280,340,330],[180,75,150,25],[220,75,250,25]].forEach((l) => { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[2], l[3]); x.stroke(); }); });
+    const code = fromCanvas((x) => { x.font = '700 230px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('</>', 200, 210); });
+    const check = fromCanvas((x) => { x.lineWidth = 58; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(80, 210); x.lineTo(165, 295); x.lineTo(325, 110); x.stroke(); });
+    const SH = [sphere(), bug, code, check, torus()];
+    const acc = new Float32Array(N), rnd = new Float32Array(N);
+    for (let k = 0; k < N; k++) { acc[k] = Math.random() < .22 ? 1 : 0; rnd[k] = Math.random(); }
+
+    let prog = 0, mx = 0, my = 0, tmx = 0, tmy = 0, curI = -1, li = -1;
+    const onScroll = () => {
+      const r = story.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      prog = p * (SH.length - 1) * 1.0001;
+      const i = Math.min(lines.length - 1, Math.round(prog));
+      if (i !== li) { li = i; lines.forEach((l, k) => { l.classList.toggle('on', k === i); if (k) l.setAttribute('aria-hidden', String(k !== i)); }); di.forEach((d, k) => d.classList.toggle('on', k === i)); }
+    };
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: false });
+    if (!gl) return;
+    const vs = `attribute vec3 a;attribute vec3 b;attribute float c;attribute float r;uniform float u;uniform float t;uniform vec2 m;uniform vec2 rot;uniform float asp;uniform float ps;varying float vc;varying float va;varying float vk;
+void main(){vk=step(.5,fract(r*7.));vec3 p=mix(a,b,u);float s=sin(u*3.14159);p+=s*.35*vec3(sin(r*40.),cos(r*31.),sin(r*17.));p+=.012*vec3(sin(t*.8+r*50.),cos(t*.7+r*40.),sin(t*.6+r*30.));
+float cy=cos(rot.x),sy=sin(rot.x);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);float cx=cos(rot.y),sx=sin(rot.y);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+float z=2.6-p.z;vec2 sp=p.xy/z*2.2;if(asp>1.){sp.x/=asp;}else{sp.y*=asp;sp*=1.3;}vec2 d=sp-m;float dl=length(d);sp+=normalize(d+1e-4)*.09*exp(-dl*dl*40.);
+gl_Position=vec4(sp,0.,1.);gl_PointSize=ps*(1.4+c*1.2)*(2.6/z);vc=c;va=clamp(1.35,0.,1.)*(.55+.45*(1.-(z-1.8)));}`;
+    const fs = `precision mediump float;varying float vc;varying float va;varying float vk;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;vec3 col=mix(vec3(.86,.89,.97),mix(vec3(.655,.545,.98),vec3(.133,.827,.933),vk),vc);gl_FragColor=vec4(col,va);}`;
+    const sh = (ty: number, s: string) => { const o = gl.createShader(ty)!; gl.shaderSource(o, s); gl.compileShader(o); return o; };
+    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    const buf = (name: string, data: Float32Array, n: number) => { const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return bb; };
+    const bA = buf('a', SH[0], 3), bB = buf('b', SH[1], 3); buf('c', acc, 1); buf('r', rnd, 1);
+    const U = (n: string) => gl.getUniformLocation(pr, n);
+    const uu = U('u'), ut = U('t'), um = U('m'), ur = U('rot'), ua = U('asp'), ups = U('ps');
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const wide = () => innerWidth > 860;
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; };
+    size(); addEventListener('resize', size);
+    let vis = true; new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv);
+    let ry = 0;
+    const frame = (now: number) => {
+      if (vis && !document.hidden) {
+        const i = Math.min(SH.length - 2, Math.floor(prog));
+        if (i !== curI) { curI = i; gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, SH[i], gl.DYNAMIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, bB); gl.bufferData(gl.ARRAY_BUFFER, SH[i + 1], gl.DYNAMIC_DRAW); }
+        let f = Math.min(1, prog - i); f = f < .3 ? 0 : f > .7 ? 1 : (f - .3) / .4; f = f * f * (3 - 2 * f);
+        mx += (tmx - mx) * .08; my += (tmy - my) * .08; ry += RM ? 0 : .0025;
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(uu, f); gl.uniform1f(ut, now / 1000); gl.uniform2f(um, mx, my);
+        gl.uniform2f(ur, ry * (curI === 0 || curI === 3 ? 1 : 0) + mx * .6, -my * .4);
+        gl.uniform1f(ua, cv.width / cv.height); gl.uniform1f(ups, (devicePixelRatio || 1) * (innerWidth < 700 ? 1.1 : 1.35));
+        gl.viewport(wide() ? cv.width * .175 : 0, wide() ? 0 : cv.height * .2, cv.width, cv.height);
+        gl.drawArrays(gl.POINTS, 0, N);
+      }
+      if (!RM) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame); if (RM) setInterval(() => frame(0), 300);
+    addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); const off = wide() ? .175 : 0; tmx = ((e.clientX - r.left) / r.width - off) * 2 - 1; tmy = -(((e.clientY - r.top) / r.height + (wide() ? 0 : -.1)) * 2 - 1); }, { passive: true });
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

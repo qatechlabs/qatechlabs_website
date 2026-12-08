@@ -54,7 +54,7 @@ const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title
       const ext = /^https?:/.test(it.url);
       const badge = it.kind === 'batch'
         ? '<span class="mr-2 rounded bg-accent-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-lab-300">BATCH</span>'
-        : '<span class="mr-2 rounded bg-white/5 px-1.5 py-0.5 text-[11px] font-semibold text-muted">NEWS</span>';
+        : '<span class="mr-2 rounded bg-ink/5 px-1.5 py-0.5 text-[11px] font-semibold text-muted">NEWS</span>';
       const src = it.source ? ` <span class="text-dim">· ${esc(it.source)}</span>` : '';
       return `<a href="${esc(it.url)}" ${ext ? 'target="_blank" rel="noopener"' : ''} class="inline-flex items-center px-5 text-muted-strong hover:text-ink">${badge}${esc(it.text)}${src}</a><span class="text-line" aria-hidden="true">•</span>`;
     }).join('');

@@ -1,0 +1,167 @@
+---
+/**
+ * The site guide: a small text bubble that tells the visitor, in plain words, what the
+ * page and each section is for. It types a line when a page opens, changes its line as
+ * sections scroll into view (elements with data-say), answers hovers on course cards
+ * (data-say-hover), nudges after a pause and remembers return visits. Text only, no
+ * sound. Visitors can minimise it; the choice is remembered. Reduced motion: no typing.
+ * A line can carry one action: data-say-cta="Label|/href".
+ */
+import { site, whatsappLink } from '../config/site';
+interface Props { path: string }
+const { path } = Astro.props;
+const wa = whatsappLink('Hi Karthik, I am on your website and not sure which course fits me. My background: ');
+const demo = whatsappLink(site.demoMessage);
+// Opening line per page. A page can override it with data-say-intro on any element.
+const intros: [RegExp, string, string?][] = [
+  [/^\/$/, '{hi}. This is QA Tech Labs. We train people to become job-ready software testers, in live classes. Scroll, and I will explain each part.'],
+  [/^\/batches$/, 'These are the upcoming live batches, with dates and timings. No date that suits you? Ask, and we will tell you the next one.', `Ask about dates|${wa}`],
+  [/^\/library$/, 'This is the free QA library. Each topic is a path from basics to advanced. No sign-up needed.'],
+  [/^\/resources$/, 'Cheat sheets, checklists and templates for testers. The free ones open right here or download as a PDF.'],
+  [/^\/resources\/.+/, 'You can read this guide here, or download it as a PDF from the button near the top.'],
+  [/^\/tools$/, 'Tools for testers. Start with the Indian test data generator: it is free and runs in your browser.', 'Open the generator|/tools/indian-test-data-generator'],
+  [/^\/tools\/test-data-pro$/, 'Test Data Pro is the paid version of the generator: far more rows per download, plus an API for your scripts.'],
+  [/^\/tools\/test-data-masking/, 'This tool replaces real customer data in a test database with valid fake data, so teams can test safely.'],
+  [/^\/tools\/.+/, 'Pick the fields you need, choose how many rows, and download test data that passes format checks.'],
+  [/^\/about$/, 'This is Karthik, your trainer. This page shows what he has built and how he thinks about quality.'],
+  [/^\/blog$/, 'Notes from real projects: short, practical reads for testers.'],
+  [/^\/blog\/write$/, 'Have something worth sharing? Send your article here and we will review it.'],
+  [/^\/blog\/.+/, 'Take your time with this one. When you finish, the courses page shows where to practise it.', 'See courses|/courses'],
+  [/^\/contact$/, 'Ask anything here. For a quicker answer, WhatsApp usually wins.', `Open WhatsApp|${site.social.whatsapp}`],
+  [/^\/radar$/, 'What is new in testing tools, and what each release means for your work.'],
+  [/^\/challenges$/, 'Real QA problems to solve. Try one yourself, then compare with the worked solution.'],
+];
+const hit = intros.find(([re]) => re.test(path));
+---
+<aside id="guide" class="guide" aria-label="Site guide" hidden data-intro={hit?.[1] ?? ''} data-intro-cta={hit?.[2] ?? ''} data-wa={wa} data-demo={demo}>
+  <button type="button" class="guide-pill" aria-label="Open the site guide" hidden><span class="guide-orb" aria-hidden="true"></span>Guide</button>
+  <div class="guide-box">
+    <span class="guide-orb" aria-hidden="true"></span>
+    <div class="min-w-0 flex-1">
+      <p class="guide-text"></p>
+      <a class="guide-cta" hidden></a>
+    </div>
+    <button type="button" class="guide-min" aria-label="Minimise the guide">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 12h12"/></svg>
+    </button>
+  </div>
+</aside>
+
+<style is:global>
+  .guide { position: fixed; right: 92px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; max-width: min(400px, calc(100vw - 104px)); display: flex; justify-content: flex-end; }
+  .guide-box { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px; border-radius: 22px 22px 6px 22px; background: #f3f5fb; color: #07090f; box-shadow: 0 24px 60px -20px rgb(139 92 246 / .55); animation: guide-in .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .guide-text { margin: 0; font-size: 15px; line-height: 1.45; min-height: 1.45em; text-wrap: pretty; }
+  .guide-text.typing::after { content: ''; display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -2px; background: #7c3aed; animation: guide-caret .8s steps(2) infinite; }
+  .guide-cta { display: inline-block; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #07090f; color: #f3f5fb; font-size: 13px; font-weight: 600; transition: background .2s; }
+  .guide-cta:hover { background: #7c3aed; }
+  .guide-orb { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+  .guide.speaking .guide-orb { animation: guide-pulse 1s ease-in-out infinite; }
+  .guide-min { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #6e6e80; }
+  .guide-min:hover { color: #07090f; background: #0000001a; }
+  .guide-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f3f5fb; color: #07090f; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px -16px rgb(139 92 246 / .6); }
+  .guide-pill .guide-orb { margin: 0; }
+  [data-say].guide-now { --guide-on: 1; }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+  @keyframes guide-caret { 50% { opacity: 0; } }
+  @keyframes guide-pulse { 50% { transform: scale(1.5); opacity: .7; } }
+  @media (max-width: 640px) { .guide { right: 72px; bottom: calc(16px + var(--guide-lift, 0px)); max-width: calc(100vw - 84px); } .guide-text { font-size: 14px; } .guide-box { padding: 12px 8px 12px 14px; } }
+  @media (prefers-reduced-motion: reduce) { .guide-box, .guide-orb, .guide-text.typing::after { animation: none !important; } }
+  @media print { .guide { display: none; } }
+</style>
+
+<script>
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
+
+  function initGuide() {
+    const g = document.getElementById('guide');
+    if (!g || g.dataset.on) return;
+    g.dataset.on = '1';
+    const box = g.querySelector<HTMLElement>('.guide-box')!, pill = g.querySelector<HTMLElement>('.guide-pill')!;
+    const text = g.querySelector<HTMLElement>('.guide-text')!, cta = g.querySelector<HTMLAnchorElement>('.guide-cta')!;
+    const says = [...document.querySelectorAll<HTMLElement>('[data-say]')];
+    const introEl = document.querySelector<HTMLElement>('[data-say-intro]');
+    const hr = new Date().getHours();
+    const hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+    let intro = (introEl?.dataset.sayIntro || g.dataset.intro || '').replace('{hi}', hi);
+    let introCta = introEl?.dataset.sayCta || g.dataset.introCta || '';
+    if (!intro && !says.length) return; // nothing to say on this page (legal pages and the like)
+
+    // Return visits: greet by what they looked at last time.
+    const visits = Number(store.get('qtl-visits') || 0) + (sessionStorage.getItem('qtl-seen') ? 0 : 1);
+    store.set('qtl-visits', String(visits)); try { sessionStorage.setItem('qtl-seen', '1'); } catch { /* ignore */ }
+    const last = store.get('qtl-last-course');
+    if (g.dataset.intro?.startsWith('{hi}')) {
+      if (visits > 1 && last) { const [name, href] = last.split('|'); intro = `Welcome back. Last time you were looking at ${name}. Want to pick up where you left off?`; introCta = `Open ${name}|${href}`; }
+    }
+    const course = document.querySelector<HTMLElement>('[data-course-name]');
+    if (course) store.set('qtl-last-course', `${course.dataset.courseName}|${location.href.split('#')[0]}`);
+
+    // A fixed bar at the bottom (the phone "Enrol now" bar) pushes the guide up.
+    const bar = document.querySelector<HTMLElement>('[data-sticky-enrol]');
+    const lift = () => g.style.setProperty('--guide-lift', bar && getComputedStyle(bar).display !== 'none' ? `${bar.offsetHeight}px` : '0px');
+    lift(); addEventListener('resize', lift);
+
+    let run = 0, current = '', base = '', baseCta = '';
+    const setCta = (c: string) => {
+      const [label, href] = c.split('|');
+      if (!label || !href) { cta.hidden = true; return; }
+      cta.textContent = label; cta.href = href; cta.hidden = false;
+      if (/^https?:/.test(href)) { cta.target = '_blank'; cta.rel = 'noopener'; } else { cta.removeAttribute('target'); cta.removeAttribute('rel'); }
+    };
+    const touch = !matchMedia('(hover: hover)').matches;
+    const small = () => innerWidth < 640;
+    let fold = 0;
+    const say = async (line: string, c = '') => {
+      if (touch) line = line.replace(/Point at (one|any card) and I will tell you who it is for\./, 'Tap one to see the full syllabus.');
+      if (!line || line === current) return;
+      // On phones the bubble opens for each new line, then folds away so it never sits on the page.
+      clearTimeout(fold);
+      if (small() && !store.get('qtl-guide-min')) { box.hidden = false; pill.hidden = true; }
+      current = line; const me = ++run; cta.hidden = true;
+      if (RM || box.hidden) { text.textContent = line; setCta(c); return; }
+      g.classList.add('speaking'); text.classList.add('typing'); text.textContent = '';
+      for (let i = 1; i <= line.length; i++) {
+        if (me !== run) return;
+        text.textContent = line.slice(0, i);
+        await new Promise((r) => setTimeout(r, /[.,?:]/.test(line[i - 1]) ? 130 : 16));
+      }
+      if (me !== run) return;
+      text.classList.remove('typing'); g.classList.remove('speaking'); setCta(c);
+      if (small()) fold = window.setTimeout(() => { box.hidden = true; pill.hidden = false; }, 6500);
+    };
+    const sayBase = (line: string, c = '') => { base = line; baseCta = c; say(line, c); };
+
+    // Minimise / restore.
+    const minimise = (m: boolean) => { box.hidden = m; pill.hidden = !m; store.set('qtl-guide-min', m ? '1' : ''); if (!m) { current = ''; say(base, baseCta); } };
+    g.querySelector('.guide-min')!.addEventListener('click', () => minimise(true));
+    pill.addEventListener('click', () => minimise(false));
+    box.addEventListener('pointerdown', () => clearTimeout(fold));
+    g.hidden = false;
+    if (store.get('qtl-guide-min')) { box.hidden = true; pill.hidden = false; }
+
+    setTimeout(() => sayBase(intro || says[0]?.dataset.say || '', introCta), 700);
+
+    // Sections: speak for whichever marked section crosses the middle of the screen.
+    let moved = false;
+    addEventListener('scroll', () => { moved = true; }, { passive: true, once: true });
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting && moved) { const el = e.target as HTMLElement; sayBase(el.dataset.say!, el.dataset.sayCta || ''); }
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    says.forEach((el) => io.observe(el));
+
+    // Hover or focus on a course card: say who it is for. Go back to the section line after.
+    let back = 0;
+    const over = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>('[data-say-hover]'); if (!el) return; clearTimeout(back); say(el.dataset.sayHover!); };
+    const out = (e: Event) => { if (!(e.target as HTMLElement).closest('[data-say-hover]')) return; clearTimeout(back); back = window.setTimeout(() => say(base, baseCta), 1800); };
+    document.addEventListener('pointerover', over); document.addEventListener('focusin', over);
+    document.addEventListener('pointerout', out); document.addEventListener('focusout', out);
+
+    // A long pause: offer the easiest next step, once per page.
+    let idle = 0, nudged = false;
+    const arm = () => { clearTimeout(idle); if (nudged) return; idle = window.setTimeout(() => { nudged = true; sayBase('Still deciding? The easiest way to judge is a free demo class. You meet the trainer before you pay anything.', `Book a free demo|${g.dataset.demo}`); }, 30000); };
+    ['scroll', 'pointermove', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, arm, { passive: true })); arm();
+  }
+  initGuide();
+  document.addEventListener('astro:page-load', initGuide);
+</script>
