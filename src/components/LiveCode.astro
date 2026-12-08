@@ -3,14 +3,18 @@
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
 ---
-<div class={`rounded-2xl border border-line bg-surface/80 shadow-glow backdrop-blur ${cls}`}>
-  <div class="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
+<div class={`live-code rounded-2xl border border-[#26262b] bg-[#0b0b0b] shadow-glow ${cls}`}>
+  <div class="flex items-center gap-1.5 border-b border-[#26262b] px-4 py-2.5">
     <span class="h-2.5 w-2.5 rounded-full bg-red-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-pass/80"></span>
-    <span class="ml-3 font-mono text-xs text-dim">tests/checkout.spec.ts</span>
-    <span class="ml-auto font-mono text-[10px] text-dim" id="lc-status">● typing</span>
+    <span class="ml-3 font-mono text-xs text-[#8a8a83]">tests/checkout.spec.ts</span>
+    <span class="ml-auto font-mono text-[10px] text-[#8a8a83]" id="lc-status">● typing</span>
   </div>
-  <pre class="h-[300px] overflow-hidden p-4 font-mono text-[12.5px] leading-[1.7] text-ink sm:text-[13px]" aria-live="off"><code id="lc-code"></code><span id="lc-cursor" class="inline-block h-[1.1em] w-[7px] translate-y-[3px] bg-lab-400 animate-blink"></span></pre>
+  <pre class="h-[300px] overflow-hidden p-4 font-mono text-[12.5px] leading-[1.7] text-[#f2f2ef] sm:text-[13px]" aria-live="off"><code id="lc-code"></code><span id="lc-cursor" class="inline-block h-[1.1em] w-[7px] translate-y-[3px] bg-[#22d3ee] animate-blink"></span></pre>
 </div>
+
+<style is:global>
+  .live-code .lc-str { color: #67e8f9; } .live-code .lc-kw { color: #c4b5fd; } .live-code .lc-fn { color: #fbbf24; } .live-code .lc-ok { color: #4ade80; }
+</style>
 
 <script>
   const lines = [
@@ -41,11 +45,11 @@ const { class: cls = '' } = Astro.props;
       /('[^']*'|`[^`]*`)|\b(import|from|async|await|const)\b|\b(test|expect)\b|\b(\d+)\b|(✓)|(\d+ passed.*)/g,
       (m, str, kw, fn, num, tick, pass) => {
         const e = esc(m);
-        if (str) return `<span class="text-lab-300">${e}</span>`;
-        if (kw) return `<span class="text-accent-300">${e}</span>`;
-        if (fn || num) return `<span class="text-amber-400">${e}</span>`;
-        if (tick) return `<span class="text-pass">${e}</span>`;
-        if (pass) return `<span class="text-pass font-semibold">${e}</span>`;
+        if (str) return `<span class="lc-str">${e}</span>`;
+        if (kw) return `<span class="lc-kw">${e}</span>`;
+        if (fn || num) return `<span class="lc-fn">${e}</span>`;
+        if (tick) return `<span class="lc-ok">${e}</span>`;
+        if (pass) return `<span class="lc-ok" style="font-weight:600">${e}</span>`;
         return e;
       },
     ).replace(/([^>])(<)(?!\/?span)/g, '$1&lt;');

@@ -5,6 +5,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Testimonials from '../components/Testimonials.astro';
 import CTA from '../components/CTA.astro';
 import ParticleStory from '../components/ParticleStory.astro';
+import LiveCode from '../components/LiveCode.astro';
 import CourseCarousel from '../components/CourseCarousel.astro';
 import Marquee from '../components/Marquee.astro';
 import Stats from '../components/Stats.astro';
@@ -50,6 +51,17 @@ const topics = [
   <ParticleStory batchLabel={nextBatches[0] ? `Next live batch starts ${fmt(nextBatches[0].starts)}` : undefined} batchStarts={nextBatches[0]?.starts} />
 
   <Marquee />
+
+  <!-- Live coding: a Playwright test typed and run on a loop -->
+  <section data-say="This is what a class looks like: a real test is typed, run and passed in front of you. You will write these yourself." data-say-cta="See the Playwright course|/courses/playwright-typescript-automation" class="container-x py-16 sm:py-24">
+    <div class="grid items-center gap-10 lg:grid-cols-12">
+      <div class="reveal min-w-0 lg:col-span-5">
+        <SectionHeading eyebrow="Live coding" title="Watch a real test get written" subtitle="Every session is hands-on. This Playwright test is typed, run and passed the same way we do it in class, and by the end of the course you write and explain your own." />
+        <a href="/courses" class="btn-primary mt-8">Explore live courses</a>
+      </div>
+      <div class="reveal min-w-0 lg:col-span-7"><LiveCode /></div>
+    </div>
+  </section>
 
   <!-- Four pillars -->
   <section data-say="There are four ways to use this site: a free library, a free demo class, live courses and interview practice." class="container-x py-16 sm:py-24">
