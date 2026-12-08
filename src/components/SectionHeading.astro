@@ -5,6 +5,6 @@ const H = level === 1 ? 'h1' : 'h2';
 ---
 <div class={`max-w-2xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
   {eyebrow && <span class={dark ? 'eyebrow-dark' : 'eyebrow'}>{eyebrow}</span>}
-  <H class={`mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl ${dark ? 'text-white' : 'text-ink'}`}>{title}</H>
-  {subtitle && <p class={`mt-4 text-lg ${dark ? 'text-slate-300' : 'text-muted'}`}>{subtitle}</p>}
+  <H class={`mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl ${dark ? 'text-ink' : 'text-ink'}`}>{title}</H>
+  {subtitle && <p class={`mt-4 text-lg ${dark ? 'text-muted-strong' : 'text-muted'}`}>{subtitle}</p>}
 </div>

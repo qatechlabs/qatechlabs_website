@@ -52,7 +52,7 @@ const tracks = [
 ];
 ---
 <Base title="QA Library" seoTitle="Free Software Testing Tutorials and QA Library | QA Tech Labs" description="A free, structured library covering manual testing, Selenium with Java, Cucumber BDD, Playwright + TypeScript automation, API, database, performance testing, AI for QA and QA careers.">
-  <section class="bg-base py-16 text-white">
+  <section class="bg-base py-16 text-ink">
     <div class="container-x">
       <SectionHeading level={1} dark eyebrow="Free library" title="Everything about QA, organised" subtitle="Eight tracks, from first principles to advanced. Each track links to free cheat sheets, checklists and guides you can download as PDFs, and to the live course when you want to go deeper." />
     </div>
@@ -77,8 +77,8 @@ const tracks = [
             </ul>
             {(tPosts.length > 0 || tRes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
-                {tPosts.map((p) => <li><a href={`/blog/${p.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-slate-400" />{p.data.title}</a></li>)}
-                {tRes.map((r) => <li><a href={`/resources/${r.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-slate-400" />{r.data.title}</a></li>)}
+                {tPosts.map((p) => <li><a href={`/blog/${p.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-muted" />{p.data.title}</a></li>)}
+                {tRes.map((r) => <li><a href={`/resources/${r.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-muted" />{r.data.title}</a></li>)}
               </ul>
             )}
             <div class="mt-5 flex flex-wrap gap-3 text-sm font-semibold">

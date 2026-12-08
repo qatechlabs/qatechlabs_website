@@ -3,8 +3,8 @@
 interface Props { class?: string }
 const { class: cls = '' } = Astro.props;
 ---
-<div class={`rounded-2xl border border-white/10 bg-surface/80 shadow-glow backdrop-blur ${cls}`}>
-  <div class="flex items-center gap-1.5 border-b border-white/5 px-4 py-2.5">
+<div class={`rounded-2xl border border-line bg-surface/80 shadow-glow backdrop-blur ${cls}`}>
+  <div class="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
     <span class="h-2.5 w-2.5 rounded-full bg-red-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span><span class="h-2.5 w-2.5 rounded-full bg-pass/80"></span>
     <span class="ml-3 font-mono text-xs text-dim">tests/checkout.spec.ts</span>
     <span class="ml-auto font-mono text-[10px] text-dim" id="lc-status">● typing</span>

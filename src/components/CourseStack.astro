@@ -1,0 +1,63 @@
+---
+/**
+ * Course cards that stack as you scroll: each card sticks a little lower than the
+ * one before, and the card underneath shrinks back. Plain links in the HTML.
+ */
+import { formatPrice } from '../config/site';
+import type { CollectionEntry } from 'astro:content';
+interface Props { courses: CollectionEntry<'courses'>[] }
+const { courses } = Astro.props;
+---
+<div class="cs" data-stack>
+  {courses.map((c, i) => (
+    <a href={`/courses/${c.id}`} class:list={['cs-card', { 'cs-dark': c.data.featured && i === 0 }]} style={`--i:${Math.min(i, 8)}`} data-noreveal>
+      <span class="cs-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+      <div class="min-w-0">
+        <span class="cs-meta font-mono">{c.data.level} · {c.data.duration}</span>
+        <h3>{c.data.shortTitle}</h3>
+        <p>{c.data.summary}</p>
+        <div class="mt-4 flex flex-wrap gap-1.5">{c.data.tools.slice(0, 5).map((t) => <span class="cs-tag font-mono">{t}</span>)}</div>
+      </div>
+      <div class="cs-pr">
+        <b>{formatPrice(c.data.price)}</b>
+        {c.data.originalPrice && <s>{formatPrice(c.data.originalPrice)}</s>}
+        <span class="cs-go">View course <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+  ))}
+</div>
+<style>
+  .cs-card { position: sticky; top: calc(96px + var(--i) * 14px); margin-bottom: 24px; border-radius: 28px; background: var(--color-surface); border: 1px solid var(--color-line); padding: clamp(22px, 3vw, 40px); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(16px, 3vw, 48px); align-items: center; min-height: 240px; box-shadow: 0 -20px 40px -30px #0003; transform-origin: center top; transition: border-color .3s; color: var(--color-ink); }
+  .cs-card:hover { border-color: var(--color-accent-500); }
+  .cs-n { font-size: clamp(48px, 7vw, 96px); line-height: 1; letter-spacing: -.06em; font-weight: 500; color: var(--color-line); }
+  .cs-meta { font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-accent-500); }
+  .cs-card h3 { font-size: clamp(24px, 3vw, 42px); line-height: 1.02; letter-spacing: -.035em; margin: 8px 0 10px; font-weight: 600; }
+  .cs-card p { color: var(--color-muted); margin: 0; max-width: 70ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .cs-tag { font-size: 11px; border: 1px solid var(--color-line); border-radius: 999px; padding: 2px 10px; color: var(--color-muted); }
+  .cs-pr { text-align: right; }
+  .cs-pr b { display: block; font-size: clamp(24px, 3vw, 40px); letter-spacing: -.04em; white-space: nowrap; font-weight: 600; }
+  .cs-pr s { display: block; font-size: 14px; color: var(--color-dim); }
+  .cs-go { display: inline-block; margin-top: 14px; font-size: 14px; font-weight: 600; border-bottom: 1px solid currentColor; }
+  .cs-card:hover .cs-go { color: var(--color-accent-500); }
+  .cs-dark { background: #0b0b0b; color: #f5f5f2; border-color: #0b0b0b; }
+  .cs-dark .cs-n { color: #ffffff22; }
+  .cs-dark p, .cs-dark .cs-tag { color: #b8b8b0; }
+  .cs-dark .cs-tag { border-color: #ffffff22; }
+  @media (max-width: 860px) { .cs-card { grid-template-columns: minmax(0, 1fr); gap: 10px; top: calc(80px + var(--i) * 10px); } .cs-n { display: none; } .cs-pr { text-align: left; } }
+</style>
+<script>
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function initStack() {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-stack] .cs-card')];
+    if (!cards.length || RM) return;
+    const tick = () => cards.forEach((c, i) => {
+      const nx = cards[i + 1]; if (!nx) return;
+      const b = c.getBoundingClientRect(), nb = nx.getBoundingClientRect();
+      const k = Math.min(1, Math.max(0, 1 - (nb.top - b.top) / b.height));
+      c.style.transform = `scale(${1 - k * .05})`; c.style.filter = `brightness(${1 - k * .06})`;
+    });
+    addEventListener('scroll', tick, { passive: true }); tick();
+  }
+  initStack();
+  document.addEventListener('astro:after-swap', initStack);
+</script>

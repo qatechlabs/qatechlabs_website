@@ -9,7 +9,7 @@ const starters = ['Which course should I start with?', 'When is the next batch?'
 ---
 <div id="chat" class="fixed bottom-5 left-5 z-40 sm:left-auto sm:right-24">
   <button id="chat-toggle" class="group flex items-center gap-2 rounded-full border border-accent-500/40 bg-surface/90 py-2 pl-2 pr-4 text-sm font-semibold text-ink shadow-lg shadow-accent-600/20 backdrop-blur transition hover:border-accent-400 hover:shadow-accent-500/40" aria-expanded="false" aria-controls="chat-panel">
-    <span class="relative flex h-9 w-9 items-center justify-center rounded-full text-white" style="background: linear-gradient(135deg, var(--color-accent-500), var(--color-lab-600))">
+    <span class="relative flex h-9 w-9 items-center justify-center rounded-full text-white" style="background: var(--color-accent-500)">
       <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg>
       <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-pass ring-2 ring-surface"></span>
     </span>
@@ -18,7 +18,7 @@ const starters = ['Which course should I start with?', 'When is the next batch?'
 
   <section id="chat-panel" class="hidden absolute bottom-16 left-0 flex h-[min(600px,calc(100vh-7rem))] w-[min(380px,calc(100vw-2.5rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/50 sm:left-auto sm:right-0" role="dialog" aria-label="QA Tech Labs assistant">
     <header class="flex items-center gap-3 border-b border-line px-4 py-3">
-      <span class="flex h-8 w-8 items-center justify-center rounded-full text-white" style="background: linear-gradient(135deg, var(--color-accent-500), var(--color-lab-600))">
+      <span class="flex h-8 w-8 items-center justify-center rounded-full text-white" style="background: var(--color-accent-500)">
         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/></svg>
       </span>
       <div class="min-w-0 flex-1">
@@ -45,7 +45,7 @@ const starters = ['Which course should I start with?', 'When is the next batch?'
       </div>
       <form id="chat-form" class="flex items-end gap-2">
         <textarea id="chat-input" rows="1" required maxlength="2000" placeholder="Ask anything about QA Tech Labs…" class="max-h-28 flex-1 resize-none rounded-xl border border-line bg-surface-2 px-3 py-2 text-sm text-ink placeholder:text-dim focus:border-accent-500 focus:outline-none"></textarea>
-        <button type="submit" id="chat-send" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white disabled:opacity-50" style="background: linear-gradient(135deg, var(--color-accent-500), var(--color-lab-600))" aria-label="Send">
+        <button type="submit" id="chat-send" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white disabled:opacity-50" style="background: var(--color-accent-500)" aria-label="Send">
           <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
         </button>
       </form>
@@ -57,7 +57,7 @@ const starters = ['Which course should I start with?', 'When is the next batch?'
 <style is:global>
   .chat-bot, .chat-user { max-width: 88%; border-radius: 1rem; padding: .6rem .85rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
   .chat-bot { background: var(--color-surface-2); border: 1px solid var(--color-line); color: var(--color-muted-strong); border-bottom-left-radius: .3rem; }
-  .chat-user { margin-left: auto; background: linear-gradient(135deg, rgb(139 92 246 / .9), rgb(6 182 212 / .9)); color: #fff; border-bottom-right-radius: .3rem; }
+  .chat-user { margin-left: auto; background: #0b0b0b; color: #fff; border-bottom-right-radius: .3rem; }
   .chat-bot a { color: var(--color-lab-300); text-decoration: underline; text-underline-offset: 2px; }
   .chat-typing span { display: inline-block; width: 6px; height: 6px; margin-right: 3px; border-radius: 9999px; background: var(--color-accent-400); animation: chatdot 1.2s infinite ease-in-out; }
   .chat-typing span:nth-child(2) { animation-delay: .15s } .chat-typing span:nth-child(3) { animation-delay: .3s }

@@ -20,7 +20,7 @@ const d = course.data;
     <span class="text-dim">{d.duration}</span>
     <span class="font-bold text-ink">
       {formatPrice(d.price)}
-      {d.originalPrice && <span class="ml-1 text-xs font-normal text-slate-400 line-through">{formatPrice(d.originalPrice)}</span>}
+      {d.originalPrice && <span class="ml-1 text-xs font-normal text-muted line-through">{formatPrice(d.originalPrice)}</span>}
     </span>
   </div>
 </a>
