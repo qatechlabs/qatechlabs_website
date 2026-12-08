@@ -1,5 +1,6 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import Carousel from './Carousel.astro';
 import { testimonials, site, whatsappLink } from '../config/site';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
@@ -8,7 +9,7 @@ const { compact = false } = Astro.props;
 const preview = import.meta.env.PUBLIC_DESIGN_PREVIEW === '1';
 type T = { quote: string; name: string; role: string; course?: string; photo?: string; placeholder?: boolean };
 const items: T[] = testimonials.length ? testimonials : preview ? Array.from({ length: 6 }, () => ({ quote: 'Placeholder for a real review. The student’s own words go here, two to four lines about what changed for them.', name: 'Student name', role: 'Now at: current company', course: 'Course, batch year', placeholder: true })) : [];
-const rows = [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)].filter((r) => r.length);
+
 const shareLink = whatsappLink('Hi Karthik, I trained at QA Tech Labs and would like to share my story.\nName:\nRole / company now:\nCourse and year:\nMy story (2 to 4 lines):\nOK to use my photo? (yes/no)');
 ---
 <section id="testimonials" data-say="This is where past students tell you, in their own words, what changed for them." class={`bg-surface-2 ${compact ? 'py-12' : 'py-16 sm:py-20'}`}>
@@ -31,36 +32,29 @@ const shareLink = whatsappLink('Hi Karthik, I trained at QA Tech Labs and would 
     )}
   </div>
   {items.length > 0 && (
-    <div class="tm mt-12 space-y-5" aria-label="Learner reviews">
-      {rows.map((row, r) => (
-        <div class="tm-row" style={`--d:${r ? 70 : 55}s`} data-dir={r ? 'rev' : 'fwd'}>
-          <div class="tm-track">
-            {[...row, ...row, ...row].map((t, i) => (
-              <figure class:list={['tm-card', { 'tm-ph': t.placeholder }]} aria-hidden={i >= row.length ? 'true' : undefined}>
-                <blockquote class="text-muted-strong">“{t.quote}”</blockquote>
-                <figcaption class="mt-5 flex items-center gap-3 border-t border-line pt-4 text-sm">
-                  {t.photo ? <img src={t.photo} alt="" width="40" height="40" class="h-10 w-10 rounded-full object-cover" loading="lazy" /> : <span class="flex h-10 w-10 items-center justify-center rounded-full bg-ink font-semibold text-base">{t.name.charAt(0).toUpperCase()}</span>}
-                  <span class="min-w-0">
-                    <span class="block font-semibold text-ink">{t.name}</span>
-                    {t.course && <span class="block font-mono text-xs text-accent-500">{t.course}</span>}
-                    <span class="block text-dim">{t.role}</span>
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
+    <div class="container-x mt-12">
+      <Carousel label="Learner reviews" count={items.length} noun="review" interval={5000}>
+        {items.map((t, i) => (
+          <div class="cc-slide w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
+            <figure class:list={['tm-card', { 'tm-ph': t.placeholder }]}>
+              <svg class="h-7 w-7 text-accent-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 5C4.3 5 2 7.4 2 10.4c0 2.7 2 4.9 4.6 5.3-.5 1.6-1.6 2.9-3.2 3.6l.8 1.7c4.3-1.4 6.8-5 6.8-9.4C11 7.9 9.4 5 7.2 5zm10 0c-2.9 0-5.2 2.4-5.2 5.4 0 2.7 2 4.9 4.6 5.3-.5 1.6-1.6 2.9-3.2 3.6l.8 1.7c4.3-1.4 6.8-5 6.8-9.4C21 7.9 19.4 5 17.2 5z"/></svg>
+              <blockquote class="mt-4 flex-1 text-lg leading-snug text-ink">{t.quote}</blockquote>
+              <figcaption class="mt-6 flex items-center gap-3 border-t border-line pt-4 text-sm">
+                {t.photo ? <img src={t.photo} alt="" width="44" height="44" class="h-11 w-11 rounded-full object-cover" loading="lazy" /> : <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-base">{t.name.charAt(0).toUpperCase()}</span>}
+                <span class="min-w-0">
+                  <span class="block font-semibold text-ink">{t.name}</span>
+                  {t.course && <span class="block font-mono text-xs text-accent-500">{t.course}</span>}
+                  <span class="block text-dim">{t.role}</span>
+                </span>
+              </figcaption>
+            </figure>
           </div>
-        </div>
-      ))}
+        ))}
+      </Carousel>
     </div>
   )}
 </section>
 <style>
-  .tm-row { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .tm-track { display: flex; gap: 20px; width: max-content; animation: tm var(--d) linear infinite; }
-  .tm-row[data-dir='rev'] .tm-track { animation-direction: reverse; }
-  .tm-row:hover .tm-track { animation-play-state: paused; }
-  .tm-card { width: min(380px, 80vw); flex: none; border-radius: 24px; background: var(--color-surface); border: 1px solid var(--color-line); padding: 24px; }
+  .tm-card { display: flex; flex-direction: column; height: 100%; border-radius: 24px; background: var(--color-surface); border: 1px solid var(--color-line); padding: 28px; }
   .tm-ph { border-style: dashed; }
-  @keyframes tm { to { transform: translateX(-33.333%); } }
-  @media (prefers-reduced-motion: reduce) { .tm-track { animation: none; } .tm-row { overflow-x: auto; } }
 </style>
