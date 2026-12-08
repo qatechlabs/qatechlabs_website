@@ -8,7 +8,7 @@ const { courses, label = 'Live courses', interval = 3500 } = Astro.props;
 ---
 <Carousel label={label} count={courses.length} noun="course" interval={interval}>
   {courses.map((c, i) => (
-    <div class="cc-slide w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${courses.length}`}>
+    <div class="cc-slide w-[85%] shrink-0 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${courses.length}`}>
       <CourseCard course={c} noReveal />
     </div>
   ))}

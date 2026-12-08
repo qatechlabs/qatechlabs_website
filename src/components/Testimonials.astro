@@ -35,7 +35,7 @@ const shareLink = whatsappLink('Hi Karthik, I trained at QA Tech Labs and would 
     <div class="container-x mt-12">
       <Carousel label="Learner reviews" count={items.length} noun="review" interval={5000}>
         {items.map((t, i) => (
-          <div class="cc-slide w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
+          <div class="cc-slide w-[85%] shrink-0 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${items.length}`}>
             <figure class:list={['tm-card', { 'tm-ph': t.placeholder }]}>
               <svg class="h-7 w-7 text-accent-500" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.2 5C4.3 5 2 7.4 2 10.4c0 2.7 2 4.9 4.6 5.3-.5 1.6-1.6 2.9-3.2 3.6l.8 1.7c4.3-1.4 6.8-5 6.8-9.4C11 7.9 9.4 5 7.2 5zm10 0c-2.9 0-5.2 2.4-5.2 5.4 0 2.7 2 4.9 4.6 5.3-.5 1.6-1.6 2.9-3.2 3.6l.8 1.7c4.3-1.4 6.8-5 6.8-9.4C21 7.9 19.4 5 17.2 5z"/></svg>
               <blockquote class="mt-4 flex-1 text-lg leading-snug text-ink">{t.quote}</blockquote>

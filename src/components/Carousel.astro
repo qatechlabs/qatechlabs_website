@@ -1,143 +1,152 @@
 ---
 /**
- * Auto-scrolling carousel. Every slide is in the HTML (good for SEO and for people
- * without JS, who can still swipe or scroll it). The script moves one slide every few
- * seconds and pauses while the visitor hovers, touches, focuses a slide, switches tabs
- * or scrolls the carousel out of view. No autoplay when the visitor prefers reduced
- * motion; the pause button covers WCAG 2.2.2. Pass slides as children with class "cc-slide".
+ * Continuous auto-scrolling carousel with no buttons. Slides drift sideways in an endless
+ * loop; the ones near the middle are full size and bright, the ones at the edges fall back.
+ * It slows to a stop while the visitor hovers, touches or tabs into it (that is the pause
+ * for WCAG 2.2.2), and it can be dragged or swiped either way. Every slide is in the HTML,
+ * so without JS, or when the visitor prefers reduced motion, it is a normal swipeable row.
+ * Pass slides as children with class "cc-slide".
  */
-interface Props { label: string; count: number; noun?: string; interval?: number }
-const { label, count, noun = 'slide', interval = 3500 } = Astro.props;
+interface Props { label: string; count?: number; noun?: string; interval?: number; speed?: number }
+const { label, speed = 42 } = Astro.props;
 ---
-<div class="cc relative" data-carousel data-interval={interval}>
-  <div class="cc-track flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 pt-2" role="region" aria-roledescription="carousel" aria-label={label} tabindex="0">
-    <slot />
-  </div>
-  <div class="mt-6 flex items-center gap-4">
-    <div class="flex gap-2">
-      <button type="button" class="cc-btn" data-prev aria-label={`Previous ${noun}`}>
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>
-      </button>
-      <button type="button" class="cc-btn" data-toggle aria-label="Pause auto-scroll" aria-pressed="false">
-        <svg class="cc-pause" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-        <svg class="cc-play" width="18" height="18" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
-      </button>
-      <button type="button" class="cc-btn" data-next aria-label={`Next ${noun}`}>
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>
-      </button>
+<div class="cc relative" data-carousel data-speed={speed}>
+  <div class="cc-view" role="region" aria-roledescription="carousel" aria-label={label}>
+    <div class="cc-track flex gap-6 pb-6 pt-4">
+      <slot />
     </div>
-    <div class="cc-bar relative h-1 flex-1 overflow-hidden rounded-full bg-line" aria-hidden="true">
-      <span class="cc-fill absolute inset-y-0 left-0 rounded-full"></span>
-    </div>
-    <span class="cc-count font-mono text-xs text-dim"><span data-pos>1</span> / {count}</span>
   </div>
 </div>
 
 <style is:global>
-  .cc-track { scrollbar-width: none; scroll-behavior: smooth; overscroll-behavior-x: contain; }
-  .cc-track::-webkit-scrollbar { display: none; }
-  .cc-track:focus-visible { outline: 2px solid var(--color-accent-400); outline-offset: 4px; border-radius: 1rem; }
+  .cc-view { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .cc-view::-webkit-scrollbar { display: none; }
   .cc-slide > a { height: 100%; }
-  .cc-btn {
-    display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 9999px;
-    border: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); transition: border-color .2s, background-color .2s, transform .2s;
-  }
-  .cc-btn:hover { border-color: var(--color-accent-500); background: var(--color-surface-2); transform: translateY(-1px); }
-  .cc-btn:focus-visible { outline: 2px solid var(--color-accent-400); outline-offset: 2px; }
-  .cc .cc-play { display: none; }
-  .cc.paused .cc-play { display: block; }
-  .cc.paused .cc-pause { display: none; }
-  .cc-fill { width: 0; background: linear-gradient(90deg, var(--color-accent-500), var(--color-lab-500)); }
-  .cc.running .cc-fill { animation: cc-fill var(--cc-ms, 3500ms) linear forwards; }
-  .cc.hold .cc-fill { animation-play-state: paused; }
-  @keyframes cc-fill { from { width: 0 } to { width: 100% } }
-  /* Soft edge fade on wide screens so it is clear there is more to see */
+  /* Live mode: the script drives the track */
+  .cc.cc-live .cc-view { overflow: hidden; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+  .cc.cc-live.dragging .cc-view { cursor: grabbing; }
+  .cc.cc-live .cc-track { will-change: transform; }
+  .cc.cc-live .cc-slide { will-change: transform, opacity; transform-origin: center; }
+  .cc.cc-live.dragging .cc-slide a { pointer-events: none; }
+  .cc.cc-live .cc-slide img { -webkit-user-drag: none; }
   @media (min-width: 640px) {
-    .cc-track { mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 3rem), transparent); }
-    .cc.at-end .cc-track { mask-image: none; }
+    .cc.cc-live .cc-view { mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
   }
-  @media (prefers-reduced-motion: reduce) { .cc-track { scroll-behavior: auto; } }
 </style>
 
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+  if (!reduce) document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const view = root.querySelector<HTMLElement>('.cc-view')!;
     const track = root.querySelector<HTMLElement>('.cc-track')!;
+    const originals = Array.from(track.children) as HTMLElement[];
+    if (originals.length < 2) return;
+
+    // A second copy of the slides makes the loop seamless. It is hidden from assistive
+    // tech and from the keyboard, so nothing is announced or focused twice.
+    originals.forEach((s) => {
+      const c = s.cloneNode(true) as HTMLElement;
+      c.setAttribute('aria-hidden', 'true'); c.setAttribute('inert', ''); c.removeAttribute('role'); c.removeAttribute('aria-label');
+      c.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+      c.querySelectorAll('.reveal').forEach((n) => n.classList.add('in'));
+      track.append(c);
+    });
     const slides = Array.from(track.children) as HTMLElement[];
-    const fill = root.querySelector<HTMLElement>('.cc-fill')!;
-    const pos = root.querySelector<HTMLElement>('[data-pos]')!;
-    const toggle = root.querySelector<HTMLButtonElement>('[data-toggle]')!;
-    const ms = Number(root.dataset.interval) || 3500;
-    root.style.setProperty('--cc-ms', `${ms}ms`);
+    root.classList.add('cc-live');
+    view.scrollLeft = 0;
 
-    let userPaused = reduce; // reduced motion: start paused, visitor can press play
-    const holds = new Set<string>(); // hover, focus, touch, hidden, offscreen
-    let timer = 0;
+    const base = Number(root.dataset.speed) || 42; // px per second
+    let loop = 0, vw = 0, lefts: number[] = [], widths: number[] = [];
+    const measure = () => {
+      loop = slides[originals.length].offsetLeft - slides[0].offsetLeft;
+      vw = view.clientWidth;
+      lefts = slides.map((s) => s.offsetLeft); widths = slides.map((s) => s.offsetWidth);
+    };
+    measure();
+    new ResizeObserver(measure).observe(view);
 
-    const step = () => slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
-    const atEnd = () => track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-    const index = () => Math.round(track.scrollLeft / step());
+    let x = 0;            // how far the track has moved left
+    let vel = base;       // current speed, eased towards the target
+    let fling = 0;        // extra speed right after a drag
+    const holds = new Set<string>();
+    let visible = true, dragging = false, last = 0;
 
-    const go = (dir: 1 | -1) => {
-      if (dir === 1 && atEnd()) track.scrollTo({ left: 0 });
-      else if (dir === -1 && track.scrollLeft <= 4) track.scrollTo({ left: track.scrollWidth });
-      else track.scrollBy({ left: dir * step() });
+    const paint = () => {
+      x = ((x % loop) + loop) % loop;
+      track.style.transform = `translate3d(${-x}px,0,0)`;
+      const mid = vw / 2;
+      for (let i = 0; i < slides.length; i++) {
+        const c = lefts[i] - x + widths[i] / 2;
+        if (c < -widths[i] || c > vw + widths[i]) continue;
+        const d = Math.min(1, Math.abs(c - mid) / (vw * 0.62));
+        const k = d * d;
+        slides[i].style.transform = `scale(${(1 - k * 0.07).toFixed(4)})`;
+        slides[i].style.opacity = (1 - k * 0.5).toFixed(3);
+      }
     };
 
-    const restartBar = () => {
-      root.classList.remove('running');
-      void fill.offsetWidth; // restart the CSS animation
-      if (!userPaused) root.classList.add('running');
+    const tick = (t: number) => {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+      if (visible && !dragging) {
+        const target = holds.size ? 0 : base;
+        vel += (target - vel) * Math.min(1, dt * 5);
+        fling *= Math.pow(0.04, dt);
+        if (Math.abs(fling) < 2) fling = 0;
+        x += (vel + fling) * dt;
+        paint();
+      }
+      requestAnimationFrame(tick);
     };
 
-    const schedule = () => {
-      clearTimeout(timer);
-      if (userPaused || holds.size) return;
-      timer = window.setTimeout(() => { go(1); schedule(); }, ms);
-      restartBar();
-    };
-
-    const hold = (why: string, on: boolean) => {
-      if (on) holds.add(why); else holds.delete(why);
-      root.classList.toggle('hold', holds.size > 0);
-      if (holds.size) clearTimeout(timer); else schedule();
-    };
-
-    const setPaused = (p: boolean) => {
-      userPaused = p;
-      root.classList.toggle('paused', p);
-      toggle.setAttribute('aria-pressed', String(p));
-      toggle.setAttribute('aria-label', p ? 'Play auto-scroll' : 'Pause auto-scroll');
-      if (p) { clearTimeout(timer); root.classList.remove('running'); } else schedule();
-    };
-
-    root.querySelector('[data-next]')!.addEventListener('click', () => { go(1); schedule(); });
-    root.querySelector('[data-prev]')!.addEventListener('click', () => { go(-1); schedule(); });
-    toggle.addEventListener('click', () => setPaused(!userPaused));
-
+    const hold = (why: string, on: boolean) => { if (on) holds.add(why); else holds.delete(why); };
     root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold('hover', true); });
     root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hold('hover', false); });
-    let touchTimer = 0;
-    track.addEventListener('touchstart', () => { clearTimeout(touchTimer); hold('touch', true); }, { passive: true });
-    track.addEventListener('touchend', () => { touchTimer = window.setTimeout(() => hold('touch', false), 5000); }, { passive: true });
-    track.addEventListener('focusin', () => hold('focus', true));
-    track.addEventListener('focusout', () => hold('focus', false));
-    track.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    // Keyboard: stop, and bring the focused card fully into view.
+    track.addEventListener('focusin', (e) => {
+      hold('focus', true);
+      const s = (e.target as HTMLElement).closest<HTMLElement>('.cc-slide');
+      const i = s ? slides.indexOf(s) : -1;
+      if (i >= 0 && root.matches(':has(:focus-visible)')) { x = lefts[i] - (vw - widths[i]) / 2; vel = 0; fling = 0; paint(); }
     });
-    document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
-    new IntersectionObserver(([e]) => hold('offscreen', !e.isIntersecting), { threshold: 0.3 }).observe(root);
+    track.addEventListener('focusout', () => hold('focus', false));
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden && onScreen; });
+    let onScreen = true;
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; visible = onScreen && !document.hidden; }, { threshold: 0.05 }).observe(root);
 
-    let raf = 0;
-    track.addEventListener('scroll', () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        pos.textContent = String(Math.min(slides.length, index() + 1));
-        root.classList.toggle('at-end', atEnd());
-      });
-    }, { passive: true });
+    // Drag or swipe. A real drag swallows the click so cards do not open by accident.
+    let startX = 0, startY = 0, startPos = 0, moved = 0, lastX = 0, lastT = 0, dragVel = 0, id = -1, touchTimer = 0;
+    view.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      id = e.pointerId; startX = lastX = e.clientX; startY = e.clientY; startPos = x; moved = 0; dragVel = 0; lastT = e.timeStamp;
+      if (e.pointerType !== 'mouse') { clearTimeout(touchTimer); hold('touch', true); }
+    });
+    view.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== id) return;
+      const dx = e.clientX - startX;
+      if (!dragging) {
+        if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - startY)) return;
+        dragging = true; root.classList.add('dragging'); view.setPointerCapture(id);
+      }
+      moved = Math.abs(dx);
+      const dt = Math.max(1, e.timeStamp - lastT);
+      dragVel = dragVel * 0.6 + (-(e.clientX - lastX) / dt * 1000) * 0.4;
+      lastX = e.clientX; lastT = e.timeStamp;
+      x = startPos - dx; paint();
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== id) return;
+      id = -1;
+      if (e.pointerType !== 'mouse') touchTimer = window.setTimeout(() => hold('touch', false), 2500);
+      if (!dragging) return;
+      dragging = false; fling = Math.max(-2400, Math.min(2400, dragVel)); vel = 0;
+      setTimeout(() => root.classList.remove('dragging'), 0);
+    };
+    view.addEventListener('pointerup', end);
+    view.addEventListener('pointercancel', end);
+    view.addEventListener('click', (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0; } }, true);
+    view.addEventListener('dragstart', (e) => e.preventDefault());
 
-    setPaused(userPaused);
+    paint();
+    requestAnimationFrame((t) => { last = t; tick(t); });
   });
 </script>
