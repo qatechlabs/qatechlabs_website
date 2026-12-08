@@ -4,11 +4,11 @@ import CourseCard from '../../components/CourseCard.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import CTA from '../../components/CTA.astro';
 import { getCollection } from 'astro:content';
-import { site } from '../../config/site';
+import { site, whatsappLink } from '../../config/site';
 const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
 ---
 <Base title="Courses" seoTitle="Software Testing Courses Online (Live, in INR) | QA Tech Labs" description="Live online software testing courses: Manual Testing, Selenium with Java, Playwright + TypeScript with AI, API testing (Postman, Rest Assured) and Cucumber BDD.">
-  <section class="bg-surface-2 py-16">
+  <section class="bg-surface-2 py-16" data-say-intro={`These are all ${courses.length} live courses. Point at any card and I will tell you who it is for.`} data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`}>
     <div class="container-x">
       <SectionHeading level={1} eyebrow="Live courses" title="Pick a path. Build something real." subtitle="Small live batches, recordings for life, weekly code reviews and mock interviews. Every course ends with a project on your GitHub." />
     </div>
@@ -19,7 +19,7 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
     </div>
     <p class="mt-8 text-sm text-dim">{site.payments.currencyNote}</p>
   </section>
-  <section class="container-x pb-8">
+  <section class="container-x pb-8" data-say="Not sure which one fits? Tell us where you are now, and we will suggest a path honestly.">
     <div class="rounded-2xl border border-line p-8 md:flex md:items-center md:justify-between md:gap-8">
       <div>
         <h2 class="text-xl font-bold text-ink">Not sure which course fits?</h2>

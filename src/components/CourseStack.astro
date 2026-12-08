@@ -7,10 +7,12 @@ import { formatPrice } from '../config/site';
 import type { CollectionEntry } from 'astro:content';
 interface Props { courses: CollectionEntry<'courses'>[] }
 const { courses } = Astro.props;
+const who = ({ Beginner: 'Starts from the basics.', Intermediate: 'Best if you already know the basics of testing.', 'All levels': 'Starts from zero and goes deep.' } as Record<string, string>);
+const sayHover = (c: CollectionEntry<'courses'>) => `${c.data.shortTitle}: ${c.data.duration}, ${formatPrice(c.data.price)}. ${who[c.data.level] ?? ''} Open it for the full syllabus.`;
 ---
 <div class="cs" data-stack>
   {courses.map((c, i) => (
-    <a href={`/courses/${c.id}`} class:list={['cs-card', { 'cs-dark': c.data.featured && i === 0 }]} style={`--i:${Math.min(i, 8)}`} data-noreveal>
+    <a href={`/courses/${c.id}`} class:list={['cs-card', { 'cs-dark': c.data.featured && i === 0 }]} style={`--i:${Math.min(i, 8)}`} data-say-hover={sayHover(c)} data-noreveal>
       <span class="cs-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
       <div class="min-w-0">
         <span class="cs-meta font-mono">{c.data.level} · {c.data.duration}</span>

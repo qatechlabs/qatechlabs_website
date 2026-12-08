@@ -11,7 +11,7 @@ const items: T[] = testimonials.length ? testimonials : preview ? Array.from({ l
 const rows = [items.filter((_, i) => i % 2 === 0), items.filter((_, i) => i % 2 === 1)].filter((r) => r.length);
 const shareLink = whatsappLink('Hi Karthik, I trained at QA Tech Labs and would like to share my story.\nName:\nRole / company now:\nCourse and year:\nMy story (2 to 4 lines):\nOK to use my photo? (yes/no)');
 ---
-<section id="testimonials" class={`bg-surface-2 ${compact ? 'py-12' : 'py-16 sm:py-20'}`}>
+<section id="testimonials" data-say="This is where past students tell you, in their own words, what changed for them." class={`bg-surface-2 ${compact ? 'py-12' : 'py-16 sm:py-20'}`}>
   <div class="container-x">
     {items.length > 0 ? (
       <>

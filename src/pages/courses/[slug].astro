@@ -55,7 +55,7 @@ const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.lengt
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title={d.shortTitle} seoTitle={`${d.shortTitle} Course | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
-  <section class="bg-base py-16 text-ink">
+  <section class="bg-base py-16 text-ink" data-course-name={d.shortTitle} data-say-intro={`This is ${d.shortTitle}: ${d.duration}, ${formatPrice(d.price)}. The fee, what you will be able to do and the day-by-day syllabus are all on this page.`}>
     <div class="container-x grid gap-10 lg:grid-cols-3">
       <div class="min-w-0 lg:col-span-2">
         <a href="/courses" class="text-sm text-muted hover:text-ink">← All courses</a>
@@ -94,13 +94,13 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
     </div>
   </section>
 
-  <section class="container-x grid gap-12 py-14 lg:grid-cols-3">
+  <section class="container-x grid gap-12 py-14 lg:grid-cols-3" data-say="This list is what you will be able to do by the end of the course.">
     <div class="lg:col-span-2">
       <h2 class="text-2xl font-bold text-ink">What you will be able to do</h2>
       <ul class="mt-5 grid gap-3 sm:grid-cols-2">
         {d.outcomes.map((o) => <li class="flex gap-3 rounded-xl border border-line p-4 text-sm text-muted-strong"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{o}</li>)}
       </ul>
-      <div id="syllabus" class="mt-14 scroll-mt-24">
+      <div id="syllabus" class="mt-14 scroll-mt-24" data-say="This is the full syllabus. Open any module to see what each day covers. One day is one 90-minute live class." data-say-cta={`Book a free demo|${whatsappLink(site.demoMessage + d.shortTitle)}`}>
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h2 class="text-2xl font-bold text-ink">Full syllabus</h2>
