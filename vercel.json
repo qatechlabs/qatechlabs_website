@@ -5,9 +5,20 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "qatechlabs.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "qatechlabs.com"
+        }
+      ],
       "destination": "https://www.qatechlabs.com/:path*",
       "permanent": true
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/analytics/daily-visitors",
+      "schedule": "30 3 * * *"
     }
   ]
 }
