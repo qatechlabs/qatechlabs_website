@@ -49,16 +49,16 @@ const hit = intros.find(([re]) => re.test(path));
 
 <style is:global>
   .guide { position: fixed; right: 92px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; max-width: min(400px, calc(100vw - 104px)); display: flex; justify-content: flex-end; }
-  .guide-box { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px; border-radius: 22px 22px 6px 22px; background: #f4f4f7; color: #08080c; box-shadow: 0 24px 60px -20px rgb(139 92 246 / .55); animation: guide-in .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .guide-box { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px; border-radius: 22px 22px 6px 22px; background: #f3f5fb; color: #07090f; box-shadow: 0 24px 60px -20px rgb(139 92 246 / .55); animation: guide-in .5s cubic-bezier(.2, 1.3, .4, 1) both; }
   .guide-text { margin: 0; font-size: 15px; line-height: 1.45; min-height: 1.45em; text-wrap: pretty; }
   .guide-text.typing::after { content: ''; display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -2px; background: #7c3aed; animation: guide-caret .8s steps(2) infinite; }
-  .guide-cta { display: inline-block; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #08080c; color: #f4f4f7; font-size: 13px; font-weight: 600; transition: background .2s; }
+  .guide-cta { display: inline-block; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #07090f; color: #f3f5fb; font-size: 13px; font-weight: 600; transition: background .2s; }
   .guide-cta:hover { background: #7c3aed; }
   .guide-orb { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
   .guide.speaking .guide-orb { animation: guide-pulse 1s ease-in-out infinite; }
   .guide-min { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #6e6e80; }
-  .guide-min:hover { color: #08080c; background: #0000001a; }
-  .guide-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f4f4f7; color: #08080c; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px -16px rgb(139 92 246 / .6); }
+  .guide-min:hover { color: #07090f; background: #0000001a; }
+  .guide-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f3f5fb; color: #07090f; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px -16px rgb(139 92 246 / .6); }
   .guide-pill .guide-orb { margin: 0; }
   [data-say].guide-now { --guide-on: 1; }
   @keyframes guide-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
