@@ -36,7 +36,7 @@ const { batchLabel, batchStarts } = Astro.props;
   .ps { position: relative; }
   .ps-stick { position: relative; min-height: 92svh; overflow: hidden; }
   .ps.ready { height: 560vh; }
-  .ps.ready .ps-stick { position: sticky; top: 64px; height: calc(100svh - 64px); }
+  .ps.ready .ps-stick { position: sticky; top: var(--header-h, 64px); height: calc(100svh - var(--header-h, 64px)); }
   .ps-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
   .ps-lines { position: absolute; inset: 0; pointer-events: none; }
   .ps-ln { position: absolute; left: max(4vw, 16px); right: 16px; bottom: clamp(48px, 11vh, 120px); max-width: min(680px, 92vw); opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; }

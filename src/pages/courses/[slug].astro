@@ -70,7 +70,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
           {d.tools.map((t) => <li class="rounded-md border border-line bg-ink/5 px-2.5 py-1 font-mono text-xs">{t}</li>)}
         </ul>
       </div>
-      <aside class="rounded-2xl border border-line bg-surface p-6 shadow-glow lg:sticky lg:top-24 lg:self-start">
+      <aside class="rounded-2xl border border-line bg-surface p-6 shadow-glow lg:sticky lg:top-32 lg:self-start xl:top-24">
         <p class="text-sm text-muted">Course fee</p>
         <p class="mt-1 text-4xl font-extrabold">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
         <p class="mt-2 rounded-lg bg-ink/5 px-3 py-2 text-sm text-muted-strong"><span class="font-semibold text-ink">Or pay in two parts:</span> {formatPrice(upfrontAmount(d.price))} ({inst.upfrontPercent}%) at enrolment, {formatPrice(balanceAmount(d.price))} within {inst.balanceDays} days after the regular sessions start.</p>
