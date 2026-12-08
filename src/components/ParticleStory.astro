@@ -115,12 +115,12 @@ const { batchLabel, batchStarts } = Astro.props;
 
     const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: false });
     if (!gl) return;
-    const vs = `attribute vec3 a;attribute vec3 b;attribute float c;attribute float r;uniform float u;uniform float t;uniform vec2 m;uniform vec2 rot;uniform float asp;uniform float ps;varying float vc;varying float va;
-void main(){vec3 p=mix(a,b,u);float s=sin(u*3.14159);p+=s*.35*vec3(sin(r*40.),cos(r*31.),sin(r*17.));p+=.012*vec3(sin(t*.8+r*50.),cos(t*.7+r*40.),sin(t*.6+r*30.));
+    const vs = `attribute vec3 a;attribute vec3 b;attribute float c;attribute float r;uniform float u;uniform float t;uniform vec2 m;uniform vec2 rot;uniform float asp;uniform float ps;varying float vc;varying float va;varying float vk;
+void main(){vk=step(.5,fract(r*7.));vec3 p=mix(a,b,u);float s=sin(u*3.14159);p+=s*.35*vec3(sin(r*40.),cos(r*31.),sin(r*17.));p+=.012*vec3(sin(t*.8+r*50.),cos(t*.7+r*40.),sin(t*.6+r*30.));
 float cy=cos(rot.x),sy=sin(rot.x);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);float cx=cos(rot.y),sx=sin(rot.y);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
 float z=2.6-p.z;vec2 sp=p.xy/z*2.2;if(asp>1.){sp.x/=asp;}else{sp.y*=asp;sp*=1.3;}vec2 d=sp-m;float dl=length(d);sp+=normalize(d+1e-4)*.09*exp(-dl*dl*40.);
 gl_Position=vec4(sp,0.,1.);gl_PointSize=ps*(1.4+c*1.2)*(2.6/z);vc=c;va=clamp(1.35,0.,1.)*(.55+.45*(1.-(z-1.8)));}`;
-    const fs = `precision mediump float;varying float vc;varying float va;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;vec3 col=mix(vec3(.05),vec3(1.,.31,0.),vc);gl_FragColor=vec4(col,va);}`;
+    const fs = `precision mediump float;varying float vc;varying float va;varying float vk;void main(){vec2 q=gl_PointCoord-.5;if(dot(q,q)>.25)discard;vec3 col=mix(vec3(.05),mix(vec3(.486,.227,.929),vec3(.024,.714,.831),vk),vc);gl_FragColor=vec4(col,va);}`;
     const sh = (ty: number, s: string) => { const o = gl.createShader(ty)!; gl.shaderSource(o, s); gl.compileShader(o); return o; };
     const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
     const buf = (name: string, data: Float32Array, n: number) => { const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return bb; };
