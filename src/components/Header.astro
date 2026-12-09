@@ -23,10 +23,11 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       })}
     </nav>
     <div class="hidden items-center gap-3 xl:flex">
+      <button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="hidden 2xl:inline">Search</span><kbd class="">⌘K</kbd></button>
       <a href="/contact" class="whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
       <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
-    <div class="xl:hidden"><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
+    <div class="flex items-center gap-2 xl:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
   </div>
   <!-- Below the wide layout every link stays visible in one row that scrolls sideways: no hamburger. -->
   <nav id="strip-nav" class="strip-nav border-t border-line/70 xl:hidden" aria-label="Main">

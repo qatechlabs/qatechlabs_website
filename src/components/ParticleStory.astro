@@ -41,11 +41,11 @@ const { batchLabel, batchStarts } = Astro.props;
   .ps-lines { position: absolute; inset: 0; pointer-events: none; }
   .ps-ln { position: absolute; left: max(4vw, 16px); right: 16px; bottom: clamp(48px, 11vh, 120px); max-width: min(680px, 92vw); opacity: 0; transform: translateY(30px); transition: opacity .7s, transform .7s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
   .ps-ln.on { opacity: 1; transform: none; pointer-events: auto; }
-  .ps-ln h1, .ps-ln .ps-h { font-size: clamp(40px, 6.4vw, 92px); line-height: .95; letter-spacing: -.045em; font-weight: 600; margin: 18px 0 18px; text-wrap: balance; color: var(--color-ink); }
+  .ps-ln h1, .ps-ln .ps-h { font-size: clamp(40px, 6.4vw, 92px); line-height: .95; letter-spacing: -.05em; font-weight: 500; margin: 18px 0 18px; text-wrap: balance; color: var(--color-ink); }
   .ps-ln p:not(.ps-h) { color: var(--color-muted); font-size: clamp(16px, 1.4vw, 19px); max-width: 48ch; }
   .ps-words :global(span) { display: inline-block; opacity: 0; transform: translateY(.4em); transition: opacity .5s, transform .5s; }
   .ps-ln.on .ps-words :global(span) { opacity: 1; transform: none; }
-  .ps-words :global(span.ps-hl) { background: linear-gradient(90deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .08em; }
+  .ps-words :global(span.ps-hl) { background: linear-gradient(90deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .06em .08em 0; font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; font-size: 1.1em; }
   .ps-dots { position: absolute; right: max(3vw, 14px); top: 50%; transform: translateY(-50%); display: grid; gap: 10px; }
   .ps-dots :global(i) { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--color-muted); transition: background .3s, transform .3s; }
   .ps-dots :global(i.on) { background: var(--color-accent-500); border-color: var(--color-accent-500); transform: scale(1.4); }

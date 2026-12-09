@@ -1,10 +1,12 @@
 ---
-interface Props { eyebrow?: string; title: string; subtitle?: string; align?: 'left' | 'center'; dark?: boolean; level?: 1 | 2 }
-const { eyebrow, title, subtitle, align = 'left', dark = false, level = 2 } = Astro.props;
+interface Props { eyebrow?: string; title: string; subtitle?: string; align?: 'left' | 'center'; dark?: boolean; level?: 1 | 2; accent?: string }
+const { eyebrow, title, subtitle, align = 'left', dark = false, level = 2, accent } = Astro.props;
+// `accent` is a part of the title to set in serif italic.
+const at = accent ? title.indexOf(accent) : -1;
 const H = level === 1 ? 'h1' : 'h2';
 ---
 <div class={`max-w-2xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
   {eyebrow && <span class={dark ? 'eyebrow-dark' : 'eyebrow'}>{eyebrow}</span>}
-  <H class={level === 1 ? 'mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl' : 'title-xl mt-4'}>{title}</H>
+  <H class={level === 1 ? 'mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl' : 'title-xl mt-4'}>{at < 0 ? title : <>{title.slice(0, at)}<span class="serif-em">{accent}</span>{title.slice(at + accent!.length)}</>}</H>
   {subtitle && <p class={`mt-4 text-lg ${dark ? 'text-muted-strong' : 'text-muted'}`}>{subtitle}</p>}
 </div>

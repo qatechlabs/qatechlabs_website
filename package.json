@@ -15,6 +15,9 @@
     "@anthropic-ai/sdk": "^1.6.0",
     "@astrojs/sitemap": "^3.7.4",
     "@astrojs/vercel": "^11.0.20",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.7",
     "tailwindcss": "^4.3.5"
