@@ -7,7 +7,8 @@
  * sound. Visitors can minimise it; the choice is remembered. Reduced motion: no typing.
  * A line can carry one action: data-say-cta="Label|/href".
  */
-import { site, whatsappLink } from '../config/site';
+import { getCollection } from 'astro:content';
+import { site, batches, whatsappLink, formatPrice } from '../config/site';
 interface Props { path: string }
 const { path } = Astro.props;
 const wa = whatsappLink('Hi Karthik, I am on your website and not sure which course fits me. My background: ');
@@ -32,40 +33,81 @@ const intros: [RegExp, string, string?][] = [
   [/^\/challenges$/, 'Real QA problems to solve. Try one yourself, then compare with the worked solution.'],
 ];
 const hit = intros.find(([re]) => re.test(path));
+
+// Quick questions: answered from the site's own data, so they are always current.
+const courses = (await getCollection('courses')).sort((a, b) => a.data.price - b.data.price);
+const low = courses[0], high = courses[courses.length - 1];
+const next = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const pct = site.payments?.instalment?.upfrontPercent;
+const qa = {
+  fees: { q: 'What are the fees?', a: `Fees run from ${formatPrice(low.data.price)} for ${low.data.shortTitle ?? low.data.title} to ${formatPrice(high.data.price)} for ${high.data.shortTitle ?? high.data.title}.${pct ? ` You can pay ${pct}% when you enrol and the rest after classes start.` : ''} Every course page shows its exact fee.`, c: 'See all courses|/courses' },
+  batch: { q: 'When is the next batch?', a: next ? `${next.title} starts on ${day(next.starts)}. ${next.schedule}.` : 'The next batch date is not announced yet. Ask on WhatsApp and you will get the date as soon as it is fixed.', c: next ? 'See all batches|/batches' : `Ask on WhatsApp|${wa}` },
+  demo: { q: 'Can I try a free class?', a: 'Yes. You can join a free demo class, meet the trainer and see how a live session runs before you pay anything.', c: `Book a free demo|${demo}` },
+  fit: { q: 'Which course fits me?', a: 'Tell me where you are today.', opts: ['new', 'manual', 'auto'] },
+  new: { q: 'I am new to testing', a: 'Start with Manual Testing. It needs no coding and gives you the base every other course builds on.', c: 'Open Manual Testing|/courses/manual-testing-foundations' },
+  manual: { q: 'I do manual testing', a: 'Move to automation with Playwright + TypeScript. It starts from zero coding and ends with your own framework. Prefer Java? Take Selenium with Java instead.', c: 'Open Playwright + TypeScript|/courses/playwright-typescript-automation' },
+  auto: { q: 'I already automate', a: 'Then sharpen for interviews: the SDET Interview Bootcamp covers coding rounds, framework walkthroughs and mock interviews.', c: 'Open the Interview Bootcamp|/courses/sdet-interview-bootcamp' },
+};
 ---
-<aside id="guide" class="guide" aria-label="Site guide" hidden data-intro={hit?.[1] ?? ''} data-intro-cta={hit?.[2] ?? ''} data-wa={wa} data-demo={demo}>
-  <button type="button" class="guide-pill" aria-label="Open the site guide" hidden><span class="guide-orb" aria-hidden="true"></span>Guide</button>
+<aside id="guide" class="guide" aria-label="Site guide" hidden data-intro={hit?.[1] ?? ''} data-intro-cta={hit?.[2] ?? ''} data-wa={wa} data-demo={demo} data-qa={JSON.stringify(qa)}>
+  <button type="button" class="guide-pill" aria-label="Open the site guide" hidden><span class="guide-orb" aria-hidden="true"><i></i></span></button>
   <div class="guide-box">
-    <span class="guide-orb" aria-hidden="true"></span>
-    <div class="min-w-0 flex-1">
-      <p class="guide-text"></p>
-      <a class="guide-cta" hidden></a>
+    <div class="guide-head">
+      <span class="guide-orb" aria-hidden="true"><i></i></span>
+      <span class="guide-name">Guide</span>
+      <span class="guide-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <button type="button" class="guide-min" aria-label="Minimise the guide">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 12h12"/></svg>
+      </button>
     </div>
-    <button type="button" class="guide-min" aria-label="Minimise the guide">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 12h12"/></svg>
-    </button>
+    <p class="guide-you" hidden></p>
+    <p class="guide-text" aria-live="polite"></p>
+    <a class="guide-cta" hidden></a>
+    <div class="guide-chips" role="group" aria-label="Quick questions"></div>
   </div>
 </aside>
 
 <style is:global>
-  .guide { position: fixed; right: 92px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; max-width: min(400px, calc(100vw - 104px)); display: flex; justify-content: flex-end; }
-  .guide-box { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 16px; border-radius: 22px 22px 6px 22px; background: #f3f5fb; color: #07090f; box-shadow: 0 24px 60px -20px rgb(139 92 246 / .55); animation: guide-in .5s cubic-bezier(.2, 1.3, .4, 1) both; }
-  .guide-text { margin: 0; font-size: 15px; line-height: 1.45; min-height: 1.45em; text-wrap: pretty; }
-  .guide-text.typing::after { content: ''; display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -2px; background: #7c3aed; animation: guide-caret .8s steps(2) infinite; }
-  .guide-cta { display: inline-block; margin-top: 10px; padding: 7px 14px; border-radius: 999px; background: #07090f; color: #f3f5fb; font-size: 13px; font-weight: 600; transition: background .2s; }
-  .guide-cta:hover { background: #7c3aed; }
-  .guide-orb { flex: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
-  .guide.speaking .guide-orb { animation: guide-pulse 1s ease-in-out infinite; }
-  .guide-min { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #6e6e80; }
-  .guide-min:hover { color: #07090f; background: #0000001a; }
-  .guide-pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; background: #f3f5fb; color: #07090f; font-size: 13px; font-weight: 600; box-shadow: 0 16px 40px -16px rgb(139 92 246 / .6); }
-  .guide-pill .guide-orb { margin: 0; }
+  @property --guide-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .guide { position: fixed; right: 92px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; width: min(380px, calc(100vw - 104px)); display: flex; justify-content: flex-end; }
+  /* Panel: dark glass with a slowly turning border in the logo colours */
+  .guide-box { position: relative; width: 100%; padding: 14px 16px 16px; border-radius: 24px 24px 8px 24px; color: #f3f5fb; background: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02)), rgb(11 14 24 / .88); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 30px 80px -24px rgb(139 92 246 / .7), 0 10px 30px -18px rgb(0 0 0 / .8); animation: guide-in .55s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .guide-box::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; background: conic-gradient(from var(--guide-a), #a78bfa, #22d3ee, rgb(255 255 255 / .08) 35%, rgb(255 255 255 / .08) 65%, #a78bfa); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: guide-spin 6s linear infinite; }
+  .guide-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .guide-name { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #c4b5fd; }
+  /* The orb: a living blob that breathes, and beats while it speaks */
+  .guide-orb { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, transparent 35%), conic-gradient(from var(--guide-a), #8b5cf6, #22d3ee, #6366f1, #8b5cf6); box-shadow: 0 0 18px rgb(139 92 246 / .8), inset 0 0 8px rgb(255 255 255 / .5); animation: guide-spin 5s linear infinite, guide-breathe 3.2s ease-in-out infinite; }
+  .guide-orb i { position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgb(167 139 250 / .5); animation: guide-ring 2.4s ease-out infinite; }
+  .guide.speaking .guide-orb { animation-duration: 1.2s, .7s; }
+  .guide-eq { display: inline-flex; align-items: center; gap: 3px; height: 14px; opacity: 0; transition: opacity .2s; }
+  .guide.speaking .guide-eq { opacity: 1; }
+  .guide-eq i { width: 3px; height: 30%; border-radius: 3px; background: linear-gradient(#a78bfa, #22d3ee); animation: guide-eq .7s ease-in-out infinite; }
+  .guide-eq i:nth-child(2) { animation-delay: -.2s; } .guide-eq i:nth-child(3) { animation-delay: -.45s; } .guide-eq i:nth-child(4) { animation-delay: -.1s; }
+  .guide-min { margin-left: auto; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #99a2b8; }
+  .guide-min:hover { color: #fff; background: rgb(255 255 255 / .1); }
+  .guide-you { margin: 0 0 8px auto; width: fit-content; max-width: 90%; padding: 7px 12px; border-radius: 14px 14px 4px 14px; font-size: 13px; color: #fff; background: linear-gradient(135deg, #7c3aed, #0891b2); animation: guide-in .3s ease both; }
+  .guide-text { margin: 0; font-size: 15px; line-height: 1.5; min-height: 1.5em; text-wrap: pretty; color: #e8eaf4; }
+  .guide-text.typing::after { content: ''; display: inline-block; width: 7px; height: 1em; margin-left: 3px; vertical-align: -2px; border-radius: 2px; background: #22d3ee; box-shadow: 0 0 10px #22d3ee; animation: guide-caret .8s steps(2) infinite; }
+  .guide-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 12px; padding: 8px 15px; border-radius: 999px; background: linear-gradient(135deg, #8b5cf6, #22d3ee); color: #07090f; font-size: 13px; font-weight: 600; transition: transform .2s, box-shadow .2s; animation: guide-in .35s ease both; }
+  .guide-cta::after { content: '→'; }
+  .guide-cta:hover { transform: translateY(-1px); box-shadow: 0 10px 30px -8px rgb(34 211 238 / .7); }
+  .guide-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .guide-chips:empty { display: none; }
+  .guide-chip { padding: 6px 11px; border-radius: 999px; font-size: 12.5px; color: #dfe3f3; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); transition: border-color .2s, background .2s, transform .2s; animation: guide-in .4s ease both; }
+  .guide-chip:hover { border-color: #a78bfa; background: rgb(139 92 246 / .2); transform: translateY(-1px); }
+  .guide-pill { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(11 14 24 / .85); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px -14px rgb(139 92 246 / .8); transition: transform .2s; }
+  .guide-pill:hover { transform: scale(1.08); }
+  .guide-pill .guide-orb { width: 30px; height: 30px; }
   [data-say].guide-now { --guide-on: 1; }
-  @keyframes guide-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+  @keyframes guide-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
   @keyframes guide-caret { 50% { opacity: 0; } }
-  @keyframes guide-pulse { 50% { transform: scale(1.5); opacity: .7; } }
-  @media (max-width: 640px) { .guide { right: 72px; bottom: calc(16px + var(--guide-lift, 0px)); max-width: calc(100vw - 84px); } .guide-text { font-size: 14px; } .guide-box { padding: 12px 8px 12px 14px; } }
-  @media (prefers-reduced-motion: reduce) { .guide-box, .guide-orb, .guide-text.typing::after { animation: none !important; } }
+  @keyframes guide-spin { to { --guide-a: 360deg; } }
+  @keyframes guide-breathe { 50% { transform: scale(1.12); } }
+  @keyframes guide-ring { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
+  @keyframes guide-eq { 50% { height: 100%; } }
+  @media (max-width: 640px) { .guide { right: 72px; bottom: calc(16px + var(--guide-lift, 0px)); width: calc(100vw - 84px); } .guide-text { font-size: 14px; } .guide-box { padding: 12px 14px 14px; } .guide-pill { width: 46px; height: 46px; } }
+  @media (prefers-reduced-motion: reduce) { .guide-box, .guide-box::before, .guide-orb, .guide-orb i, .guide-eq i, .guide-text.typing::after { animation: none !important; } }
   @media print { .guide { display: none; } }
 </style>
 
@@ -103,12 +145,18 @@ const hit = intros.find(([re]) => re.test(path));
     lift(); addEventListener('resize', lift);
 
     let run = 0, current = '', base = '', baseCta = '';
+    let asked = 0; // while the visitor is asking questions, section narration waits
+    const you = g.querySelector<HTMLElement>('.guide-you')!, chips = g.querySelector<HTMLElement>('.guide-chips')!;
+    const QA = JSON.parse(g.dataset.qa || '{}') as Record<string, { q: string; a: string; c?: string; opts?: string[] }>;
+    const showChips = (keys: string[]) => { chips.replaceChildren(...keys.filter((k) => QA[k]).map((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'guide-chip'; b.dataset.k = k; b.textContent = QA[k].q; b.style.animationDelay = `${i * 60}ms`; return b; })); };
+    const TOP = ['fit', 'fees', 'batch', 'demo'];
     const setCta = (c: string) => {
       const [label, href] = c.split('|');
       if (!label || !href) { cta.hidden = true; return; }
       cta.textContent = label; cta.href = href; cta.hidden = false;
       if (/^https?:/.test(href)) { cta.target = '_blank'; cta.rel = 'noopener'; } else { cta.removeAttribute('target'); cta.removeAttribute('rel'); }
     };
+    let pending: string[] | null = null;
     const touch = !matchMedia('(hover: hover)').matches;
     const small = () => innerWidth < 640;
     let fold = 0;
@@ -118,8 +166,9 @@ const hit = intros.find(([re]) => re.test(path));
       // On phones the bubble opens for each new line, then folds away so it never sits on the page.
       clearTimeout(fold);
       if (small() && !store.get('qtl-guide-min')) { box.hidden = false; pill.hidden = true; }
-      current = line; const me = ++run; cta.hidden = true;
-      if (RM || box.hidden) { text.textContent = line; setCta(c); return; }
+      current = line; const me = ++run; cta.hidden = true; chips.replaceChildren();
+      const after = () => { if (pending) { showChips(pending); pending = null; } else showChips(TOP); };
+      if (RM || box.hidden) { text.textContent = line; setCta(c); after(); return; }
       g.classList.add('speaking'); text.classList.add('typing'); text.textContent = '';
       for (let i = 1; i <= line.length; i++) {
         if (me !== run) return;
@@ -127,10 +176,19 @@ const hit = intros.find(([re]) => re.test(path));
         await new Promise((r) => setTimeout(r, /[.,?:]/.test(line[i - 1]) ? 130 : 16));
       }
       if (me !== run) return;
-      text.classList.remove('typing'); g.classList.remove('speaking'); setCta(c);
-      if (small()) fold = window.setTimeout(() => { box.hidden = true; pill.hidden = false; }, 6500);
+      text.classList.remove('typing'); g.classList.remove('speaking'); setCta(c); after();
+      if (small()) fold = window.setTimeout(() => { box.hidden = true; pill.hidden = false; }, Date.now() < asked ? 20000 : 6500);
     };
-    const sayBase = (line: string, c = '') => { base = line; baseCta = c; say(line, c); };
+    const sayBase = (line: string, c = '') => { base = line; baseCta = c; if (Date.now() < asked) return; you.hidden = true; say(line, c); };
+    // Quick questions: show what was asked, then type the answer.
+    chips.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('.guide-chip'); if (!b) return;
+      const item = QA[b.dataset.k!]; if (!item) return;
+      asked = Date.now() + 25000; clearTimeout(fold);
+      you.textContent = item.q; you.hidden = false;
+      pending = item.opts ?? null; current = '';
+      say(item.a, item.c || '');
+    });
 
     // Minimise / restore.
     const minimise = (m: boolean) => { box.hidden = m; pill.hidden = !m; store.set('qtl-guide-min', m ? '1' : ''); if (!m) { current = ''; say(base, baseCta); } };
@@ -152,8 +210,8 @@ const hit = intros.find(([re]) => re.test(path));
 
     // Hover or focus on a course card: say who it is for. Go back to the section line after.
     let back = 0;
-    const over = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>('[data-say-hover]'); if (!el) return; clearTimeout(back); say(el.dataset.sayHover!); };
-    const out = (e: Event) => { if (!(e.target as HTMLElement).closest('[data-say-hover]')) return; clearTimeout(back); back = window.setTimeout(() => say(base, baseCta), 1800); };
+    const over = (e: Event) => { const el = (e.target as HTMLElement).closest<HTMLElement>('[data-say-hover]'); if (!el || Date.now() < asked) return; clearTimeout(back); you.hidden = true; say(el.dataset.sayHover!); };
+    const out = (e: Event) => { if (!(e.target as HTMLElement).closest('[data-say-hover]')) return; clearTimeout(back); back = window.setTimeout(() => { if (Date.now() >= asked) say(base, baseCta); }, 1800); };
     document.addEventListener('pointerover', over); document.addEventListener('focusin', over);
     document.addEventListener('pointerout', out); document.addEventListener('focusout', out);
 
