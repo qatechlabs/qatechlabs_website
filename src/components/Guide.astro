@@ -51,12 +51,16 @@ const qa = {
 };
 ---
 <aside id="guide" class="guide" aria-label="Site guide" hidden data-intro={hit?.[1] ?? ''} data-intro-cta={hit?.[2] ?? ''} data-wa={wa} data-demo={demo} data-qa={JSON.stringify(qa)}>
-  <button type="button" class="guide-pill" aria-label="Open the site guide" hidden><span class="guide-orb" aria-hidden="true"><i></i></span></button>
+  <div class="guide-dock" hidden>
+    <button type="button" class="guide-pill" aria-label="Open the site guide"><span class="guide-orb" aria-hidden="true"><i></i></span><span class="guide-ask">Ask</span></button>
+    <a class="guide-wa" href={site.social.whatsapp} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg></a>
+  </div>
   <div class="guide-box">
     <div class="guide-head">
       <span class="guide-orb" aria-hidden="true"><i></i></span>
       <span class="guide-name">Guide</span>
       <span class="guide-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <a class="guide-wa guide-wa-sm" href={site.social.whatsapp} target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg><span>WhatsApp</span></a>
       <button type="button" class="guide-min" aria-label="Minimise the guide">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 12h12"/></svg>
       </button>
@@ -70,7 +74,7 @@ const qa = {
 
 <style is:global>
   @property --guide-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-  .guide { position: fixed; right: 92px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; width: min(380px, calc(100vw - 104px)); display: flex; justify-content: flex-end; }
+  .guide { position: fixed; right: 20px; bottom: calc(20px + var(--guide-lift, 0px)); z-index: 45; width: min(380px, calc(100vw - 32px)); display: flex; justify-content: flex-end; }
   /* Panel: dark glass with a slowly turning border in the logo colours */
   .guide-box { position: relative; width: 100%; padding: 14px 16px 16px; border-radius: 24px 24px 8px 24px; color: #f3f5fb; background: linear-gradient(180deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02)), rgb(11 14 24 / .88); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 30px 80px -24px rgb(139 92 246 / .7), 0 10px 30px -18px rgb(0 0 0 / .8); animation: guide-in .55s cubic-bezier(.2, 1.3, .4, 1) both; }
   .guide-box::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.2px; pointer-events: none; background: conic-gradient(from var(--guide-a), #a78bfa, #22d3ee, rgb(255 255 255 / .08) 35%, rgb(255 255 255 / .08) 65%, #a78bfa); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: guide-spin 6s linear infinite; }
@@ -84,7 +88,7 @@ const qa = {
   .guide.speaking .guide-eq { opacity: 1; }
   .guide-eq i { width: 3px; height: 30%; border-radius: 3px; background: linear-gradient(#a78bfa, #22d3ee); animation: guide-eq .7s ease-in-out infinite; }
   .guide-eq i:nth-child(2) { animation-delay: -.2s; } .guide-eq i:nth-child(3) { animation-delay: -.45s; } .guide-eq i:nth-child(4) { animation-delay: -.1s; }
-  .guide-min { margin-left: auto; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #99a2b8; }
+  .guide-min { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #99a2b8; }
   .guide-min:hover { color: #fff; background: rgb(255 255 255 / .1); }
   .guide-you { margin: 0 0 8px auto; width: fit-content; max-width: 90%; padding: 7px 12px; border-radius: 14px 14px 4px 14px; font-size: 13px; color: #fff; background: linear-gradient(135deg, #7c3aed, #0891b2); animation: guide-in .3s ease both; }
   .guide-text { margin: 0; font-size: 15px; line-height: 1.5; min-height: 1.5em; text-wrap: pretty; color: #e8eaf4; }
@@ -96,9 +100,19 @@ const qa = {
   .guide-chips:empty { display: none; }
   .guide-chip { padding: 6px 11px; border-radius: 999px; font-size: 12.5px; color: #dfe3f3; background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .14); transition: border-color .2s, background .2s, transform .2s; animation: guide-in .4s ease both; }
   .guide-chip:hover { border-color: #a78bfa; background: rgb(139 92 246 / .2); transform: translateY(-1px); }
-  .guide-pill { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgb(11 14 24 / .85); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px -14px rgb(139 92 246 / .8); transition: transform .2s; }
-  .guide-pill:hover { transform: scale(1.08); }
-  .guide-pill .guide-orb { width: 30px; height: 30px; }
+  /* Minimised: one capsule that holds the guide orb and WhatsApp together */
+  .guide-dock { display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(11 14 24 / .85); border: 1px solid rgb(255 255 255 / .14); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 16px 40px -14px rgb(139 92 246 / .8); animation: guide-in .4s ease both; }
+  .guide-dock[hidden] { display: none; }
+  .guide-pill { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 14px 0 9px; border-radius: 999px; color: #f3f5fb; font-size: 14px; font-weight: 600; transition: background .2s; }
+  .guide-pill[hidden] { display: none; }
+  .guide-pill:hover { background: rgb(255 255 255 / .08); }
+  .guide-pill .guide-orb { width: 28px; height: 28px; }
+  .guide-wa { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; background: #25D366; transition: transform .2s, box-shadow .2s; }
+  .guide-wa svg { width: 24px; height: 24px; }
+  .guide-wa:hover { transform: scale(1.08); box-shadow: 0 0 0 6px rgb(37 211 102 / .2); }
+  .guide-wa-sm { margin-left: auto; display: inline-flex; gap: 6px; width: auto; height: 28px; padding: 0 10px 0 7px; font-size: 12px; font-weight: 600; background: rgb(37 211 102 / .16); color: #4ade80; border: 1px solid rgb(37 211 102 / .4); }
+  .guide-wa-sm svg { width: 15px; height: 15px; }
+  .guide-wa-sm:hover { transform: none; background: #25D366; color: #07090f; box-shadow: none; }
   [data-say].guide-now { --guide-on: 1; }
   @keyframes guide-in { from { opacity: 0; transform: translateY(14px) scale(.96); } }
   @keyframes guide-caret { 50% { opacity: 0; } }
@@ -106,7 +120,7 @@ const qa = {
   @keyframes guide-breathe { 50% { transform: scale(1.12); } }
   @keyframes guide-ring { from { transform: scale(.8); opacity: .9; } to { transform: scale(1.7); opacity: 0; } }
   @keyframes guide-eq { 50% { height: 100%; } }
-  @media (max-width: 640px) { .guide { right: 72px; bottom: calc(16px + var(--guide-lift, 0px)); width: calc(100vw - 84px); } .guide-text { font-size: 14px; } .guide-box { padding: 12px 14px 14px; } .guide-pill { width: 46px; height: 46px; } }
+  @media (max-width: 640px) { .guide { right: 12px; bottom: calc(12px + var(--guide-lift, 0px)); width: calc(100vw - 24px); } .guide-text { font-size: 14px; } .guide-box { padding: 12px 14px 14px; } }
   @media (prefers-reduced-motion: reduce) { .guide-box, .guide-box::before, .guide-orb, .guide-orb i, .guide-eq i, .guide-text.typing::after { animation: none !important; } }
   @media print { .guide { display: none; } }
 </style>
@@ -119,7 +133,7 @@ const qa = {
     const g = document.getElementById('guide');
     if (!g || g.dataset.on) return;
     g.dataset.on = '1';
-    const box = g.querySelector<HTMLElement>('.guide-box')!, pill = g.querySelector<HTMLElement>('.guide-pill')!;
+    const box = g.querySelector<HTMLElement>('.guide-box')!, pill = g.querySelector<HTMLElement>('.guide-dock')!;
     const text = g.querySelector<HTMLElement>('.guide-text')!, cta = g.querySelector<HTMLAnchorElement>('.guide-cta')!;
     const says = [...document.querySelectorAll<HTMLElement>('[data-say]')];
     const introEl = document.querySelector<HTMLElement>('[data-say-intro]');
@@ -127,7 +141,8 @@ const qa = {
     const hi = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     let intro = (introEl?.dataset.sayIntro || g.dataset.intro || '').replace('{hi}', hi);
     let introCta = introEl?.dataset.sayCta || g.dataset.introCta || '';
-    if (!intro && !says.length) return; // nothing to say on this page (legal pages and the like)
+    // Nothing to say on this page (legal pages and the like): show WhatsApp alone.
+    if (!intro && !says.length) { box.hidden = true; pill.hidden = false; pill.querySelector<HTMLElement>('.guide-pill')!.hidden = true; g.hidden = false; return; }
 
     // Return visits: greet by what they looked at last time.
     const visits = Number(store.get('qtl-visits') || 0) + (sessionStorage.getItem('qtl-seen') ? 0 : 1);
@@ -157,6 +172,7 @@ const qa = {
       if (/^https?:/.test(href)) { cta.target = '_blank'; cta.rel = 'noopener'; } else { cta.removeAttribute('target'); cta.removeAttribute('rel'); }
     };
     let pending: string[] | null = null;
+    let wantChips = false; // phones: questions appear once the visitor opens the guide themselves
     const touch = !matchMedia('(hover: hover)').matches;
     const small = () => innerWidth < 640;
     let fold = 0;
@@ -167,7 +183,7 @@ const qa = {
       clearTimeout(fold);
       if (small() && !store.get('qtl-guide-min')) { box.hidden = false; pill.hidden = true; }
       current = line; const me = ++run; cta.hidden = true; chips.replaceChildren();
-      const after = () => { if (pending) { showChips(pending); pending = null; } else showChips(TOP); };
+      const after = () => { if (pending) { showChips(pending); pending = null; } else if (!small() || wantChips || Date.now() < asked) showChips(TOP); };
       if (RM || box.hidden) { text.textContent = line; setCta(c); after(); return; }
       g.classList.add('speaking'); text.classList.add('typing'); text.textContent = '';
       for (let i = 1; i <= line.length; i++) {
@@ -193,7 +209,7 @@ const qa = {
     // Minimise / restore.
     const minimise = (m: boolean) => { box.hidden = m; pill.hidden = !m; store.set('qtl-guide-min', m ? '1' : ''); if (!m) { current = ''; say(base, baseCta); } };
     g.querySelector('.guide-min')!.addEventListener('click', () => minimise(true));
-    pill.addEventListener('click', () => minimise(false));
+    pill.querySelector('.guide-pill')!.addEventListener('click', () => { wantChips = true; minimise(false); });
     box.addEventListener('pointerdown', () => clearTimeout(fold));
     g.hidden = false;
     if (store.get('qtl-guide-min')) { box.hidden = true; pill.hidden = false; }

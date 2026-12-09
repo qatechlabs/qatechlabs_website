@@ -1,37 +1,60 @@
 ---
 /**
- * The route from beginner to job-ready, drawn as a line that fills while the visitor
- * scrolls. Each stop links to the real course for that stage.
+ * The route from beginner to job-ready. The visitor says where they are today and the
+ * route redraws from that point: steps they already have fold away, the rest show what
+ * they will actually produce at each stage. The line fills while the visitor scrolls.
+ * Weeks come from the real course pages.
  */
+import { getCollection } from 'astro:content';
+const all = await getCollection('courses');
+const weeks = (slug: string) => parseInt(all.find((c) => c.id === slug)?.data.duration ?? '', 10) || 0;
 const steps = [
-  { n: '01', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', links: [['Manual Testing', '/courses/manual-testing-foundations']] },
-  { n: '02', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', links: [['SQL & Database Testing', '/courses/sql-database-testing'], ['API Testing with Postman', '/courses/api-testing-postman']] },
-  { n: '03', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', links: [['Playwright + TypeScript', '/courses/playwright-typescript-automation'], ['Selenium with Java', '/courses/selenium-java-automation']] },
-  { n: '04', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', links: [['Performance (JMeter + k6)', '/courses/performance-testing-jmeter-k6'], ['AI for Testers', '/courses/ai-for-testers']] },
-  { n: '05', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', links: [['SDET Interview Bootcamp', '/courses/sdet-interview-bootcamp']] },
+  { n: '01', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', make: 'A bug report a developer can fix today', code: ['BUG-214  Coupon applies twice at checkout', 'Severity: High   Found in: build 3.2', 'Steps: add item → apply SAVE10 → refresh → apply again', 'Expected ₹900   Actual ₹810'], links: [['Manual Testing', 'manual-testing-foundations']] },
+  { n: '02', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', make: 'Checks on the data and the API behind the screen', code: ['SELECT status, COUNT(*) FROM orders', "WHERE created_at > '2026-12-01' GROUP BY status;", 'GET /api/orders/214  →  200 OK', '✓ total matches the database row'], links: [['SQL & Database Testing', 'sql-database-testing'], ['API Testing with Postman', 'api-testing-postman']] },
+  { n: '03', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', make: 'Your own framework, on your GitHub', code: ["test('coupon applies once', async ({ page }) => {", "  await cart.applyCoupon('SAVE10');", "  await expect(cart.total).toHaveText('₹900');", '});   ✓ 1 passed'], links: [['Playwright + TypeScript', 'playwright-typescript-automation'], ['Selenium with Java', 'selenium-java-automation']] },
+  { n: '04', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', make: 'A load test with a pass or fail threshold', code: ['k6 run checkout.js --vus 200', 'http_req_duration  p(95) = 380 ms', "✓ threshold 'p(95) < 400' passed", 'AI agent: 3 missing test cases suggested'], links: [['Performance (JMeter + k6)', 'performance-testing-jmeter-k6'], ['AI for Testers', 'ai-for-testers']] },
+  { n: '05', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', make: 'Answers you have already said out loud', code: ['Q: How do you handle flaky tests?', 'Q: Walk me through your framework.', 'Q: Reverse a string without built-ins.', '✓ rehearsed in a mock interview'], links: [['SDET Interview Bootcamp', 'sdet-interview-bootcamp']] },
+].map((s) => ({ ...s, w: weeks(s.links[0][1]) }));
+const starts = [
+  { k: 0, label: 'I am new to testing' },
+  { k: 1, label: 'I do manual testing' },
+  { k: 2, label: 'I know some automation' },
+  { k: 4, label: 'I have interviews coming' },
 ];
 ---
-<section class="container-x py-16 sm:py-28" data-say="This is the route from beginner to job-ready, in five steps. Start at the step that matches where you are today." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
+<section class="container-x py-16 sm:py-28" data-say="This is the route from beginner to job-ready. Tell it where you are today and it redraws from there." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
   <div class="grid gap-12 lg:grid-cols-12">
     <div class="lg:col-span-5">
       <div class="reveal lg:sticky lg:top-32">
         <span class="eyebrow">Your route</span>
         <h2 class="title-xl mt-4">From first test case to <span class="serif-em">job offer</span></h2>
-        <p class="mt-4 max-w-md text-lg text-muted">Five steps, in the order the job actually needs them. Join at the step that matches where you are today.</p>
-        <a href="/courses/full-stack-testing" class="btn-primary mt-8">All five in one course</a>
+        <p class="mt-4 max-w-md text-lg text-muted">Where are you today? Pick one and the route starts from there.</p>
+        <div class="lp-starts mt-6" role="group" aria-label="Where are you today?">
+          {starts.map((s, i) => <button type="button" class="lp-start" aria-pressed={i === 0 ? 'true' : 'false'} data-from={s.k}>{s.label}</button>)}
+        </div>
+        <p class="lp-sum mt-6" aria-live="polite"><b data-lp-n>{steps.length}</b> <span data-lp-word>steps</span> to go, about <b data-lp-w>{steps.reduce((a, s) => a + s.w, 0)}</b> weeks of live classes if you take one course per step.</p>
+        <a href="/courses/full-stack-testing" class="btn-primary mt-7">All five in one course</a>
       </div>
     </div>
     <ol class="lp relative lg:col-span-7" data-path>
       <span class="lp-rail" aria-hidden="true"><span class="lp-fill"></span></span>
       {steps.map((s) => (
-        <li class="lp-step">
+        <li class="lp-step" data-w={s.w}>
           <span class="lp-dot" aria-hidden="true"></span>
           <div class="card" data-noreveal>
-            <span class="font-mono text-xs text-lab-300">{s.n}</span>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="font-mono text-xs text-lab-300">{s.n}</span>
+              <span class="lp-have">You have this</span>
+              {s.w > 0 && <span class="lp-weeks font-mono text-xs text-muted">{s.w} weeks</span>}
+            </div>
             <h3 class="mt-2 text-xl font-semibold text-ink sm:text-2xl">{s.t}</h3>
-            <p class="mt-2 text-muted">{s.b}</p>
-            <div class="mt-4 flex flex-wrap gap-2">
-              {s.links.map(([label, href]) => <a href={href} class="lp-link">{label} <span aria-hidden="true">→</span></a>)}
+            <div class="lp-body">
+              <p class="mt-2 text-muted">{s.b}</p>
+              <p class="lp-make">You will make: <span>{s.make}</span></p>
+              <pre class="lp-code" aria-hidden="true">{s.code.map((l, i) => <span style={`--l:${i}`}>{l}{'\n'}</span>)}</pre>
+              <div class="mt-4 flex flex-wrap gap-2">
+                {s.links.map(([label, slug]) => <a href={`/courses/${slug}`} class="lp-link">{label} <span aria-hidden="true">→</span></a>)}
+              </div>
             </div>
           </div>
         </li>
@@ -40,7 +63,7 @@ const steps = [
   </div>
 </section>
 <style>
-  .lp { list-style: none; padding-left: 44px; display: grid; gap: 22px; --p: 0; }
+  .lp { list-style: none; padding-left: 44px; display: grid; gap: 22px; --p: 0; align-content: start; }
   .lp-rail { position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: rgb(255 255 255 / .1); overflow: hidden; }
   .lp-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(var(--p)); background: linear-gradient(#a78bfa, #22d3ee); box-shadow: 0 0 18px #22d3ee; }
   .lp-step { position: relative; opacity: .45; transform: translateX(14px); transition: opacity .5s, transform .5s; }
@@ -49,7 +72,30 @@ const steps = [
   .lp-step.on .lp-dot { border-color: #22d3ee; background: #22d3ee; box-shadow: 0 0 0 5px rgb(34 211 238 / .16), 0 0 22px #22d3ee; }
   .lp-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); transition: border-color .2s, background .2s; }
   .lp-link:hover { border-color: #a78bfa; background: rgb(139 92 246 / .16); }
-  @media (prefers-reduced-motion: reduce) { .lp-step { opacity: 1; transform: none; } .lp { --p: 1; } }
+  .lp-starts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lp-start { padding: 9px 15px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .12); transition: all .25s; }
+  .lp-start:hover { border-color: #a78bfa; color: #fff; }
+  .lp-start[aria-pressed='true'] { color: #07090f; font-weight: 600; background: linear-gradient(135deg, #a78bfa, #22d3ee); border-color: transparent; box-shadow: 0 10px 30px -10px rgb(34 211 238 / .7); }
+  .lp-sum { max-width: 26rem; font-size: 15px; color: var(--color-muted); }
+  .lp-sum b { color: var(--color-ink); font-size: 1.15em; }
+  .lp-make { margin-top: 12px; font-size: 14px; color: var(--color-muted); }
+  .lp-make span { color: #67e8f9; font-weight: 600; }
+  .lp-code { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #cfd5e6; background: rgb(4 6 12 / .7); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; white-space: pre; }
+  .lp-code span { display: block; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateX(-8px); transition: opacity .45s, transform .45s; transition-delay: calc(var(--l) * .16s + .15s); }
+  .lp-step.on .lp-code span { opacity: 1; transform: none; }
+  .lp-code span:last-child { color: #6ee7b7; }
+  /* Steps the visitor already has: folded to one line */
+  .lp-have { display: none; margin-right: auto; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #6ee7b7; background: rgb(52 211 153 / .12); border: 1px solid rgb(52 211 153 / .35); }
+  .lp-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s ease, opacity .4s; }
+  .lp-body > * { min-height: 0; }
+  .lp-step.skip .lp-body { display: none; }
+  .lp-step.skip .lp-have { display: inline-flex; }
+  .lp-step.skip .lp-weeks { display: none; }
+  .lp-step.skip { opacity: .55 !important; }
+  .lp-step.skip .card { padding-top: 14px; padding-bottom: 14px; }
+  .lp-step.skip h3 { font-size: 1.05rem; color: var(--color-muted); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / .25); }
+  .lp-step.skip .lp-dot { top: 18px; border-color: #34d399; background: #34d399; box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .lp-step { opacity: 1; transform: none; } .lp { --p: 1; } .lp-code span { opacity: 1; transform: none; } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-path]').forEach((lp) => {
@@ -66,5 +112,18 @@ const steps = [
     addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
     addEventListener('resize', update);
     update();
+    // Starting point: fold the steps before it and recount what is left.
+    const sec = lp.closest('section')!;
+    const btns = [...sec.querySelectorAll<HTMLButtonElement>('.lp-start')];
+    const n = sec.querySelector<HTMLElement>('[data-lp-n]')!, w = sec.querySelector<HTMLElement>('[data-lp-w]')!, word = sec.querySelector<HTMLElement>('[data-lp-word]')!;
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const from = Number(b.dataset.from);
+      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      steps.forEach((s, i) => s.classList.toggle('skip', i < from));
+      const left = steps.slice(from);
+      n.textContent = String(left.length); word.textContent = left.length === 1 ? 'step' : 'steps';
+      w.textContent = String(left.reduce((a, s) => a + Number(s.dataset.w || 0), 0));
+      requestAnimationFrame(() => { update(); if (innerWidth < 1024) steps[from].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    }));
   });
 </script>

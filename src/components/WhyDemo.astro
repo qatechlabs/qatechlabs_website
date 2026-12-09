@@ -1,0 +1,77 @@
+---
+/**
+ * A small looping demo inside each "why" card: it shows the thing being done, the way it
+ * happens on a real project. Pure CSS, one 9 second loop, still frame for reduced motion.
+ */
+interface Props { kind: string }
+const { kind } = Astro.props;
+---
+<div class={`wd wd-${kind}`} aria-hidden="true">
+  {kind === 'flaky' && <>
+    <p class="wd-l s1"><b class="bad">✗</b> checkout.spec.ts <em>Timeout: #pay not clickable</em></p>
+    <p class="wd-l s2"><span class="del">- await page.waitForTimeout(3000);</span></p>
+    <p class="wd-l s3"><span class="add">+ await expect(payBtn).toBeEnabled();</span></p>
+    <p class="wd-l s4"><b class="ok">✓</b> checkout.spec.ts <em>passed 50 of 50 runs</em></p>
+  </>}
+  {kind === 'pipe' && <>
+    <p class="wd-l"><em>git push origin feature/cart-tests</em></p>
+    <div class="wd-pipe">{['Lint', 'API tests', 'UI tests', 'Report'].map((n, i) => <span class={`wd-stage s${i + 1}`}><i></i>{n}</span>)}</div>
+    <p class="wd-l s5"><b class="ok">✓</b> Review approved <em>ready to merge</em></p>
+  </>}
+  {kind === 'api' && <>
+    <p class="wd-l s1"><b class="verb">POST</b> /api/orders <em>{'{ "qty": -1 }'}</em></p>
+    <p class="wd-l s2"><b class="bad">201</b> Created <em>order accepted with a negative quantity</em></p>
+    <p class="wd-l s3"><span class="add">expect(res.status()).toBe(400);</span></p>
+    <p class="wd-l s4"><b class="ok">✓</b> Bug caught before the screen was even built</p>
+  </>}
+  {kind === 'mock' && <>
+    <p class="wd-bub q s1">Walk me through your framework.</p>
+    <p class="wd-bub a s2">Page objects, fixtures for login, API setup for test data, and it runs in CI on every pull request.</p>
+    <p class="wd-l s4"><b class="ok">✓</b> Clear answer <em>1 min 40 s</em></p>
+  </>}
+</div>
+<style>
+  .wd { margin-top: 16px; padding: 14px 16px; border-radius: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; background: rgb(4 6 12 / .7); border: 1px solid rgb(255 255 255 / .08); display: grid; gap: 6px; min-height: 124px; align-content: start; }
+  .wd-l { color: #cfd5e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wd em { font-style: normal; color: #7c86a0; margin-left: 6px; }
+  .wd b { font-weight: 600; margin-right: 6px; }
+  .bad { color: #fb7185; } .ok { color: #34d399; } .verb { color: #22d3ee; }
+  .del { color: #fb7185; text-decoration: line-through; opacity: .8; } .add { color: #6ee7b7; }
+  .wd .s1 { animation: wd-s1 9s infinite both; }
+  @keyframes wd-s1 { 0%, 2% { opacity: 0; transform: translateY(6px); } 7%, 100% { opacity: 1; transform: none; } }
+  .wd .s2 { animation: wd-s2 9s infinite both; }
+  @keyframes wd-s2 { 0%, 16% { opacity: 0; transform: translateY(6px); } 21%, 100% { opacity: 1; transform: none; } }
+  .wd .s3 { animation: wd-s3 9s infinite both; }
+  @keyframes wd-s3 { 0%, 30% { opacity: 0; transform: translateY(6px); } 35%, 100% { opacity: 1; transform: none; } }
+  .wd .s4 { animation: wd-s4 9s infinite both; }
+  @keyframes wd-s4 { 0%, 44% { opacity: 0; transform: translateY(6px); } 49%, 100% { opacity: 1; transform: none; } }
+  .wd .s5 { animation: wd-s5 9s infinite both; }
+  @keyframes wd-s5 { 0%, 66% { opacity: 0; transform: translateY(6px); } 71%, 100% { opacity: 1; transform: none; } }
+  .wd .wd-stage.s1 { animation: wd-g1 9s infinite both; }
+  .wd .wd-stage.s1 i { animation: wd-d1 9s infinite both; }
+  @keyframes wd-g1 { 0%, 8% { color: #99a2b8; border-color: rgb(255 255 255 / .08); } 9%, 22% { color: #fff; border-color: rgb(251 191 36 / .6); } 23%, 100% { color: #d1fae5; border-color: rgb(52 211 153 / .45); } }
+  @keyframes wd-d1 { 0%, 8% { background: #4b5468; box-shadow: none; } 9%, 22% { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; } 23%, 100% { background: #34d399; box-shadow: 0 0 10px #34d399; } }
+  .wd .wd-stage.s2 { animation: wd-g2 9s infinite both; }
+  .wd .wd-stage.s2 i { animation: wd-d2 9s infinite both; }
+  @keyframes wd-g2 { 0%, 22% { color: #99a2b8; border-color: rgb(255 255 255 / .08); } 23%, 36% { color: #fff; border-color: rgb(251 191 36 / .6); } 37%, 100% { color: #d1fae5; border-color: rgb(52 211 153 / .45); } }
+  @keyframes wd-d2 { 0%, 22% { background: #4b5468; box-shadow: none; } 23%, 36% { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; } 37%, 100% { background: #34d399; box-shadow: 0 0 10px #34d399; } }
+  .wd .wd-stage.s3 { animation: wd-g3 9s infinite both; }
+  .wd .wd-stage.s3 i { animation: wd-d3 9s infinite both; }
+  @keyframes wd-g3 { 0%, 36% { color: #99a2b8; border-color: rgb(255 255 255 / .08); } 37%, 50% { color: #fff; border-color: rgb(251 191 36 / .6); } 51%, 100% { color: #d1fae5; border-color: rgb(52 211 153 / .45); } }
+  @keyframes wd-d3 { 0%, 36% { background: #4b5468; box-shadow: none; } 37%, 50% { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; } 51%, 100% { background: #34d399; box-shadow: 0 0 10px #34d399; } }
+  .wd .wd-stage.s4 { animation: wd-g4 9s infinite both; }
+  .wd .wd-stage.s4 i { animation: wd-d4 9s infinite both; }
+  @keyframes wd-g4 { 0%, 50% { color: #99a2b8; border-color: rgb(255 255 255 / .08); } 51%, 64% { color: #fff; border-color: rgb(251 191 36 / .6); } 65%, 100% { color: #d1fae5; border-color: rgb(52 211 153 / .45); } }
+  @keyframes wd-d4 { 0%, 50% { background: #4b5468; box-shadow: none; } 51%, 64% { background: #fbbf24; box-shadow: 0 0 10px #fbbf24; } 65%, 100% { background: #34d399; box-shadow: 0 0 10px #34d399; } }
+  /* The whole block fades at the end of each loop so it restarts cleanly. */
+  .wd { animation: wd-reset 9s infinite; }
+  @keyframes wd-reset { 0%, 94% { opacity: 1; } 98%, 100% { opacity: 0; } }
+  .wd-pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .wd-stage { display: flex; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 9px; font-size: 11.5px; color: #99a2b8; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .08); }
+  .wd-stage i { width: 8px; height: 8px; border-radius: 50%; background: #4b5468; }
+  .wd-bub { font-family: var(--font-sans); font-size: 13px; padding: 8px 12px; border-radius: 12px; max-width: 88%; }
+  .wd-bub.q { background: rgb(255 255 255 / .07); color: #e8eaf4; border-bottom-left-radius: 3px; }
+  .wd-bub.a { margin-left: auto; background: linear-gradient(135deg, rgb(124 58 237 / .6), rgb(8 145 178 / .5)); color: #fff; border-bottom-right-radius: 3px; }
+  @media (max-width: 480px) { .wd { font-size: 11.5px; } .wd-pipe { grid-template-columns: repeat(2, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .wd, .wd * { animation: none !important; opacity: 1 !important; transform: none !important; } .wd-stage i { background: #34d399; } }
+</style>

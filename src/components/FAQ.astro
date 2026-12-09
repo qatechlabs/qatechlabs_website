@@ -16,11 +16,29 @@ const faqs = [
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })} />
-<section data-say="These are the questions people ask before joining. Tap one to open the answer." class="container-x py-16 sm:py-24">
+<section data-say="These are the questions people ask before joining. Pick one, or let them play." class="container-x py-16 sm:py-24">
   <div class="reveal"><SectionHeading eyebrow="FAQ" title="Questions people ask before joining" accent="before joining" align="center" /></div>
-  <div class="mx-auto mt-10 max-w-3xl divide-y divide-line rounded-2xl border border-line bg-surface">
+  <!-- Wide screens: questions on the left, one answer on the right, stepping by itself until the visitor picks one -->
+  <div class="fq mx-auto mt-10 hidden max-w-5xl gap-5 lg:grid" data-faq>
+    <div class="fq-list" role="tablist" aria-label="Questions" aria-orientation="vertical">
+      {faqs.map((f, i) => (
+        <button type="button" role="tab" class="fq-q" id={`fq-t${i}`} aria-controls="fq-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-a={f.a}>
+          <span class="fq-n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{f.q}</span>
+          <i class="fq-bar" aria-hidden="true"></i>
+        </button>
+      ))}
+    </div>
+    <div class="card fq-panel" id="fq-panel" role="tabpanel" aria-labelledby="fq-t0" data-noreveal>
+      <span class="fq-mark" aria-hidden="true">“</span>
+      <h3 class="fq-title">{faqs[0].q}</h3>
+      <p class="fq-a">{faqs[0].a}</p>
+      <a href="/contact" class="fq-more">Ask something else <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+  <!-- Phones and tablets: a compact list where one answer is open at a time -->
+  <div class="mx-auto mt-10 max-w-3xl divide-y divide-line rounded-2xl border border-line bg-surface lg:hidden">
     {faqs.map((f) => (
-      <details class="group px-6 py-5">
+      <details class="group px-5 py-4" name="faq">
         <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
           {f.q}
           <span class="shrink-0 rounded-full border border-line p-1 text-lab-400 transition group-open:rotate-45" aria-hidden="true">
@@ -32,3 +50,54 @@ const faqs = [
     ))}
   </div>
 </section>
+<style>
+  .fq { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: stretch; }
+  .fq-list { display: grid; gap: 2px; }
+  .fq-q { position: relative; display: flex; gap: 14px; align-items: baseline; text-align: left; padding: 11px 16px; border-radius: 14px; font-size: 15px; font-weight: 500; color: var(--color-muted); transition: color .25s, background .25s; overflow: hidden; }
+  .fq-q:hover { color: var(--color-ink); background: rgb(255 255 255 / .04); }
+  .fq-q[aria-selected='true'] { color: var(--color-ink); background: rgb(255 255 255 / .06); }
+  .fq-n { font-family: var(--font-mono); font-size: 11px; color: #a78bfa; }
+  .fq-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #a78bfa, #22d3ee); }
+  .fq.auto .fq-q[aria-selected='true'] .fq-bar { animation: fq-fill var(--fq-t, 7s) linear forwards; }
+  .fq.auto.hold .fq-q[aria-selected='true'] .fq-bar { animation-play-state: paused; }
+  @keyframes fq-fill { to { transform: scaleX(1); } }
+  .fq-panel { display: flex; flex-direction: column; padding: 34px 36px; }
+  .fq-mark { font-family: var(--font-serif); font-style: italic; font-size: 5rem; line-height: .6; color: transparent; background: linear-gradient(135deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; }
+  .fq-title { margin-top: 6px; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; color: var(--color-ink); text-wrap: balance; }
+  .fq-a { margin-top: 14px; flex: 1; font-size: 1.02rem; line-height: 1.65; color: var(--color-muted-strong, #c9cfe0); }
+  .fq-more { margin-top: 22px; font-size: 14px; font-weight: 600; color: #67e8f9; }
+  .fq-panel.swap .fq-title, .fq-panel.swap .fq-a { animation: fq-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .fq-panel.swap .fq-a { animation-delay: .06s; }
+  @keyframes fq-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+  @media (prefers-reduced-motion: reduce) { .fq-panel.swap .fq-title, .fq-panel.swap .fq-a { animation: none; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-faq]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.fq-q')];
+    const panel = root.querySelector<HTMLElement>('.fq-panel')!, title = panel.querySelector<HTMLElement>('.fq-title')!, ans = panel.querySelector<HTMLElement>('.fq-a')!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + tabs.length) % tabs.length;
+      tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+      title.textContent = tabs[i].lastElementChild!.previousElementSibling!.textContent; ans.textContent = tabs[i].dataset.a!;
+      panel.setAttribute('aria-labelledby', tabs[i].id);
+      // Longer answers stay longer.
+      root.style.setProperty('--fq-t', `${Math.max(6, Math.min(16, tabs[i].dataset.a!.length / 22))}s`);
+      panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
+    };
+    const stop = () => root.classList.remove('auto');
+    tabs.forEach((t, k) => {
+      t.addEventListener('click', () => { stop(); show(k); });
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); stop(); show(i + d); tabs[i].focus(); });
+      // The bar under the current question finishing is what moves it on.
+      t.querySelector('.fq-bar')!.addEventListener('animationend', () => { if (root.classList.contains('auto')) show(i + 1); });
+    });
+    // It only plays while on screen, waits while the pointer or keyboard is inside, and stops for good once a question is picked.
+    root.addEventListener('pointerenter', () => root.classList.add('hold'));
+    root.addEventListener('pointerleave', () => root.classList.remove('hold'));
+    root.addEventListener('focusin', () => root.classList.add('hold'));
+    root.addEventListener('focusout', () => root.classList.remove('hold'));
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { root.classList.add('auto'); show(0); io.disconnect(); } }, { threshold: 0.4 }).observe(root);
+  });
+</script>

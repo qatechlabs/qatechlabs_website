@@ -11,13 +11,16 @@ import CourseCarousel from '../components/CourseCarousel.astro';
 import Marquee from '../components/Marquee.astro';
 import Stats from '../components/Stats.astro';
 import FAQ from '../components/FAQ.astro';
+import Carousel from '../components/Carousel.astro';
+import WhyDemo from '../components/WhyDemo.astro';
+import BugHunt from '../components/BugHunt.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
 
 const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
 // Carousel: featured courses first, then the rest in their usual order.
 const carousel = [...courses.filter((c) => c.data.featured), ...courses.filter((c) => !c.data.featured)];
-const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 8);
 // Future batches, soonest first. Only the first is visible; Base.astro removes any that
 // started after the last deploy, so the next one shows instead.
 const nextBatches = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
@@ -100,7 +103,9 @@ const topics = [
 
   <Stats />
 
-  <ScrollLit text="Everything we teach comes from projects we have shipped and bugs we have chased at 2 AM. You build one real project, your code gets reviewed, and you leave able to explain every line." accent={['shipped', 'real', 'explain']} />
+  <ScrollLit text="Tests that break every night. Releases that slip. A team told to just automate it. We train testers who fix exactly that." accent={['break', 'slip', 'exactly']} />
+
+  <BugHunt />
 
   <LearningPath />
 
@@ -172,15 +177,16 @@ const topics = [
       </div>
       <ul class="stack">
         {[
-          { icon: 'code', t: 'Build an app end to end', b: 'You do not just test an app. You build one with an AI agent and MCP servers, so you understand what you are testing.' },
-          { icon: 'bolt', t: 'Real-time project', b: 'One continuous project across the course, with sprints, code reviews and a CI pipeline, like a real job.' },
-          { icon: 'mic', t: 'Interviews, rehearsed', b: 'Mock interviews, question banks and timed practice on interview.qatechlabs.com, included.' },
-          { icon: 'brain', t: 'Experience, not theory', b: 'Every topic is taught through a problem we actually hit and how we solved it.' },
+          { icon: 'brain', k: 'flaky', t: 'A flaky test, fixed for good', b: 'Every topic starts from a problem we actually hit on a project, and you fix it the way we did.' },
+          { icon: 'bolt', k: 'pipe', t: 'One real project, run like a job', b: 'One continuous project across the course, with sprints, code reviews and a CI pipeline that runs your tests on every push.' },
+          { icon: 'code', k: 'api', t: 'Test the app you built', b: 'You build an app with an AI agent and MCP servers, then test it end to end, so you know what is behind every screen.' },
+          { icon: 'mic', k: 'mock', t: 'Interviews, rehearsed', b: 'Mock interviews, question banks and timed practice on interview.qatechlabs.com, included.' },
         ].map((f, i) => (
           <li class="card stack-card" data-noreveal style={`--i:${i}`}>
             <span class="stack-n" aria-hidden="true">0{i + 1}</span>
             <div class="flex items-center gap-3"><span class="inline-flex rounded-lg bg-lab-500/15 p-2 text-lab-300"><Icon name={f.icon} class="h-5 w-5" /></span><h3 class="text-xl text-ink sm:text-2xl">{f.t}</h3></div>
-            <p class="mt-5 max-w-md leading-relaxed text-muted">{f.b}</p>
+            <p class="mt-3 max-w-md leading-relaxed text-muted">{f.b}</p>
+            <WhyDemo kind={f.k} />
           </li>
         ))}
       </ul>
@@ -194,15 +200,19 @@ const topics = [
       <SectionHeading eyebrow="Blog" title="Latest from the lab" accent="from the lab" />
       <a href="/blog" class="btn-ghost shrink-0">All posts</a>
     </div>
-    <div class="mt-10 grid gap-6 md:grid-cols-3">
-      {posts.map((p) => (
-        <a href={`/blog/${p.id}`} class="card group">
-          <span class="text-xs font-semibold uppercase tracking-wider text-lab-300">{p.data.topic}</span>
-          <h3 class="mt-3 text-lg font-bold text-ink group-hover:text-lab-300">{p.data.title}</h3>
-          <p class="mt-2 text-sm text-muted">{p.data.description}</p>
-          <p class="mt-4 text-xs text-dim">{p.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {p.data.readingTime}</p>
-        </a>
-      ))}
+    <div class="reveal mt-8">
+      <Carousel label="Latest articles" speed={34}>
+        {posts.map((p, i) => (
+          <div class="cc-slide w-[85%] shrink-0 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${posts.length}`}>
+            <a href={`/blog/${p.id}`} class="card group flex h-full flex-col" data-noreveal>
+              <span class="text-xs font-semibold uppercase tracking-wider text-lab-300">{p.data.topic}</span>
+              <h3 class="mt-3 text-lg font-bold text-ink group-hover:text-lab-300">{p.data.title}</h3>
+              <p class="mt-2 flex-1 text-sm text-muted">{p.data.description}</p>
+              <p class="mt-4 text-xs text-dim">{p.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {p.data.readingTime}</p>
+            </a>
+          </div>
+        ))}
+      </Carousel>
     </div>
   </section>
 
@@ -226,9 +236,9 @@ const topics = [
   @keyframes bento-wave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
   /* Why section: cards pin and stack on top of each other while scrolling */
   .stack { display: grid; gap: 20px; list-style: none; padding: 0; }
-  .stack-card { padding: 22px 28px 28px; min-height: 250px; background: linear-gradient(160deg, rgb(139 92 246 / .16), rgb(34 211 238 / .05) 60%), rgb(13 16 28 / .96) !important; }
+  .stack-card { padding: 22px 28px 24px; min-height: 250px; background: linear-gradient(160deg, rgb(139 92 246 / .16), rgb(34 211 238 / .05) 60%), rgb(13 16 28 / .96) !important; }
   .stack-n { position: absolute !important; right: 24px; top: 14px; font-family: var(--font-serif); font-style: italic; font-size: 2.4rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .22); }
-  @media (min-width: 1024px) { .stack { gap: 28px; padding-bottom: 60px; } .stack-card { position: sticky !important; top: calc(120px + var(--i) * 62px); transform: none !important; } }
+  @media (min-width: 1024px) { .stack { gap: 28px; padding-bottom: 60px; } .stack-card { position: sticky !important; top: calc(104px + var(--i) * 58px); transform: none !important; } }
   /* Trainer photo: slowly turning ring in the logo colours */
   .halo { position: relative; border-radius: 1.6rem; padding: 3px; overflow: hidden; box-shadow: 0 40px 90px -40px rgb(139 92 246 / .8); }
   .halo::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, #a78bfa, #22d3ee, transparent 40%, transparent 60%, #a78bfa); animation: halo-spin 7s linear infinite; }

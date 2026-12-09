@@ -106,8 +106,7 @@ const graph = [
       <slot />
     </main>
     <Footer />
-    <WhatsAppFloat />
-    {!noindex && <Guide path={path} />}
+    {noindex ? <WhatsAppFloat /> : <Guide path={path} />}
     {site.chatEnabled && <ChatWidget />}
     <Cursor />
     <script>
