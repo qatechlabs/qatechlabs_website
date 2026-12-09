@@ -14,6 +14,7 @@ import FAQ from '../components/FAQ.astro';
 import Carousel from '../components/Carousel.astro';
 import WhyDemo from '../components/WhyDemo.astro';
 import BugHunt from '../components/BugHunt.astro';
+import ForTeams from '../components/ForTeams.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
 
@@ -143,6 +144,8 @@ const topics = [
       </div>
     </div>
   </section>
+
+  <ForTeams />
 
   <!-- Free tools -->
   <section data-say="These tools are free. Try the test data generator: it works right here in your browser." data-say-cta="Open the generator|/tools/indian-test-data-generator" class="band py-16 sm:py-24">

@@ -1,129 +1,242 @@
 ---
 /**
- * The route from beginner to job-ready. The visitor says where they are today and the
- * route redraws from that point: steps they already have fold away, the rest show what
- * they will actually produce at each stage. The line fills while the visitor scrolls.
- * Weeks come from the real course pages.
+ * The learner's journey, drawn as a road. A small figure walks from where the visitor is
+ * today to interview-ready, stopping at each stage; at every stop the label above them
+ * changes to what they have become, and the card below shows what they produce there.
+ * A different starting point puts the figure further along the road. Weeks come from the
+ * real course pages. Without JS, or with reduced motion, every stage is simply listed.
  */
 import { getCollection } from 'astro:content';
 const all = await getCollection('courses');
 const weeks = (slug: string) => parseInt(all.find((c) => c.id === slug)?.data.duration ?? '', 10) || 0;
 const steps = [
-  { n: '01', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', make: 'A bug report a developer can fix today', code: ['BUG-214  Coupon applies twice at checkout', 'Severity: High   Found in: build 3.2', 'Steps: add item → apply SAVE10 → refresh → apply again', 'Expected ₹900   Actual ₹810'], links: [['Manual Testing', 'manual-testing-foundations']] },
-  { n: '02', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', make: 'Checks on the data and the API behind the screen', code: ['SELECT status, COUNT(*) FROM orders', "WHERE created_at > '2026-12-01' GROUP BY status;", 'GET /api/orders/214  →  200 OK', '✓ total matches the database row'], links: [['SQL & Database Testing', 'sql-database-testing'], ['API Testing with Postman', 'api-testing-postman']] },
-  { n: '03', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', make: 'Your own framework, on your GitHub', code: ["test('coupon applies once', async ({ page }) => {", "  await cart.applyCoupon('SAVE10');", "  await expect(cart.total).toHaveText('₹900');", '});   ✓ 1 passed'], links: [['Playwright + TypeScript', 'playwright-typescript-automation'], ['Selenium with Java', 'selenium-java-automation']] },
-  { n: '04', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', make: 'A load test with a pass or fail threshold', code: ['k6 run checkout.js --vus 200', 'http_req_duration  p(95) = 380 ms', "✓ threshold 'p(95) < 400' passed", 'AI agent: 3 missing test cases suggested'], links: [['Performance (JMeter + k6)', 'performance-testing-jmeter-k6'], ['AI for Testers', 'ai-for-testers']] },
-  { n: '05', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', make: 'Answers you have already said out loud', code: ['Q: How do you handle flaky tests?', 'Q: Walk me through your framework.', 'Q: Reverse a string without built-ins.', '✓ rehearsed in a mock interview'], links: [['SDET Interview Bootcamp', 'sdet-interview-bootcamp']] },
+  { s: 'Manual', role: 'Manual tester', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', make: 'A bug report a developer can fix today', code: ['BUG-214  Coupon applies twice at checkout', 'Severity: High   Found in: build 3.2', 'Steps: add item → apply SAVE10 → refresh → apply again', 'Expected ₹900   Actual ₹810'], links: [['Manual Testing', 'manual-testing-foundations']] },
+  { s: 'SQL + API', role: 'API and database tester', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', make: 'Checks on the data and the API behind the screen', code: ['SELECT status, COUNT(*) FROM orders', "WHERE created_at > '2026-12-01' GROUP BY status;", 'GET /api/orders/214  →  200 OK', '✓ total matches the database row'], links: [['SQL & Database Testing', 'sql-database-testing'], ['API Testing with Postman', 'api-testing-postman']] },
+  { s: 'Automate', role: 'Automation engineer', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', make: 'Your own framework, on your GitHub', code: ["test('coupon applies once', async ({ page }) => {", "  await cart.applyCoupon('SAVE10');", "  await expect(cart.total).toHaveText('₹900');", '});   ✓ 1 passed'], links: [['Playwright + TypeScript', 'playwright-typescript-automation'], ['Selenium with Java', 'selenium-java-automation']] },
+  { s: 'Perf + AI', role: 'Full-stack tester', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', make: 'A load test with a pass or fail threshold', code: ['k6 run checkout.js --vus 200', 'http_req_duration  p(95) = 380 ms', "✓ threshold 'p(95) < 400' passed", 'AI agent: 3 missing test cases suggested'], links: [['Performance (JMeter + k6)', 'performance-testing-jmeter-k6'], ['AI for Testers', 'ai-for-testers']] },
+  { s: 'Interview', role: 'Interview-ready SDET', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', make: 'Answers you have already said out loud', code: ['Q: How do you handle flaky tests?', 'Q: Walk me through your framework.', 'Q: Reverse a string without built-ins.', '✓ rehearsed in a mock interview'], links: [['SDET Interview Bootcamp', 'sdet-interview-bootcamp']] },
 ].map((s) => ({ ...s, w: weeks(s.links[0][1]) }));
 const starts = [
-  { k: 0, label: 'I am new to testing' },
-  { k: 1, label: 'I do manual testing' },
-  { k: 2, label: 'I know some automation' },
-  { k: 4, label: 'I have interviews coming' },
+  { k: 0, label: 'I am new to testing', role: 'Beginner' },
+  { k: 1, label: 'I do manual testing', role: 'Manual tester' },
+  { k: 2, label: 'I know some automation', role: 'Self-taught in automation' },
+  { k: 4, label: 'I have interviews coming', role: 'Automation engineer' },
 ];
+const total = steps.reduce((a, s) => a + s.w, 0);
 ---
-<section class="container-x py-16 sm:py-28" data-say="This is the route from beginner to job-ready. Tell it where you are today and it redraws from there." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
-  <div class="grid gap-12 lg:grid-cols-12">
-    <div class="lg:col-span-5">
-      <div class="reveal lg:sticky lg:top-32">
-        <span class="eyebrow">Your route</span>
-        <h2 class="title-xl mt-4">From first test case to <span class="serif-em">job offer</span></h2>
-        <p class="mt-4 max-w-md text-lg text-muted">Where are you today? Pick one and the route starts from there.</p>
-        <div class="lp-starts mt-6" role="group" aria-label="Where are you today?">
-          {starts.map((s, i) => <button type="button" class="lp-start" aria-pressed={i === 0 ? 'true' : 'false'} data-from={s.k}>{s.label}</button>)}
-        </div>
-        <p class="lp-sum mt-6" aria-live="polite"><b data-lp-n>{steps.length}</b> <span data-lp-word>steps</span> to go, about <b data-lp-w>{steps.reduce((a, s) => a + s.w, 0)}</b> weeks of live classes if you take one course per step.</p>
-        <a href="/courses/full-stack-testing" class="btn-primary mt-7">All five in one course</a>
+<section class="container-x py-16 sm:py-28" data-say="This is the journey. Pick where you are today and watch where the road takes you." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
+  <div class="reveal mx-auto max-w-3xl text-center">
+    <span class="eyebrow">Your journey</span>
+    <h2 class="title-xl mt-4">From first test case to <span class="serif-em">job offer</span></h2>
+    <p class="mt-4 text-lg text-muted">Where are you today? Pick one and watch your road.</p>
+    <div class="jr-starts mt-6" role="group" aria-label="Where are you today?">
+      {starts.map((s, i) => <button type="button" class="jr-start" aria-pressed={i === 0 ? 'true' : 'false'} data-from={s.k} data-role={s.role}>{s.label}</button>)}
+    </div>
+  </div>
+
+  <div class="jr mt-10" data-journey>
+    <div class="jr-stage" aria-hidden="true">
+      <svg class="jr-svg" preserveAspectRatio="none">
+        <defs><linearGradient id="jr-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#22d3ee" /></linearGradient></defs>
+        <path class="jr-road" /><path class="jr-dash" /><path class="jr-done" stroke="url(#jr-g)" />
+      </svg>
+      <span class="jr-node jr-origin"><i></i><b>You today</b></span>
+      {steps.map((s, i) => <button type="button" class="jr-node" data-i={i} tabindex="-1"><i></i><b>{s.s}</b></button>)}
+      <div class="jr-walker">
+        <span class="jr-role">Beginner</span>
+        <svg viewBox="0 0 40 64" width="40" height="64">
+          <ellipse class="jr-shadow" cx="20" cy="61" rx="11" ry="2.5" />
+          <g class="jr-leg l"><path d="M20 38 L20 58" /></g>
+          <g class="jr-leg r"><path d="M20 38 L20 58" /></g>
+          <path class="jr-body" d="M20 17 L20 38" />
+          <g class="jr-arm l"><path d="M20 22 L20 36" /></g>
+          <g class="jr-arm r"><path d="M20 22 L20 36" /></g>
+          <circle class="jr-head" cx="20" cy="9" r="7.5" />
+        </svg>
       </div>
     </div>
-    <ol class="lp relative lg:col-span-7" data-path>
-      <span class="lp-rail" aria-hidden="true"><span class="lp-fill"></span></span>
-      {steps.map((s) => (
-        <li class="lp-step" data-w={s.w}>
-          <span class="lp-dot" aria-hidden="true"></span>
-          <div class="card" data-noreveal>
-            <div class="flex items-baseline justify-between gap-3">
-              <span class="font-mono text-xs text-lab-300">{s.n}</span>
-              <span class="lp-have">You have this</span>
-              {s.w > 0 && <span class="lp-weeks font-mono text-xs text-muted">{s.w} weeks</span>}
+
+    <p class="jr-sum" aria-live="polite"><b data-jr-n>{steps.length}</b> <span data-jr-word>stops</span> ahead, about <b data-jr-w>{total}</b> weeks of live classes if you take one course per stop. <button type="button" class="jr-replay" hidden>Replay the walk</button></p>
+
+    <ol class="jr-panels">
+      {steps.map((s, i) => (
+        <li class:list={['card jr-panel', i === 0 && 'on']} data-noreveal data-w={s.w} data-role={s.role}>
+          <div class="min-w-0">
+            <p class="font-mono text-xs text-lab-300">Stop {i + 1} of {steps.length}{s.w > 0 && ` · ${s.w} weeks`}</p>
+            <h3 class="mt-2 text-2xl font-semibold text-ink">{s.t}</h3>
+            <p class="mt-2 text-muted">{s.b}</p>
+            <p class="jr-become">You become: <span>{s.role}</span></p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {s.links.map(([label, slug]) => <a href={`/courses/${slug}`} class="jr-link">{label} <span aria-hidden="true">→</span></a>)}
             </div>
-            <h3 class="mt-2 text-xl font-semibold text-ink sm:text-2xl">{s.t}</h3>
-            <div class="lp-body">
-              <p class="mt-2 text-muted">{s.b}</p>
-              <p class="lp-make">You will make: <span>{s.make}</span></p>
-              <pre class="lp-code" aria-hidden="true">{s.code.map((l, i) => <span style={`--l:${i}`}>{l}{'\n'}</span>)}</pre>
-              <div class="mt-4 flex flex-wrap gap-2">
-                {s.links.map(([label, slug]) => <a href={`/courses/${slug}`} class="lp-link">{label} <span aria-hidden="true">→</span></a>)}
-              </div>
-            </div>
+          </div>
+          <div class="min-w-0">
+            <p class="jr-make">You will make: <span>{s.make}</span></p>
+            <pre class="jr-code" aria-hidden="true">{s.code.map((l, k) => <span style={`--l:${k}`}>{l}{'\n'}</span>)}</pre>
           </div>
         </li>
       ))}
     </ol>
+    <div class="mt-8 text-center"><a href="/courses/full-stack-testing" class="btn-primary">Take the whole road in one course</a></div>
   </div>
 </section>
 <style>
-  .lp { list-style: none; padding-left: 44px; display: grid; gap: 22px; --p: 0; align-content: start; }
-  .lp-rail { position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: rgb(255 255 255 / .1); overflow: hidden; }
-  .lp-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(var(--p)); background: linear-gradient(#a78bfa, #22d3ee); box-shadow: 0 0 18px #22d3ee; }
-  .lp-step { position: relative; opacity: .45; transform: translateX(14px); transition: opacity .5s, transform .5s; }
-  .lp-step.on { opacity: 1; transform: none; }
-  .lp-dot { position: absolute; left: -38px; top: 28px; width: 16px; height: 16px; border-radius: 50%; background: #0f1320; border: 2px solid rgb(255 255 255 / .25); transition: border-color .4s, box-shadow .4s, background .4s; }
-  .lp-step.on .lp-dot { border-color: #22d3ee; background: #22d3ee; box-shadow: 0 0 0 5px rgb(34 211 238 / .16), 0 0 22px #22d3ee; }
-  .lp-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); transition: border-color .2s, background .2s; }
-  .lp-link:hover { border-color: #a78bfa; background: rgb(139 92 246 / .16); }
-  .lp-starts { display: flex; flex-wrap: wrap; gap: 8px; }
-  .lp-start { padding: 9px 15px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .12); transition: all .25s; }
-  .lp-start:hover { border-color: #a78bfa; color: #fff; }
-  .lp-start[aria-pressed='true'] { color: #07090f; font-weight: 600; background: linear-gradient(135deg, #a78bfa, #22d3ee); border-color: transparent; box-shadow: 0 10px 30px -10px rgb(34 211 238 / .7); }
-  .lp-sum { max-width: 26rem; font-size: 15px; color: var(--color-muted); }
-  .lp-sum b { color: var(--color-ink); font-size: 1.15em; }
-  .lp-make { margin-top: 12px; font-size: 14px; color: var(--color-muted); }
-  .lp-make span { color: #67e8f9; font-weight: 600; }
-  .lp-code { margin-top: 10px; padding: 12px 14px; border-radius: 12px; font-family: var(--font-mono); font-size: 12px; line-height: 1.6; color: #cfd5e6; background: rgb(4 6 12 / .7); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; white-space: pre; }
-  .lp-code span { display: block; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translateX(-8px); transition: opacity .45s, transform .45s; transition-delay: calc(var(--l) * .16s + .15s); }
-  .lp-step.on .lp-code span { opacity: 1; transform: none; }
-  .lp-code span:last-child { color: #6ee7b7; }
-  /* Steps the visitor already has: folded to one line */
-  .lp-have { display: none; margin-right: auto; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; color: #6ee7b7; background: rgb(52 211 153 / .12); border: 1px solid rgb(52 211 153 / .35); }
-  .lp-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .5s ease, opacity .4s; }
-  .lp-body > * { min-height: 0; }
-  .lp-step.skip .lp-body { display: none; }
-  .lp-step.skip .lp-have { display: inline-flex; }
-  .lp-step.skip .lp-weeks { display: none; }
-  .lp-step.skip { opacity: .55 !important; }
-  .lp-step.skip .card { padding-top: 14px; padding-bottom: 14px; }
-  .lp-step.skip h3 { font-size: 1.05rem; color: var(--color-muted); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / .25); }
-  .lp-step.skip .lp-dot { top: 18px; border-color: #34d399; background: #34d399; box-shadow: none; }
-  @media (prefers-reduced-motion: reduce) { .lp-step { opacity: 1; transform: none; } .lp { --p: 1; } .lp-code span { opacity: 1; transform: none; } }
+  .jr-starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .jr-start { padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .12); transition: all .25s; }
+  .jr-start:hover { border-color: #a78bfa; color: #fff; }
+  .jr-start[aria-pressed='true'] { color: #07090f; font-weight: 600; background: linear-gradient(135deg, #a78bfa, #22d3ee); border-color: transparent; box-shadow: 0 10px 30px -10px rgb(34 211 238 / .7); }
+  /* Without the script the stage is hidden and every stop is listed. */
+  .jr-stage { display: none; }
+  .jr.live .jr-stage { display: block; position: relative; height: 300px; border-radius: 28px; background: radial-gradient(60% 90% at 50% 100%, rgb(139 92 246 / .14), transparent 70%), rgb(255 255 255 / .02); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; }
+  .jr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .jr-svg path { fill: none; stroke-linecap: round; }
+  .jr-road { stroke: rgb(255 255 255 / .07); stroke-width: 26; }
+  .jr-dash { stroke: rgb(255 255 255 / .28); stroke-width: 2; stroke-dasharray: 2 12; }
+  .jr-done { stroke-width: 5; filter: drop-shadow(0 0 8px #22d3ee); }
+  .jr-node { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .jr-node i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #0f1320; border: 2px solid rgb(255 255 255 / .3); transition: all .4s; }
+  .jr-node b { position: absolute; top: 22px; left: 0; transform: translateX(-50%); width: max-content; max-width: 110px; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--color-muted); transition: color .3s; }
+  button.jr-node { cursor: pointer; }
+  button.jr-node:hover i { border-color: #a78bfa; transform: scale(1.2); }
+  .jr-node.had i { background: #34d399; border-color: #34d399; }
+  .jr-node.had b { text-decoration: line-through; text-decoration-color: rgb(255 255 255 / .3); }
+  .jr-node.done i { background: #22d3ee; border-color: #22d3ee; box-shadow: 0 0 0 5px rgb(34 211 238 / .16), 0 0 20px #22d3ee; }
+  .jr-node.done b, .jr-node.at b { color: var(--color-ink); }
+  .jr-node.at i { transform: scale(1.25); }
+  .jr-origin i { border-style: dashed; }
+  .jr-walker { position: absolute; left: 0; top: 0; width: 40px; height: 64px; will-change: transform; pointer-events: none; }
+  .jr-walker svg { display: block; overflow: visible; transition: transform .2s; }
+  .jr-walker.back svg { transform: scaleX(-1); }
+  .jr-walker path { fill: none; stroke: #f3f5fb; stroke-width: 3.6; stroke-linecap: round; }
+  .jr-head { fill: #f3f5fb; filter: drop-shadow(0 0 8px rgb(167 139 250 / .9)); }
+  .jr-shadow { fill: rgb(0 0 0 / .45); }
+  .jr-leg, .jr-arm { transform-box: fill-box; transform-origin: 50% 0; }
+  .jr-walker.walking .jr-leg.l, .jr-walker.walking .jr-arm.r { animation: jr-swing .56s ease-in-out infinite alternate; }
+  .jr-walker.walking .jr-leg.r, .jr-walker.walking .jr-arm.l { animation: jr-swing .56s ease-in-out infinite alternate-reverse; }
+  .jr-walker.walking svg { animation: jr-bob .28s ease-in-out infinite alternate; }
+  .jr-walker:not(.walking) .jr-leg.l { transform: rotate(7deg); } .jr-walker:not(.walking) .jr-leg.r { transform: rotate(-7deg); }
+  .jr-walker:not(.walking) .jr-arm.l { transform: rotate(10deg); } .jr-walker:not(.walking) .jr-arm.r { transform: rotate(-10deg); }
+  .jr-walker.cheer .jr-arm.l { transform: rotate(150deg); } .jr-walker.cheer .jr-arm.r { transform: rotate(-150deg); }
+  .jr-arm { transition: transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes jr-swing { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
+  @keyframes jr-bob { to { translate: 0 -2px; } }
+  .jr-role { position: absolute; bottom: 70px; left: 20px; translate: calc(-50% + var(--shift, 0px)) 0; white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #07090f; background: linear-gradient(135deg, #a78bfa, #22d3ee); box-shadow: 0 8px 24px -8px rgb(34 211 238 / .8); }
+  .jr-role.pop { animation: jr-pop .5s cubic-bezier(.2, 1.7, .4, 1); }
+  @keyframes jr-pop { from { scale: .5; opacity: 0; } }
+  .jr-sum { margin-top: 18px; text-align: center; font-size: 15px; color: var(--color-muted); }
+  .jr-sum b { color: var(--color-ink); font-size: 1.15em; }
+  .jr-replay { margin-left: 8px; font-weight: 600; color: #67e8f9; }
+  .jr-panels { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 16px; }
+  .jr-panel { display: grid; gap: 24px; padding: 28px 30px; }
+  @media (min-width: 900px) { .jr-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+  .jr.live .jr-panel:not(.on) { display: none; }
+  .jr.live .jr-panel.on { animation: jr-in .5s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes jr-in { from { opacity: 0; transform: translateY(14px); } }
+  .jr-become { margin-top: 12px; font-size: 14px; color: var(--color-muted); }
+  .jr-become span { color: var(--color-ink); font-weight: 600; }
+  .jr-make { font-size: 14px; color: var(--color-muted); }
+  .jr-make span { color: #67e8f9; font-weight: 600; }
+  .jr-code { margin-top: 10px; padding: 14px 16px; border-radius: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: #cfd5e6; background: rgb(4 6 12 / .7); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; white-space: pre; }
+  .jr-code span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .jr.live .jr-panel.on .jr-code span { animation: jr-line .45s ease both; animation-delay: calc(var(--l) * .18s + .2s); }
+  @keyframes jr-line { from { opacity: 0; transform: translateX(-8px); } }
+  .jr-code span:last-child { color: #6ee7b7; }
+  .jr-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); transition: border-color .2s, background .2s; }
+  .jr-link:hover { border-color: #a78bfa; background: rgb(139 92 246 / .16); }
+  @media (max-width: 640px) { .jr.live .jr-stage { height: 236px; border-radius: 22px; } .jr-node b { font-size: 10.5px; max-width: 56px; top: 16px; } .jr-node i { left: -7px; top: -7px; width: 14px; height: 14px; } .jr-role { font-size: 11.5px; padding: 4px 10px; } .jr-panel { padding: 22px 20px; } .jr-road { stroke-width: 18; } }
 </style>
 <script>
-  document.querySelectorAll<HTMLElement>('[data-path]').forEach((lp) => {
-    const steps = [...lp.querySelectorAll<HTMLElement>('.lp-step')];
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = lp.getBoundingClientRect();
-      const line = innerHeight * 0.62; // the fill follows a line a little below mid-screen
-      const p = Math.max(0, Math.min(1, (line - r.top) / r.height));
-      lp.style.setProperty('--p', p.toFixed(4));
-      steps.forEach((s) => s.classList.toggle('on', s.getBoundingClientRect().top + 36 < line));
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((root) => {
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sec = root.closest('section')!, stage = root.querySelector<HTMLElement>('.jr-stage')!, svg = root.querySelector<SVGSVGElement>('.jr-svg')!;
+    const paths = [...svg.querySelectorAll<SVGPathElement>('path')], done = paths[2];
+    const nodes = [...root.querySelectorAll<HTMLElement>('.jr-node')]; // 0 is "You today", 1..n are the stops
+    const panels = [...root.querySelectorAll<HTMLElement>('.jr-panel')];
+    const walker = root.querySelector<HTMLElement>('.jr-walker')!, role = root.querySelector<HTMLElement>('.jr-role')!;
+    const starts = [...sec.querySelectorAll<HTMLButtonElement>('.jr-start')], replay = root.querySelector<HTMLButtonElement>('.jr-replay')!;
+    const nEl = root.querySelector<HTMLElement>('[data-jr-n]')!, wEl = root.querySelector<HTMLElement>('[data-jr-w]')!, word = root.querySelector<HTMLElement>('[data-jr-word]')!;
+    root.classList.add('live');
+
+    // The road: a gentle wave through every stop, redrawn to fit the stage.
+    let W = 0, L = 0, lens: number[] = [];
+    const layout = () => {
+      W = stage.clientWidth; const H = stage.clientHeight;
+      const pad = W < 640 ? 34 : 80, gap = (W - pad * 2) / (nodes.length - 1), mid = H * 0.6, amp = H * (W < 640 ? 0.04 : 0.09);
+      const pts = nodes.map((_, i) => [pad + gap * i, mid + (i % 2 ? -amp : amp)]);
+      let d = `M${pts[0][0]} ${pts[0][1]}`; lens = [0];
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        d += ` C${x0 + gap / 2} ${y0} ${x1 - gap / 2} ${y1} ${x1} ${y1}`;
+        done.setAttribute('d', d); lens.push(done.getTotalLength());
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      paths.forEach((p) => p.setAttribute('d', d));
+      L = lens[lens.length - 1];
+      done.style.strokeDasharray = `${L}`;
+      nodes.forEach((n, i) => { n.style.transform = `translate(${pts[i][0]}px,${pts[i][1]}px)`; });
+      place();
     };
-    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
-    addEventListener('resize', update);
-    update();
-    // Starting point: fold the steps before it and recount what is left.
-    const sec = lp.closest('section')!;
-    const btns = [...sec.querySelectorAll<HTMLButtonElement>('.lp-start')];
-    const n = sec.querySelector<HTMLElement>('[data-lp-n]')!, w = sec.querySelector<HTMLElement>('[data-lp-w]')!, word = sec.querySelector<HTMLElement>('[data-lp-word]')!;
-    btns.forEach((b) => b.addEventListener('click', () => {
-      const from = Number(b.dataset.from);
-      btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      steps.forEach((s, i) => s.classList.toggle('skip', i < from));
-      const left = steps.slice(from);
-      n.textContent = String(left.length); word.textContent = left.length === 1 ? 'step' : 'steps';
-      w.textContent = String(left.reduce((a, s) => a + Number(s.dataset.w || 0), 0));
-      requestAnimationFrame(() => { update(); if (innerWidth < 1024) steps[from].scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+
+    let from = 0, pos = 0, raf = 0, timer = 0, auto = false, startRole = starts[0].dataset.role!;
+    const place = () => {
+      const p = done.getPointAtLength(pos);
+      walker.style.transform = `translate(${p.x - 20}px,${p.y - 61}px)`;
+      done.style.strokeDashoffset = `${L - pos}`;
+      // Keep the label inside the stage near the edges.
+      const half = role.offsetWidth / 2 + 8;
+      role.style.setProperty('--shift', `${Math.max(half - p.x, Math.min(0, W - half - p.x))}px`);
+    };
+    const setRole = (t: string) => { if (role.textContent === t) return; role.textContent = t; role.classList.remove('pop'); void role.offsetWidth; role.classList.add('pop'); place(); };
+    const show = (point: number) => { // point 0 = origin, 1..n = stops
+      nodes.forEach((n, i) => { n.classList.toggle('had', i > 0 && i <= from); n.classList.toggle('done', i > from && i <= point); n.classList.toggle('at', i === point && i > 0); });
+      const step = Math.max(from, point - 1);
+      panels.forEach((p, i) => p.classList.toggle('on', i === Math.min(panels.length - 1, step)));
+      setRole(point > from ? panels[point - 1].dataset.role! : startRole);
+      walker.classList.toggle('cheer', point === nodes.length - 1 && point > from);
+    };
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); walker.classList.remove('walking'); };
+    // Walk to a point, then (on autoplay) rest there before the next one.
+    const walkTo = (point: number, then?: () => void) => {
+      stop();
+      const target = lens[point];
+      if (RM) { pos = target; place(); show(point); then?.(); return; }
+      const dir = Math.sign(target - pos); if (!dir) { show(point); then?.(); return; }
+      walker.classList.toggle('back', dir < 0); walker.classList.add('walking'); walker.classList.remove('cheer');
+      const speed = Math.max(110, L / 9); let last = performance.now();
+      const tick = (t: number) => {
+        pos += dir * speed * Math.min(0.05, (t - last) / 1000); last = t;
+        if ((target - pos) * dir <= 0) { pos = target; place(); walker.classList.remove('walking', 'back'); show(point); then?.(); return; }
+        place(); raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      auto = true; replay.hidden = true; stop(); pos = lens[from]; place(); show(from);
+      const next = (point: number) => {
+        if (point > nodes.length - 1) { auto = false; replay.hidden = false; return; }
+        timer = window.setTimeout(() => walkTo(point, () => next(point + 1)), point === from + 1 ? 900 : 3000);
+      };
+      if (RM) { show(from + 1); return; }
+      next(from + 1);
+    };
+
+    starts.forEach((b) => b.addEventListener('click', () => {
+      from = Number(b.dataset.from); startRole = b.dataset.role!;
+      starts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const left = panels.slice(from);
+      nEl.textContent = String(left.length); word.textContent = left.length === 1 ? 'stop' : 'stops';
+      wEl.textContent = String(left.reduce((a, p) => a + Number(p.dataset.w || 0), 0));
+      play();
     }));
+    // Clicking a stop takes over from the autoplay and walks straight there.
+    nodes.forEach((n, i) => { if (i) n.addEventListener('click', () => { auto = false; replay.hidden = false; walkTo(i); }); });
+    replay.addEventListener('click', play);
+
+    layout();
+    new ResizeObserver(() => { const w = stage.clientWidth; if (w && w !== W) layout(); }).observe(stage);
+    show(0);
+    // Start walking when the road first comes on screen; wait while it is off screen.
+    let started = false;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; play(); } }, { threshold: 0.5 }).observe(stage);
   });
 </script>
