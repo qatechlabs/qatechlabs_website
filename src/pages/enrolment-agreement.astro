@@ -3,144 +3,58 @@ import Legal from '../layouts/Legal.astro';
 import { site } from '../config/site';
 const l = site.legal;
 ---
-<Legal title="Student enrolment agreement" description="The agreement every QA Tech Labs student signs at enrolment: course details, fees, the 60/40 payment rule, refunds and course rules." updated="9 December 2026 (draft)" noindex>
+<Legal title="Student enrolment agreement" description="The short agreement every QA Tech Labs student signs at enrolment: course details, fees, the 60/40 payment rule, refunds and make-up classes." updated="9 December 2026 (draft)" noindex>
   <p class="draft">Draft for review. Fields in <span class="fill">[brackets]</span> are filled for each student and batch. Not yet in use.</p>
 
-  <p><strong>STUDENT ENROLMENT AGREEMENT</strong></p>
-  <p>Agreement No. <span class="fill">[QTL-ENR-YYYY-NNN]</span>, made on <span class="fill">[date]</span> at Hyderabad, Telangana.</p>
-  <p><strong>Between</strong></p>
-  <ol>
-    <li><strong>QA Tech Labs</strong>, a sole proprietorship of Karthik Kodati, {l.address}, email {site.email}, WhatsApp {site.phone} ("QA Tech Labs", "we", "us");</li>
-    <li><strong>The Student</strong> named in the Schedule below ("Student", "you"); and</li>
-    <li>if the Student is under 18, <strong>the Parent or Guardian</strong> named in the Schedule ("Guardian").</li>
-  </ol>
-  <p>If the Student is under 18, the Guardian enrols the Student and is the party who makes this agreement with QA Tech Labs. The Guardian is responsible for paying the fees and for the Student following the course rules, and "you" then includes the Guardian. By signing, the Guardian also gives verifiable consent, under the Digital Personal Data Protection Act, 2023, for QA Tech Labs to process the Student's personal data for the purposes in Part D.</p>
+  <p>This agreement is between <strong>QA Tech Labs</strong> (proprietor Karthik Kodati, {l.address}; {site.email}; WhatsApp {site.phone}) and the <strong>Student</strong> below. If the Student is under 18, the parent or guardian named below enrols the Student, signs as the party to this agreement, pays the fees and consents to the Student's data being used to run the course.</p>
 
-  <h2>Part A. Schedule</h2>
+  <h2>1. Your course</h2>
   <table>
     <tbody>
-      <tr><th>Student full name (as on ID)</th><td><span class="fill">[name]</span></td></tr>
-      <tr><th>Date of birth</th><td><span class="fill">[DD/MM/YYYY]</span></td></tr>
-      <tr><th>Government ID type and last 4 digits</th><td><span class="fill">[Aadhaar / PAN / Passport, XXXX]</span></td></tr>
-      <tr><th>Mobile (WhatsApp)</th><td><span class="fill">[+91 ...]</span></td></tr>
-      <tr><th>Email</th><td><span class="fill">[email]</span></td></tr>
-      <tr><th>Postal address</th><td><span class="fill">[address]</span></td></tr>
+      <tr><th>Student name, mobile, email</th><td><span class="fill">[name]</span> · <span class="fill">[+91 ...]</span> · <span class="fill">[email]</span></td></tr>
       <tr><th>Parent or guardian (if under 18)</th><td><span class="fill">[name, relation, mobile]</span></td></tr>
-      <tr><th>Course name</th><td><span class="fill">[e.g. Playwright + TypeScript Automation]</span></td></tr>
-      <tr><th>Course page and syllabus version</th><td><span class="fill">[URL]</span> · syllabus PDF dated <span class="fill">[date]</span></td></tr>
-      <tr><th>Batch name</th><td><span class="fill">[e.g. Live, Weekday]</span></td></tr>
-      <tr><th>Start date (first regular live session)</th><td><span class="fill">[DD Month YYYY]</span></td></tr>
-      <tr><th>Schedule</th><td><span class="fill">[e.g. Mon to Thu, 7:00 to 8:30 PM IST]</span></td></tr>
-      <tr><th>Duration</th><td><span class="fill">[N]</span> weeks · <span class="fill">[N]</span> live sessions of <span class="fill">[90]</span> minutes · about <span class="fill">[N]</span> live hours</td></tr>
-      <tr><th>Expected end date</th><td><span class="fill">[DD Month YYYY]</span></td></tr>
-      <tr><th>Mode</th><td>Live online sessions plus recordings</td></tr>
-      <tr><th>Recording access until</th><td><span class="fill">[e.g. 6 months after the end date]</span></td></tr>
-      <tr><th>Total course fee</th><td>₹<span class="fill">[amount]</span> (inclusive of all taxes)</td></tr>
-      <tr><th>Enrolment payment (60%)</th><td>₹<span class="fill">[amount]</span>, paid on <span class="fill">[date]</span>, Razorpay payment ID <span class="fill">[pay_...]</span></td></tr>
-      <tr><th>Balance payment (40%)</th><td>₹<span class="fill">[amount]</span>, due on or before <span class="fill">[start date + 10 days]</span></td></tr>
-      <tr><th>Refund cut-off</th><td>Before the start of the second live session, on <span class="fill">[date and time IST]</span></td></tr>
+      <tr><th>Course and batch</th><td><span class="fill">[course name]</span>, <span class="fill">[batch name]</span></td></tr>
+      <tr><th>Start date and schedule</th><td><span class="fill">[DD Month YYYY]</span> · <span class="fill">[e.g. Mon to Thu, 7:00 to 8:30 PM IST]</span></td></tr>
+      <tr><th>Duration</th><td><span class="fill">[N]</span> weeks · <span class="fill">[N]</span> live sessions · about <span class="fill">[N]</span> hours, plus recordings until <span class="fill">[date]</span></td></tr>
+      <tr><th>Total fee (incl. taxes)</th><td>₹<span class="fill">[amount]</span></td></tr>
+      <tr><th>60% paid at enrolment</th><td>₹<span class="fill">[amount]</span> on <span class="fill">[date]</span>, payment ID <span class="fill">[pay_...]</span></td></tr>
+      <tr><th>40% balance due by</th><td>₹<span class="fill">[amount]</span> by <span class="fill">[start date + 10 days]</span></td></tr>
+      <tr><th>Refund cut-off</th><td>Start of the second live session: <span class="fill">[date and time IST]</span></td></tr>
     </tbody>
   </table>
-  <p>The course page, syllabus PDF, <a href="/refund-policy">refund policy</a> and <a href="/terms">terms</a> as they stood on the date of this agreement form part of it. A dated PDF copy of each is attached as Annexure 1. If they conflict with this agreement, this agreement applies, except where the law gives the Student a better right.</p>
 
-  <h2>Part B. Fees and payment</h2>
+  <h2>2. Key terms</h2>
   <ol>
-    <li><strong>Fee.</strong> The total course fee is the amount in the Schedule. It covers the live sessions, recordings, course materials and assignments for this batch only. There are no other charges.</li>
-    <li><strong>Two-part payment.</strong> You pay 60% of the fee to confirm your seat. You pay the remaining 40% on or before the balance due date in the Schedule, which is 10 days after the regular sessions of your batch start.</li>
-    <li><strong>How to pay the balance.</strong> Through a Razorpay link sent by QA Tech Labs (UPI, cards, EMI or instalments), or by UPI to {site.phone} (PhonePe, Google Pay or Paytm). For UPI, you must send the screenshot or UPI reference on WhatsApp the same day. A payment is counted only when it is received in QA Tech Labs' account. QA Tech Labs never asks you to pay any other number or account.</li>
-    <li><strong>EMI and Pay Later.</strong> Any EMI or Pay Later plan is a contract between you and your bank or lender. You must pay QA Tech Labs in full even if your lender rejects, delays or cancels the plan.</li>
-    <li><strong>Late or unpaid balance.</strong> If the balance is not received by the due date, your access to live sessions, recordings, materials and the course group is paused from the next day until it is paid. Sessions missed during the pause are not repeated, extended or refunded. If the balance is still unpaid 30 days after the due date, QA Tech Labs may end your enrolment by written notice. It will not claim the unpaid balance from you. Any refund of the amount already paid follows Part C, the same as for a student who chooses to stop on that date.</li>
-    <li><strong>Stopping after the cut-off.</strong> If you continue past the refund cut-off, the 40% balance is due on the due date even if you attend only some sessions. If you decide to stop instead, tell us in writing. Your access then ends, QA Tech Labs does not claim the unpaid balance, and any refund follows Part C.</li>
-    <li><strong>Receipts.</strong> Razorpay emails a receipt for each payment. QA Tech Labs sends a payment confirmation on WhatsApp or email for UPI payments. Keep these records.</li>
-    <li><strong>No cash and no third parties.</strong> QA Tech Labs does not take cash and does not use agents. A payment to anyone else is not a payment to QA Tech Labs.</li>
-  </ol>
-
-  <h2>Part C. Refunds and cancellation</h2>
-  <p>You can get a full refund of what you have paid only if you ask in writing before the second live session of your batch starts. After that, fees are not refunded for any personal reason.</p>
-  <ol>
-    <li><strong>Free demo first.</strong> Before enrolling, you were offered a free demo class and the full syllabus, so you could judge the course, trainer and teaching style before paying. You confirm you had that chance.</li>
-    <li><strong>Refund window.</strong> The refund window closes at the refund cut-off in the Schedule: the start of the second live session of your batch. A request received before that time gets a 100% refund of the amount you have paid. Attending or not attending the first session does not change this.</li>
-    <li><strong>How to ask.</strong> A refund request counts only if it is sent by email to {site.email} or by WhatsApp to {site.phone}, from the email or mobile number in the Schedule, with your name, course and Razorpay payment ID. The time shown on the email or WhatsApp message is the time of the request. Phone calls, messages to a trainer, messages in the course group, or messages to anyone else are not refund requests.</li>
-    <li><strong>No refund after the cut-off.</strong> From the start of the second live session, the course fee (both the 60% and the 40%) is not refundable for reasons on your side, including:
+    <li><strong>Payment.</strong> The 40% balance is paid by the due date through a Razorpay link from us or by UPI to {site.phone}. If it is late, access is paused until it is paid. If it is still unpaid 30 days later, your enrolment ends; we do not claim the balance, and any refund follows term 3. <span class="initials">Initials <span class="fill">[__]</span></span></li>
+    <li><strong>Full refund before the second session.</strong> You get 100% of what you paid if you ask in writing (email {site.email} or WhatsApp {site.phone}, from your registered email or mobile, with your payment ID) before the refund cut-off. Refunds are paid within 7 working days.</li>
+    <li><strong>No refund after the cut-off for personal reasons</strong>, such as a new job or work hours, change of mind, missed classes, or not getting a job. The only exceptions are:
       <ol type="a">
-        <li>change of mind, or finding another course or institute;</li>
-        <li>a new job, job change, work hours, travel, exams, health, marriage or family events;</li>
-        <li>not attending, attending only some sessions, or not watching recordings;</li>
-        <li>finding the course too hard or too easy for you, when it is taught as described in the syllabus;</li>
-        <li>not getting a job, interview, salary rise or certification;</li>
-        <li>your internet, computer, power or software problems;</li>
-        <li>your access being paused for an unpaid balance (Part B, clause 5) or ended for misuse (Part D).</li>
+        <li>serious illness or hospitalisation, with a doctor's certificate sent within 15 days of stopping: a free batch transfer or a refund for the sessions not yet held;</li>
+        <li>we cancel the batch, or postpone its start by more than 14 days: a 100% refund or a seat in the next batch;</li>
+        <li>we fail to deliver the live hours and do not make them up within 30 days of your written complaint: a refund for the hours not delivered.</li>
       </ol>
-      <p><strong>Exception for serious illness.</strong> If you are hospitalised or seriously ill and cannot continue, and you send a certificate from a registered medical practitioner within 15 days of stopping, you may choose either a free transfer to a later batch or a refund for the sessions not yet held, worked out as: fee paid ÷ total live sessions × sessions not yet held. A short illness that recordings can cover does not count.</p>
+      <span class="initials">Initials <span class="fill">[__]</span></span>
     </li>
-    <li><strong>One free batch transfer instead of a refund.</strong> If you cannot continue because of work or personal reasons, you may ask to move to a later batch of the same course once, at no extra cost, where seats are available. The request must be in writing before the last live session of your batch. You join the later batch from the topic where you stopped, or from the start if you prefer. You must still pay any unpaid balance. A transferred seat is not refundable and cannot be transferred again or to another person.</li>
-    <li><strong>If QA Tech Labs cancels or postpones.</strong> If QA Tech Labs cancels your batch, you choose either a 100% refund of what you have paid or a seat in the next batch. If the start is postponed by more than 14 days, you may ask for a 100% refund.</li>
-    <li><strong>If QA Tech Labs fails to deliver.</strong> If QA Tech Labs does not deliver the live hours in the Schedule (after allowing for sessions postponed and compensated under Part D, clause 9) and does not make them up within 30 days of you telling us in writing, you get a refund for the undelivered hours, worked out as: fee paid ÷ total live hours × undelivered hours.</li>
-    <li><strong>Refund timing and method.</strong> Approved refunds are paid within 7 working days of approval, to the original payment method through Razorpay, or to the UPI ID that made the payment. QA Tech Labs confirms a request within 2 working days.</li>
-    <li><strong>Duplicate or failed payments.</strong> A payment charged twice is refunded in full. A failed payment is usually reversed by your bank within 5 to 7 working days.</li>
-    <li><strong>No chargebacks.</strong> You agree to use the process above before raising a chargeback or payment dispute with your bank, card issuer or UPI app. If you raise one after the refund cut-off for a reason listed in clause 4, QA Tech Labs will submit this signed agreement, your attendance and access records and your messages as evidence.</li>
-    <li><strong>Other products.</strong> Digital downloads, Test Data Pro and Test Data Masking licences bought separately follow their own rules in the <a href="/refund-policy">refund policy</a> and are not covered here.</li>
-  </ol>
-  <p><strong>Student acknowledgement for Part C</strong> (tick and initial):</p>
-  <ul class="ticks">
-    <li>I understand that I can get a refund only if I ask in writing before the second live session, on <span class="fill">[date and time IST]</span>. Initials: <span class="fill">[__]</span></li>
-    <li>I understand that after that time the full course fee is not refundable for any personal reason listed above. Initials: <span class="fill">[__]</span></li>
-  </ul>
-
-  <h2>Part D. Course rules, liability and signatures</h2>
-  <ol>
-    <li><strong>Seat and start date.</strong> Your seat is confirmed when the 60% payment succeeds and this agreement is signed. The course starts on the start date in the Schedule.</li>
-    <li><strong>Course content.</strong> QA Tech Labs teaches the topics in the syllabus. It may change the order of topics, or update tools and versions to keep the course current, without reducing the total live hours.</li>
-    <li><strong>Attendance.</strong> You are responsible for joining sessions on time. Missed sessions are covered by recordings, not repeat sessions. Recordings are available until the date in the Schedule.</li>
-    <li><strong>Personal use only.</strong> Recordings, slides, code, notes and joining links are for you alone. You must not share, sell, upload, screen-record or forward them, or let anyone else use your login or join on your link. They are owned by QA Tech Labs under the Copyright Act, 1957.</li>
-    <li><strong>Sessions are recorded.</strong> You agree that live sessions, including your voice, video, name and chat messages, are recorded and shared with your batch. You may keep your camera off.</li>
-    <li><strong>Conduct.</strong> You must treat the trainer and other students with respect. No abuse, harassment, spam, selling or recruiting in sessions or groups.</li>
-    <li><strong>Ending enrolment for misuse.</strong> If you break clause 4 or clause 6, QA Tech Labs may end your access after one written warning, or at once for sharing paid material or abuse. No refund is given, and you must pay for losses caused by the breach.</li>
-    <li><strong>Certificate.</strong> A course completion certificate is issued only if the full fee is paid and you complete at least <span class="fill">[75]</span>% of the assignments and the final project. It is a QA Tech Labs certificate, not a government or university qualification.</li>
-    <li><strong>Trainer availability and rescheduling.</strong> The trainer is a working IT professional. On some days a session may not go ahead as scheduled because of the trainer's work commitments (such as client meetings or production issues), or illness of the trainer or a family member.
-      <ol>
-        <li><strong>Notice.</strong> QA Tech Labs will tell you on WhatsApp or in the course group at least 2 hours before the session's start time, except in a genuine emergency (such as sudden illness or a hospital visit), when it will tell you as soon as it reasonably can.</li>
-        <li><strong>Compensation session.</strong> QA Tech Labs will hold a compensation session of the same length within <span class="fill">[14]</span> days. It will offer at least two possible dates and times, announced at least <span class="fill">[24]</span> hours in advance, which may be on a weekend or another weekday, and will hold the session at the time that suits most of the batch. The compensation session is recorded and shared like any other session. If you cannot attend it, you may watch the recording and ask for a short one-to-one doubt-clearing call of up to <span class="fill">[20]</span> minutes for that session.</li>
-        <li><strong>Limit.</strong> Sessions postponed for the trainer's reasons above will be no more than 2 in any 4-week period and no more than 15% of the total live sessions in the Schedule. If either limit is passed, you may choose, in writing, either (i) a free transfer to a later batch of the same course, in addition to clause C5, or (ii) a refund for the live sessions not yet delivered, worked out as: fee paid ÷ total live sessions × sessions not yet delivered.</li>
-        <li><strong>Events outside anyone's control.</strong> Separately, if a session cannot happen because of a widespread internet or power failure, natural events, epidemic or government action, QA Tech Labs will tell you as soon as it can and hold a compensation session under point (b). These sessions do not count towards the limit in point (c).</li>
-        <li><strong>Effect.</strong> A session postponed and compensated under this clause, within the limit in point (c), is not a cancellation, not a failure to deliver, and not a reason for a refund, a fee reduction or a batch transfer outside clause C5.</li>
-      </ol>
-    </li>
-    <li><strong>No job guarantee.</strong> QA Tech Labs does not promise a job, interview, placement, salary or certification result. Interview preparation and referrals, where given, are help, not a promise.</li>
-    <li><strong>Liability.</strong> To the extent the law allows, QA Tech Labs' total liability under this agreement is limited to the fee you have paid. It is not liable for indirect loss, such as lost job offers or income. Nothing in this clause limits any right you have under the Consumer Protection Act, 2019.</li>
-    <li><strong>Your personal data.</strong> QA Tech Labs uses your details only to run the course, take payments and keep records of this agreement, as described in its <a href="/privacy">privacy policy</a>, in line with the Digital Personal Data Protection Act, 2023. Signed agreements and payment records are kept for 8 years for tax and legal reasons. For a Student under 18, QA Tech Labs processes the Student's data only with the Guardian's consent, does not track the Student or use the data for advertising, and lets the Guardian ask for it to be corrected or deleted, subject to the records it must keep.</li>
-    <li><strong>Notices.</strong> Messages sent to the email or WhatsApp number in the Schedule count as written notice to you. Notices to QA Tech Labs go to {site.email} or WhatsApp {site.phone}.</li>
-    <li><strong>Complaints.</strong> Raise any complaint first with the Grievance Officer, {l.grievanceOfficer}, {l.grievanceEmail}, {site.phone} (Mon to Sat, 10 AM to 6 PM IST). Complaints are acknowledged within 48 hours and resolved within one month.</li>
-    <li><strong>Law and jurisdiction.</strong> This agreement is governed by the laws of India. Subject to your right to approach a Consumer Commission under the Consumer Protection Act, 2019, the courts at Hyderabad, Telangana have exclusive jurisdiction.</li>
-    <li><strong>Whole agreement.</strong> This agreement, with Annexure 1, is the full agreement on this enrolment. Nothing said by phone, in a demo, in an advertisement or by any person changes it unless QA Tech Labs confirms it in writing. If any clause is found invalid, the rest stays in force.</li>
-    <li><strong>Electronic signature and acceptance.</strong> This agreement is an electronic record under the Information Technology Act, 2000. Signing it by Aadhaar eSign is an electronic signature under section 3A of that Act. Accepting it by entering an OTP sent to your registered mobile or email forms a valid and binding contract under section 10A of that Act. QA Tech Labs keeps the signing or OTP log as proof of your acceptance.</li>
+    <li><strong>One free batch transfer.</strong> If you cannot continue, you may move once to a later batch of the same course, where seats are available, by asking in writing before the last live session.</li>
+    <li><strong>Make-up classes.</strong> The trainer is a working IT professional. A session may sometimes be postponed for work commitments or illness of the trainer or family. We tell you at least 2 hours before (or as soon as possible in an emergency) and hold a recorded make-up session of the same length within <span class="fill">[14]</span> days, offering at least two time slots. No more than 2 sessions in any 4 weeks, and no more than 15% of all sessions, are postponed this way. Beyond that, you may choose a free transfer or a refund for the sessions not yet held. Within these limits a postponement is not a reason for a refund. Sessions lost to events outside anyone's control are made up the same way. <span class="initials">Initials <span class="fill">[__]</span></span></li>
+    <li><strong>Recordings and materials are for you only.</strong> Sharing them, or your login or class link, ends your access without a refund. <span class="initials">Initials <span class="fill">[__]</span></span></li>
+    <li><strong>No job guarantee.</strong> We teach skills and help you prepare; we do not promise a job, placement or salary.</li>
+    <li><strong>Certificate.</strong> Issued when the full fee is paid and at least <span class="fill">[75]</span>% of assignments and the final project are done.</li>
+    <li><strong>Other terms.</strong> Our <a href="/terms">terms</a>, <a href="/refund-policy">refund policy</a> and <a href="/privacy">privacy policy</a> dated <span class="fill">[date]</span> are attached and form part of this agreement. Where they differ, this agreement applies, unless the law gives you a better right. Nothing here limits your rights under the Consumer Protection Act, 2019. Indian law applies, with the courts at Hyderabad, subject to those rights.</li>
   </ol>
 
-  <p><strong>Student declarations</strong> (tick and initial each):</p>
-  <ul class="ticks">
-    <li>I have read the full syllabus and attended or was offered a free demo class. Initials: <span class="fill">[__]</span></li>
-    <li>The course name, start date, schedule, duration and fee in the Schedule are correct. Initials: <span class="fill">[__]</span></li>
-    <li>I will pay the 40% balance by <span class="fill">[due date]</span> and understand access is paused if I do not. Initials: <span class="fill">[__]</span></li>
-    <li>I understand there is no job or placement guarantee. Initials: <span class="fill">[__]</span></li>
-    <li>I understand the trainer is a working professional. A session may occasionally be postponed with at least 2 hours' notice (except in an emergency) and made up by a compensation session of the same length, within the limits in Part D, clause 9. Within those limits, this is not a reason for a refund. Initials: <span class="fill">[__]</span></li>
-    <li>I will not share recordings, materials or my login with anyone. Initials: <span class="fill">[__]</span></li>
-    <li>I have read this agreement in English, understood it, had time to ask questions, and sign it freely. Initials: <span class="fill">[__]</span></li>
-  </ul>
-
-  <h2>Signatures</h2>
+  <h2>3. Declaration and signatures</h2>
+  <p>I have read the syllabus, was offered a free demo class, and have read and understood this agreement. The details in section 1 are correct, and I sign freely.</p>
   <div class="sig">
     <table>
       <thead><tr><th></th><th>Student</th><th>Parent or guardian (if under 18)</th><th>For QA Tech Labs</th></tr></thead>
       <tbody>
         <tr><th>Name</th><td><span class="fill">[name]</span></td><td><span class="fill">[name]</span></td><td>Karthik Kodati, Proprietor</td></tr>
-        <tr><th>Signature</th><td><span class="fill">[eSign / OTP]</span></td><td><span class="fill">[eSign / OTP]</span></td><td><span class="fill">[eSign]</span></td></tr>
+        <tr><th>Signature</th><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td></tr>
         <tr><th>Date and time (IST)</th><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td></tr>
-        <tr><th>Signing method and reference</th><td><span class="fill">[eSign txn ID / OTP log ID]</span></td><td><span class="fill">[ref]</span></td><td><span class="fill">[ref]</span></td></tr>
-        <tr><th>IP address and device</th><td><span class="fill">[from signing platform]</span></td><td><span class="fill">[ref]</span></td><td></td></tr>
       </tbody>
     </table>
   </div>
-  <p><strong>Annexure 1:</strong> dated PDFs of the course page, syllabus, refund policy, terms and privacy policy as on the date of signing.</p>
 </Legal>
 
 <style>
@@ -154,4 +68,5 @@ const l = site.legal;
   ul.ticks { list-style: none; padding-left: 0; }
   ul.ticks li { position: relative; padding-left: 2rem; }
   ul.ticks li::before { content: ""; position: absolute; left: 0; top: .3rem; width: 1.05rem; height: 1.05rem; border: 2px solid currentColor; border-radius: .25rem; opacity: .7; }
+  .initials { display: block; margin-top: .35rem; font-size: .85rem; opacity: .8; }
 </style>
