@@ -5,6 +5,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
 import ParticleStory from '../components/ParticleStory.astro';
 import LiveCode from '../components/LiveCode.astro';
+import LearningPath from '../components/LearningPath.astro';
 import CourseCarousel from '../components/CourseCarousel.astro';
 import Marquee from '../components/Marquee.astro';
 import Stats from '../components/Stats.astro';
@@ -20,13 +21,6 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, 
 // started after the last deploy, so the next one shows instead.
 const nextBatches = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
-const pillars = [
-  { icon: 'book', title: 'The QA Library', body: 'Free, structured guides on every testing discipline plus AI for testers. Start anywhere, follow a path.', href: '/library', cta: 'Browse the library' },
-  { icon: 'play', title: 'Free demo class', body: 'Join a live session before you pay, meet the trainer and see how a real class runs.', href: whatsappLink(site.demoMessage), cta: 'Book on WhatsApp', external: true },
-  { icon: 'users', title: 'Live courses', body: 'Small live batches where you build a real app and a real framework from scratch, with weekly code review.', href: '/courses', cta: 'See courses' },
-  { icon: 'mic', title: 'Interview practice', body: 'Mock interviews, question banks and timed practice at interview.qatechlabs.com.', href: site.interviewUrl, cta: 'Practise', external: true },
-];
 
 const homeTools = [
   { icon: 'database', tag: 'Free', title: 'Indian test data generator', body: 'Fake names, Aadhaar, PAN, GSTIN, UPI, IFSC, mobile and addresses that pass format checks. Download CSV, JSON or SQL.', href: '/tools/indian-test-data-generator', cta: 'Generate test data' },
@@ -62,58 +56,50 @@ const topics = [
     </div>
   </section>
 
-  <!-- Four pillars -->
-  <section data-say="There are four ways to use this site: a free library, a free demo class, live courses and interview practice." class="container-x py-16 sm:py-24">
+  <!-- Bento: the four ways to use the site -->
+  <section data-say="There are four ways to use this site: a free library, a free demo class, live courses and interview practice." class="container-x py-16 sm:py-28">
     <div class="reveal"><SectionHeading eyebrow="One place for QA" title="Everything a tester needs, in one place" subtitle="Most of it is free. The live courses are for when you want to go deep with guidance." align="center" /></div>
-    <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {pillars.map((p) => (
-        <a href={p.href} target={p.external ? '_blank' : undefined} rel={p.external ? 'noopener' : undefined} class="card group">
-          <span class="inline-flex rounded-xl bg-accent-500/15 p-3 text-accent-300"><Icon name={p.icon} /></span>
-          <h3 class="mt-5 text-lg font-bold text-ink">{p.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
-          <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{p.cta} <span aria-hidden="true">→</span></span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- Meet your trainer -->
-  <section data-say="This is Karthik, your trainer. He has spent 9+ years building test automation for large enterprises." data-say-cta="Read his story|/about" class="relative overflow-hidden bg-surface-2 py-16 sm:py-20">
-    <div class="container-x grid items-center gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" class="reveal-zoom mx-auto aspect-square w-full max-w-xs rounded-3xl border border-line object-cover shadow-glow transition duration-700" />
-      </div>
-      <div class="lg:col-span-8">
-        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Your trainer</p>
-        <h2 class="mt-3 text-3xl font-bold text-ink">{site.founder}</h2>
-        <p class="mt-1 text-muted">Quality Engineering Architect and Senior SDET · 9+ years · Hyderabad</p>
-        <p class="mt-5 max-w-2xl text-muted-strong">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
-        <ul class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">3000+</span><span class="text-muted">testers trained</span></li>
-          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">9+ yrs</span><span class="text-muted">enterprise automation</span></li>
-          <li class="rounded-xl border border-line bg-surface p-4"><span class="block text-2xl font-bold text-ink">UK · US · AU</span><span class="text-muted">learners beyond India</span></li>
+    <div class="bento mt-14 grid gap-5 lg:grid-cols-12">
+      <a href="/library" class="card group flex flex-col lg:col-span-5 lg:row-span-2">
+        <span class="bento-ico"><Icon name="book" /></span>
+        <h3 class="mt-5 text-2xl font-semibold text-ink">The QA Library</h3>
+        <p class="mt-2 max-w-sm text-muted">Free, structured guides on every testing discipline plus AI for testers. Start anywhere, follow a path.</p>
+        <ul class="mt-6 flex flex-1 flex-wrap content-start gap-2" aria-label="Topics covered">
+          {topics.map((t) => <li class="bento-chip"><Icon name={t.icon} class="h-4 w-4 text-lab-400" />{t.name}</li>)}
         </ul>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a href="/about" class="btn-dark">Read Karthik's story</a>
-          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary">Book a free demo class</a>
+        <span class="bento-cta">Browse the library <span aria-hidden="true">→</span></span>
+      </a>
+      <a href="/courses" class="card group flex flex-col justify-between gap-6 sm:flex-row sm:items-end lg:col-span-7">
+        <div>
+          <span class="bento-ico"><Icon name="users" /></span>
+          <h3 class="mt-5 text-2xl font-semibold text-ink">Live courses</h3>
+          <p class="mt-2 max-w-md text-muted">Small live batches where you build a real app and a real framework from scratch, with weekly code review.</p>
+          <span class="bento-cta">See courses <span aria-hidden="true">→</span></span>
         </div>
-      </div>
+        <div class="shrink-0 text-left sm:text-right">
+          <p class="bento-big">{courses.length}</p>
+          <p class="font-mono text-[11px] uppercase tracking-wider text-muted">live courses</p>
+          {nextBatches[0] && <p class="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-ink"><span class="h-2 w-2 animate-pulse rounded-full bg-pass"></span>Next batch {fmt(nextBatches[0].starts)}</p>}
+        </div>
+      </a>
+      <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="card group flex flex-col lg:col-span-4">
+        <span class="bento-play" aria-hidden="true"><Icon name="play" /></span>
+        <h3 class="mt-5 text-xl font-semibold text-ink">Free demo class</h3>
+        <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">Join a live session before you pay, meet the trainer and see how a real class runs.</p>
+        <span class="bento-cta">Book on WhatsApp <span aria-hidden="true">→</span></span>
+      </a>
+      <a href={site.interviewUrl} target="_blank" rel="noopener" class="card group flex flex-col lg:col-span-3">
+        <span class="bento-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <h3 class="mt-5 text-xl font-semibold text-ink">Interview practice</h3>
+        <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">Mock interviews, question banks and timed practice.</p>
+        <span class="bento-cta">Practise <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
 
   <Stats />
 
-  <!-- Topics strip -->
-  <section data-say="These are the skills the courses cover, from manual testing to AI for QA." class="border-y border-line bg-surface-2 py-10">
-    <div class="container-x">
-      <p class="text-center text-xs font-semibold uppercase tracking-wider text-dim">What we cover</p>
-      <ul class="stagger mt-6 flex flex-wrap justify-center gap-3">
-        {topics.map((t) => (
-          <li><a href="/library" class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-accent-500"><Icon name={t.icon} class="h-4 w-4 text-lab-400" />{t.name}</a></li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  <LearningPath />
 
   <!-- Featured courses -->
   <section data-say="Here are the live courses. Each card shows the length and the fee. Point at one and I will tell you who it is for." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-16 sm:py-24">
@@ -126,8 +112,32 @@ const topics = [
     </div>
   </section>
 
+  <!-- Meet your trainer -->
+  <section data-say="This is Karthik, your trainer. He has spent 9+ years building test automation for large enterprises." data-say-cta="Read his story|/about" class="band relative overflow-hidden py-16 sm:py-24">
+    <div class="container-x grid items-center gap-10 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <div class="halo mx-auto max-w-xs"><img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" class="reveal-zoom mx-auto aspect-square w-full max-w-xs rounded-3xl object-cover transition duration-700" /></div>
+      </div>
+      <div class="lg:col-span-8">
+        <span class="eyebrow">Your trainer</span>
+        <h2 class="title-xl mt-3">{site.founder}</h2>
+        <p class="mt-1 text-muted">Quality Engineering Architect and Senior SDET · 9+ years · Hyderabad</p>
+        <p class="mt-5 max-w-2xl text-muted-strong">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
+        <ul class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink">3000+</span><span class="text-muted">testers trained</span></li>
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink">9+ yrs</span><span class="text-muted">enterprise automation</span></li>
+          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink">UK · US · AU</span><span class="text-muted">learners beyond India</span></li>
+        </ul>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
+          <a href="/about" class="btn-dark">Read Karthik's story</a>
+          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary">Book a free demo class</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Free tools -->
-  <section data-say="These tools are free. Try the test data generator: it works right here in your browser." data-say-cta="Open the generator|/tools/indian-test-data-generator" class="border-y border-line bg-surface-2 py-16 sm:py-20">
+  <section data-say="These tools are free. Try the test data generator: it works right here in your browser." data-say-cta="Open the generator|/tools/indian-test-data-generator" class="band py-16 sm:py-24">
     <div class="container-x">
       <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading eyebrow="Free tools" title="Tools for testers" subtitle="Valid fake Indian test data in seconds, right in your browser. No sign-up." />
@@ -150,7 +160,7 @@ const topics = [
   </section>
 
   <!-- Why different -->
-  <section data-say="This is what makes the training different: you build one real project across the course, and your code gets reviewed." class="relative overflow-hidden bg-surface-2 py-16 sm:py-24">
+  <section data-say="This is what makes the training different: you build one real project across the course, and your code gets reviewed." class="relative overflow-hidden py-16 sm:py-28">
     <div class="absolute right-0 top-0 h-80 w-80 rounded-full bg-accent-600/15 blur-3xl" aria-hidden="true"></div>
     <div class="container-x relative grid gap-12 lg:grid-cols-2 lg:items-center">
       <div class="reveal">
@@ -197,3 +207,23 @@ const topics = [
 
   <CTA />
 </Base>
+
+<style>
+  .bento-ico, .bento-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; color: #c4b5fd; background: linear-gradient(135deg, rgb(139 92 246 / .28), rgb(34 211 238 / .14)); border: 1px solid rgb(255 255 255 / .1); }
+  .bento-play { border-radius: 50%; color: #fff; background: linear-gradient(135deg, #8b5cf6, #22d3ee); animation: bento-pulse 2.4s ease-out infinite; }
+  @keyframes bento-pulse { 0% { box-shadow: 0 0 0 0 rgb(139 92 246 / .55); } 100% { box-shadow: 0 0 0 22px rgb(139 92 246 / 0); } }
+  .bento-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); }
+  .bento-cta { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #67e8f9; transition: gap .2s; }
+  .group:hover .bento-cta { gap: 12px; }
+  .bento-big { font-family: var(--font-display); font-weight: 600; font-size: clamp(4rem, 9vw, 7rem); line-height: .85; letter-spacing: -.06em; background: linear-gradient(120deg, #fff 10%, #a78bfa 55%, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .bento-wave { display: inline-flex; align-items: center; gap: 4px; height: 48px; }
+  .bento-wave i { width: 4px; border-radius: 4px; background: linear-gradient(#a78bfa, #22d3ee); height: 30%; animation: bento-wave 1.2s ease-in-out infinite; }
+  .bento-wave i:nth-child(2) { animation-delay: -.2s; } .bento-wave i:nth-child(3) { animation-delay: -.5s; } .bento-wave i:nth-child(4) { animation-delay: -.8s; }
+  .bento-wave i:nth-child(5) { animation-delay: -.35s; } .bento-wave i:nth-child(6) { animation-delay: -.65s; } .bento-wave i:nth-child(7) { animation-delay: -.1s; }
+  @keyframes bento-wave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
+  /* Trainer photo: slowly turning ring in the logo colours */
+  .halo { position: relative; border-radius: 1.6rem; padding: 3px; overflow: hidden; box-shadow: 0 40px 90px -40px rgb(139 92 246 / .8); }
+  .halo::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, #a78bfa, #22d3ee, transparent 40%, transparent 60%, #a78bfa); animation: halo-spin 7s linear infinite; }
+  .halo :global(img) { position: relative; border-radius: 1.45rem; display: block; }
+  @keyframes halo-spin { to { transform: rotate(360deg); } }
+</style>

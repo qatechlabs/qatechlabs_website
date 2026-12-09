@@ -5,18 +5,21 @@
  */
 import { stats } from '../config/site';
 ---
-<section class="container-x py-12">
-  <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<section class="container-x py-14 sm:py-20" data-say="The numbers so far: 3000+ testers trained, and every live session is recorded for you.">
+  <dl class="stat-grid grid grid-cols-2 lg:grid-cols-4">
     {stats.map((s) => (
-      <div class="card text-center">
-        <dd class="font-display text-4xl font-bold text-ink">
-          <span data-count={s.value} data-suffix={s.suffix ?? ''}>{s.value.toLocaleString('en-US')}{s.suffix ?? ''}</span>
-        </dd>
-        <dt class="mt-2 text-sm text-muted">{s.label}</dt>
+      <div class="stat reveal px-4 py-8 text-center sm:px-6">
+        <dd class="stat-num"><span data-count={s.value} data-suffix={s.suffix ?? ''}>{s.value.toLocaleString('en-US')}{s.suffix ?? ''}</span></dd>
+        <dt class="mt-3 font-mono text-[11px] uppercase tracking-wider text-muted">{s.label}</dt>
       </div>
     ))}
   </dl>
 </section>
+<style>
+  .stat-grid { border-radius: 2rem; border: 1px solid rgb(255 255 255 / .08); background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .01)); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); overflow: hidden; }
+  .stat { border-color: rgb(255 255 255 / .07); border-style: solid; border-width: 0 1px 1px 0; }
+  .stat-num { font-family: var(--font-display); font-weight: 600; letter-spacing: -.05em; line-height: 1; font-size: clamp(2.6rem, 6.5vw, 5.2rem); font-variant-numeric: tabular-nums; background: linear-gradient(120deg, #fff 20%, #a78bfa 60%, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+</style>
 <script>
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fmt = (n: number) => n.toLocaleString('en-US');

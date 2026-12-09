@@ -1,0 +1,70 @@
+---
+/**
+ * The route from beginner to job-ready, drawn as a line that fills while the visitor
+ * scrolls. Each stop links to the real course for that stage.
+ */
+const steps = [
+  { n: '01', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', links: [['Manual Testing', '/courses/manual-testing-foundations']] },
+  { n: '02', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', links: [['SQL & Database Testing', '/courses/sql-database-testing'], ['API Testing with Postman', '/courses/api-testing-postman']] },
+  { n: '03', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', links: [['Playwright + TypeScript', '/courses/playwright-typescript-automation'], ['Selenium with Java', '/courses/selenium-java-automation']] },
+  { n: '04', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', links: [['Performance (JMeter + k6)', '/courses/performance-testing-jmeter-k6'], ['AI for Testers', '/courses/ai-for-testers']] },
+  { n: '05', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', links: [['SDET Interview Bootcamp', '/courses/sdet-interview-bootcamp']] },
+];
+---
+<section class="container-x py-16 sm:py-28" data-say="This is the route from beginner to job-ready, in five steps. Start at the step that matches where you are today." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
+  <div class="grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-5">
+      <div class="reveal lg:sticky lg:top-32">
+        <span class="eyebrow">Your route</span>
+        <h2 class="title-xl mt-4">From first test case to job offer</h2>
+        <p class="mt-4 max-w-md text-lg text-muted">Five steps, in the order the job actually needs them. Join at the step that matches where you are today.</p>
+        <a href="/courses/full-stack-testing" class="btn-primary mt-8">All five in one course</a>
+      </div>
+    </div>
+    <ol class="lp relative lg:col-span-7" data-path>
+      <span class="lp-rail" aria-hidden="true"><span class="lp-fill"></span></span>
+      {steps.map((s) => (
+        <li class="lp-step">
+          <span class="lp-dot" aria-hidden="true"></span>
+          <div class="card" data-noreveal>
+            <span class="font-mono text-xs text-lab-300">{s.n}</span>
+            <h3 class="mt-2 text-xl font-semibold text-ink sm:text-2xl">{s.t}</h3>
+            <p class="mt-2 text-muted">{s.b}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {s.links.map(([label, href]) => <a href={href} class="lp-link">{label} <span aria-hidden="true">→</span></a>)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .lp { list-style: none; padding-left: 44px; display: grid; gap: 22px; --p: 0; }
+  .lp-rail { position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: rgb(255 255 255 / .1); overflow: hidden; }
+  .lp-fill { position: absolute; inset: 0; transform-origin: top; transform: scaleY(var(--p)); background: linear-gradient(#a78bfa, #22d3ee); box-shadow: 0 0 18px #22d3ee; }
+  .lp-step { position: relative; opacity: .45; transform: translateX(14px); transition: opacity .5s, transform .5s; }
+  .lp-step.on { opacity: 1; transform: none; }
+  .lp-dot { position: absolute; left: -38px; top: 28px; width: 16px; height: 16px; border-radius: 50%; background: #0f1320; border: 2px solid rgb(255 255 255 / .25); transition: border-color .4s, box-shadow .4s, background .4s; }
+  .lp-step.on .lp-dot { border-color: #22d3ee; background: #22d3ee; box-shadow: 0 0 0 5px rgb(34 211 238 / .16), 0 0 22px #22d3ee; }
+  .lp-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); transition: border-color .2s, background .2s; }
+  .lp-link:hover { border-color: #a78bfa; background: rgb(139 92 246 / .16); }
+  @media (prefers-reduced-motion: reduce) { .lp-step { opacity: 1; transform: none; } .lp { --p: 1; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-path]').forEach((lp) => {
+    const steps = [...lp.querySelectorAll<HTMLElement>('.lp-step')];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = lp.getBoundingClientRect();
+      const line = innerHeight * 0.62; // the fill follows a line a little below mid-screen
+      const p = Math.max(0, Math.min(1, (line - r.top) / r.height));
+      lp.style.setProperty('--p', p.toFixed(4));
+      steps.forEach((s) => s.classList.toggle('on', s.getBoundingClientRect().top + 36 < line));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+</script>
