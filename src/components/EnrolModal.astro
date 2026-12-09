@@ -4,8 +4,20 @@
  * Opening /courses/<slug>#enrol opens it straight away (used by the Batches page).
  */
 import { formatPrice, site, upfrontAmount, balanceAmount } from '../config/site';
-interface Props { kind?: 'course' | 'resource' | 'pro' | 'masking'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[] }
-const { kind = 'course', id, title, shortTitle, price, plans = [] } = Astro.props;
+import AgreementTerms from './AgreementTerms.astro';
+interface Props {
+  kind?: 'course' | 'resource' | 'pro' | 'masking'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[];
+  batch?: { title: string; starts: string; schedule: string; duration: string }; course?: { duration: string; sessions: number; hours: number };
+}
+const { kind = 'course', id, title, shortTitle, price, plans = [], batch, course } = Astro.props;
+const fmtDate = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const agreeTicks = [
+  ['payment', `I will pay the 40% balance (if I pay in two parts) within ${site.payments.instalment.balanceDays} days after the regular sessions start. Access is paused if it is late.`],
+  ['refund', 'I can get a full refund only if I ask in writing before the second live session. After that there is no refund for personal reasons, except the cases in term 3.'],
+  ['makeup', 'The trainer is a working professional. A session may sometimes be postponed with notice and made up within the limits in term 5; that is not a reason for a refund.'],
+  ['recordings', 'Recordings, materials and my login are for me only. Sharing them ends my access without a refund.'],
+  ['declaration', 'I have read the syllabus and this agreement, was offered a free demo class, and accept it freely.'],
+];
 const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : kind === 'pro' || kind === 'masking' ? '/contact?intent=tool' : `/contact?resource=${encodeURIComponent(shortTitle)}`;
 const inst = site.payments.instalment;
 const radio = 'flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-2 p-3 has-[:checked]:border-lab-500 has-[:checked]:bg-lab-500/10';
@@ -36,7 +48,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       </fieldset>
     )}
     {kind === 'course' && (
-      <fieldset class="mt-5 grid gap-2">
+      <fieldset id="enrol-plan" class="mt-5 grid gap-2">
         <legend class="mb-2 text-sm font-medium">How would you like to pay?</legend>
         <label class={radio}>
           <input type="radio" name="plan" value="full" checked class="mt-1 accent-lab-500" />
@@ -48,7 +60,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         </label>
       </fieldset>
     )}
-    <div class="mt-6 grid gap-4">
+    <div id="enrol-details" class="mt-6 grid gap-4">
       <label class="block text-sm font-medium">Full name
         <input required name="name" autocomplete="name" maxlength="120" class={input} />
       </label>
@@ -64,11 +76,44 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         <input required name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" pattern="[+\d][\d\s\-]{6,18}" placeholder="+91 98765 43210" class={input} />
       </label>
     </div>
+    {kind === 'course' && (
+      <div id="agree-step" class="mt-6 hidden">
+        <p class="text-sm font-semibold text-ink">Step 2 of 2: read and sign the enrolment agreement</p>
+        <p class="mt-1 text-xs text-dim">You can read it any time on <a href="/enrolment-agreement" target="_blank" class="underline">its own page</a>.</p>
+        <div class="agree-box mt-3 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 text-sm prose-ql">
+          <AgreementTerms signatures={false} student="As entered in step 1" guardian="If you are under 18, your parent or guardian must enrol you: please contact us" course={`${title}${batch ? `, ${batch.title}` : ''}`}
+            start={batch ? `${fmtDate(batch.starts)} · ${batch.schedule}` : 'Next batch: date and timings confirmed to you by email or WhatsApp'}
+            duration={course ? `${batch?.duration ?? course.duration} · ${course.sessions} live sessions · about ${course.hours} hours, plus recordings` : 'As on the course page'}
+            fee={formatPrice(price)} upfront={`${formatPrice(upfrontAmount(price))} if you pay in two parts (or the full fee now)`}
+            balance={`${formatPrice(balanceAmount(price))} within ${site.payments.instalment.balanceDays} days after the regular sessions start`}
+            cutoff="The start of the second live session of your batch" makeupDays="14" certificate="75" policiesDate="the day you sign" />
+        </div>
+        <fieldset class="mt-4 grid gap-2">
+          <legend class="mb-1 text-sm font-medium">Tick each point to confirm</legend>
+          {agreeTicks.map(([v, text]) => (
+            <label class="flex items-start gap-3 text-sm text-muted-strong">
+              <input type="checkbox" name="tick" value={v} class="mt-1 accent-lab-500" />
+              <span>{text}</span>
+            </label>
+          ))}
+        </fieldset>
+        <label class="mt-4 block text-sm font-medium">Type your full name to sign
+          <input name="typedName" autocomplete="off" maxlength="120" class={input} />
+        </label>
+        <div id="agree-code" class="mt-4 hidden">
+          <label class="block text-sm font-medium"><span id="agree-code-label">Enter the 6-digit code we sent you</span>
+            <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" class={input} />
+          </label>
+          <button type="button" id="agree-resend" class="mt-2 text-xs text-lab-300 hover:underline">Send the code again</button>
+        </div>
+        <button type="button" id="agree-back" class="mt-3 text-xs text-lab-300 hover:underline">← Change my details</button>
+      </div>
+    )}
     <p id="enrol-error" class="mt-4 hidden rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300" role="alert"></p>
     {kind === 'course' && <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-muted-strong"><span class="font-semibold text-ink">First class is risk-free:</span> ask before the 2nd live session and you get a full refund.</p>}
     {kind === 'masking' && <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-muted-strong">Your licence key appears right after payment, with the download. It is a one-time payment, not a subscription: nothing renews automatically. <a href="/refund-policy" class="underline">Refund policy</a></p>}
     {kind === 'pro' && <p class="mt-5 rounded-lg border border-lab-400/40 bg-lab-400/10 px-3 py-2 text-sm text-muted-strong">Your Pro key appears right after payment. It is a one-time payment, not a subscription: nothing renews automatically. <a href="/refund-policy" class="underline">Refund policy</a></p>}
-    <button id="enrol-pay" type="submit" class="btn-primary mt-4 w-full">Pay {formatPrice(price)} securely</button>
+    <button id="enrol-pay" type="submit" class="btn-primary mt-4 w-full">{kind === 'course' ? 'Continue to the agreement' : `Pay ${formatPrice(price)} securely`}</button>
     <p class="mt-3 text-center text-xs text-dim">UPI, cards, net banking and wallets via Razorpay. {site.payments.currencyNote.split('.')[0]}.</p>
     <p class="mt-1 text-center text-xs text-dim">If your payment does not go through, we may contact you on WhatsApp or email to help you complete it. <a href="/privacy" class="underline">Privacy</a></p>
     <a href={contactHref} class="mt-2 block text-center text-xs text-lab-300 hover:underline">Have a question first? Talk to us</a>
@@ -87,7 +132,11 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const hasPlans = kind === 'pro' || kind === 'masking';
     const itemId = () => (hasPlans ? proPlan()?.value ?? id : id);
     const shownPrice = () => (hasPlans ? proPlan()?.dataset.price ?? price : plan() === 'part' ? part : price);
-    const payText = () => `Pay ${shownPrice()} securely`;
+    // Courses: step 1 is details, step 2 is the enrolment agreement (ticks, typed name, OTP), then payment.
+    let step: 'details' | 'agree' = 'details', otpSent = false, otpToken = '', acceptance = '';
+    const payText = () => kind !== 'course' ? `Pay ${shownPrice()} securely`
+      : step === 'details' ? 'Continue to the agreement'
+      : otpSent || acceptance ? `Sign and pay ${shownPrice()}` : 'Sign the agreement';
     const priceEl = document.getElementById('enrol-price');
     form.querySelectorAll('input[name="plan"], input[name="proplan"]').forEach((r) => r.addEventListener('change', () => {
       if (hasPlans && priceEl) priceEl.textContent = shownPrice() ?? '';
@@ -128,6 +177,24 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const busy = (on: boolean, label = 'Opening secure checkout…') => { pay.disabled = on; pay.textContent = on ? label : payText(); };
 
     const open = () => { errorBox.classList.add('hidden'); dialog.showModal(); };
+    const el = (x: string) => document.getElementById(x);
+    const showStep = (next: 'details' | 'agree') => {
+      step = next;
+      el('enrol-plan')?.classList.toggle('hidden', next === 'agree');
+      el('enrol-details')?.classList.toggle('hidden', next === 'agree');
+      el('agree-step')?.classList.toggle('hidden', next === 'details');
+      errorBox.classList.add('hidden');
+      if (!pay.disabled) pay.textContent = payText();
+      form.scrollTop = 0; dialog.scrollTop = 0;
+    };
+    el('agree-back')?.addEventListener('click', () => {
+      otpSent = false; otpToken = ''; acceptance = '';
+      el('agree-code')?.classList.add('hidden');
+      showStep('details');
+    });
+    el('agree-resend')?.addEventListener('click', () => { otpSent = false; form.requestSubmit(); });
+    const post = (url: string, data: object) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      .then(async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) })).catch(() => ({ status: 0, error: 'network' }));
     document.querySelectorAll('[data-enrol]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); open(); }));
     document.getElementById('enrol-close')!.addEventListener('click', () => dialog.close());
     if (location.hash === '#enrol') open();
@@ -149,10 +216,56 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       const fd = new FormData(form);
       const details = { name: String(fd.get('name')), email: String(fd.get('email')), phone: String(fd.get('phone')) };
       const company = String(fd.get('company') ?? '');
+      if (kind !== 'course') return startPayment(details, company, '');
+      if (step === 'details') return showStep('agree');
+      if (acceptance) return startPayment(details, company, acceptance);
+      const ticks = fd.getAll('tick').map(String);
+      if (ticks.length < form.querySelectorAll('input[name="tick"]').length) return showError('Please tick each point to confirm.');
+      const typedName = String(fd.get('typedName') ?? '').trim();
+      if (!typedName) return showError('Please type your full name to sign.');
+      const sign = async (code: string) => {
+        busy(true, 'Signing the agreement…');
+        const r: any = await post('/api/agreement/accept', { course: id, ...details, typedName, ticks, token: otpToken, code });
+        if (r.ok && r.acceptance) { acceptance = r.acceptance; return startPayment(details, company, acceptance); }
+        busy(false);
+        const msg: Record<string, string> = {
+          otp_wrong: 'That code is not right. Please check it and try again.',
+          otp_expired: 'The code has expired. Tap "Send the code again".',
+          otp_mismatch: 'Your details changed after the code was sent. Tap "Send the code again".',
+          name_mismatch: 'Please type your full name exactly as you entered it in step 1.',
+          ticks_missing: 'Please tick each point to confirm.',
+          too_many: 'Too many tries. Please wait a few minutes and send a new code.',
+        };
+        showError(msg[r.error] ?? `We could not record your signature. Please try again, or <a class="underline" href="${contact}">contact us</a>.`);
+      };
+      if (!otpSent) {
+        busy(true, 'Sending your code…');
+        const r: any = await post('/api/agreement/otp', { course: id, ...details });
+        if (r.otp === false) return sign('');
+        busy(false);
+        if (!r.otp) {
+          if (r.error === 'too_many') return showError('Too many codes requested. Please wait a few minutes and try again.');
+          if (r.error === 'invalid_details') return showError('Please check your name, email and phone number.');
+          return showError(`We could not send your code. Please try again, or <a class="underline" href="${contact}">contact us</a>.`);
+        }
+        otpToken = r.token; otpSent = true;
+        const label = el('agree-code-label');
+        if (label) label.textContent = `Enter the 6-digit code we sent to your ${r.channel === 'email' ? 'email' : 'WhatsApp'}`;
+        el('agree-code')?.classList.remove('hidden');
+        pay.textContent = payText();
+        form.querySelector<HTMLInputElement>('input[name="code"]')?.focus();
+        return;
+      }
+      const code = String(fd.get('code') ?? '').replace(/\D/g, '');
+      if (code.length !== 6) return showError('Please enter the 6-digit code.');
+      return sign(code);
+    });
+
+    const startPayment = async (details: { name: string; email: string; phone: string }, company: string, agreement: string) => {
       busy(true);
       try {
         const [res] = await Promise.all([
-          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id: itemId(), plan: plan(), ...details, ...(company ? { company } : {}) }) }),
+          fetch('/api/razorpay/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind, id: itemId(), plan: plan(), ...details, ...(company ? { company } : {}), ...(agreement ? { agreement } : {}) }) }),
           loadSdk(),
         ]);
         const order = await res.json().catch(() => ({}));
@@ -160,6 +273,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
           busy(false);
           if (order.error === 'not_configured') return showError(`Online payment is being set up. Please <a class="underline" href="${contact}&intent=enrol">contact us</a> and we will send you a payment link today.`);
           if (order.error === 'invalid_details') return showError('Please check your name, email and phone number.');
+          if (order.error === 'agreement_required') { acceptance = ''; otpSent = false; return showError('Please sign the agreement again before paying.'); }
           return showError(`We could not start the payment. Please try again, or <a class="underline" href="${contact}">contact us</a>.`);
         }
         let paid = false, failure = '';
@@ -222,6 +336,6 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         busy(false);
         showError(`Could not load the payment window. Check your connection and try again, or <a class="underline" href="${contact}">contact us</a>.`);
       }
-    });
+    };
   }
 </script>

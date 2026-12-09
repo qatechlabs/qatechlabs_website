@@ -1,0 +1,84 @@
+---
+/**
+ * The short student enrolment agreement. Used by /enrolment-agreement (blank, with [placeholders])
+ * and by the course enrol form (filled in for the course, without initials boxes or signature table).
+ * When the wording changes, update AGREEMENT_VERSION in src/lib/agreement.ts.
+ */
+import { site } from '../config/site';
+interface Props { student?: string; guardian?: string; course?: string; start?: string; duration?: string; fee?: string; upfront?: string; balance?: string; cutoff?: string; signatures?: boolean; makeupDays?: string; certificate?: string; policiesDate?: string }
+const l = site.legal;
+const {
+  student = '[name] · [+91 ...] · [email]', guardian = '[name, relation, mobile]', course = '[course name], [batch name]',
+  start = '[DD Month YYYY] · [e.g. Mon to Thu, 7:00 to 8:30 PM IST]',
+  duration = '[N] weeks · [N] live sessions · about [N] hours, plus recordings until [date]', fee = '₹[amount]',
+  upfront = '₹[amount] on [date], payment ID [pay_...]', balance = '₹[amount] by [start date + 10 days]',
+  cutoff = 'Start of the second live session: [date and time IST]', signatures = true,
+  makeupDays = '[14]', certificate = '[75]', policiesDate = '[date]',
+} = Astro.props;
+/** Text with [placeholders] highlighted. */
+const parts = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean);
+---
+<div class="agreement">
+  <p>This agreement is between <strong>QA Tech Labs</strong> (proprietor Karthik Kodati, {l.address}; {site.email}; WhatsApp {site.phone}) and the <strong>Student</strong> below. If the Student is under 18, the parent or guardian named below enrols the Student, signs as the party to this agreement, pays the fees and consents to the Student's data being used to run the course.</p>
+
+  <h2>1. Your course</h2>
+  <table>
+    <tbody>
+      <tr><th>Student name, mobile, email</th><td>{parts(student).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Parent or guardian (if under 18)</th><td>{parts(guardian).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Course and batch</th><td>{parts(course).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Start date and schedule</th><td>{parts(start).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Duration</th><td>{parts(duration).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Total fee (incl. taxes)</th><td>{parts(fee).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>60% paid at enrolment</th><td>{parts(upfront).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>40% balance due by</th><td>{parts(balance).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Refund cut-off</th><td>{parts(cutoff).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>2. Key terms</h2>
+  <ol>
+    <li><strong>Payment.</strong> The 40% balance is paid by the due date through a Razorpay link from us or by UPI to {site.phone}. If it is late, access is paused until it is paid. If it is still unpaid 30 days later, your enrolment ends; we do not claim the balance, and any refund follows term 3. {signatures && <span class="initials">Initials <span class="fill">[__]</span></span>}</li>
+    <li><strong>Full refund before the second session.</strong> You get 100% of what you paid if you ask in writing (email {site.email} or WhatsApp {site.phone}, from your registered email or mobile, with your payment ID) before the refund cut-off. Refunds are paid within 7 working days.</li>
+    <li><strong>No refund after the cut-off for personal reasons</strong>, such as a new job or work hours, change of mind, missed classes, or not getting a job. The only exceptions are:
+      <ol type="a">
+        <li>serious illness or hospitalisation, with a doctor's certificate sent within 15 days of stopping: a free batch transfer or a refund for the sessions not yet held;</li>
+        <li>we cancel the batch, or postpone its start by more than 14 days: a 100% refund or a seat in the next batch;</li>
+        <li>we fail to deliver the live hours and do not make them up within 30 days of your written complaint: a refund for the hours not delivered.</li>
+      </ol>
+      {signatures && <span class="initials">Initials <span class="fill">[__]</span></span>}
+    </li>
+    <li><strong>One free batch transfer.</strong> If you cannot continue, you may move once to a later batch of the same course, where seats are available, by asking in writing before the last live session.</li>
+    <li><strong>Make-up classes.</strong> The trainer is a working IT professional. A session may sometimes be postponed for work commitments or illness of the trainer or family. We tell you at least 2 hours before (or as soon as possible in an emergency) and hold a recorded make-up session of the same length within {parts(makeupDays).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))} days, offering at least two time slots. No more than 2 sessions in any 4 weeks, and no more than 15% of all sessions, are postponed this way. Beyond that, you may choose a free transfer or a refund for the sessions not yet held. Within these limits a postponement is not a reason for a refund. Sessions lost to events outside anyone's control are made up the same way. {signatures && <span class="initials">Initials <span class="fill">[__]</span></span>}</li>
+    <li><strong>Recordings and materials are for you only.</strong> Sharing them, or your login or class link, ends your access without a refund. {signatures && <span class="initials">Initials <span class="fill">[__]</span></span>}</li>
+    <li><strong>No job guarantee.</strong> We teach skills and help you prepare; we do not promise a job, placement or salary.</li>
+    <li><strong>Certificate.</strong> Issued when the full fee is paid and at least {parts(certificate).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}% of assignments and the final project are done.</li>
+    <li><strong>Other terms.</strong> Our <a href="/terms">terms</a>, <a href="/refund-policy">refund policy</a> and <a href="/privacy">privacy policy</a> dated {parts(policiesDate).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))} are attached and form part of this agreement. Where they differ, this agreement applies, unless the law gives you a better right. Nothing here limits your rights under the Consumer Protection Act, 2019. Indian law applies, with the courts at Hyderabad, subject to those rights.</li>
+  </ol>
+
+  {signatures && <Fragment>
+  <h2>3. Declaration and signatures</h2>
+  <p>I have read the syllabus, was offered a free demo class, and have read and understood this agreement. The details in section 1 are correct, and I sign freely.</p>
+  <div class="sig">
+    <table>
+      <thead><tr><th></th><th>Student</th><th>Parent or guardian (if under 18)</th><th>For QA Tech Labs</th></tr></thead>
+      <tbody>
+        <tr><th>Name</th><td><span class="fill">[name]</span></td><td><span class="fill">[name]</span></td><td>Karthik Kodati, Proprietor</td></tr>
+        <tr><th>Signature</th><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td></tr>
+        <tr><th>Date and time (IST)</th><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </Fragment>}
+</div>
+
+<style>
+  .fill { color: var(--color-accent-400); font-family: var(--font-mono); font-size: .9em; }
+  .agreement > p:first-child { margin-top: 0; }
+  table th { width: 38%; vertical-align: top; padding-right: 1rem; }
+  .sig { overflow-x: auto; }
+  .sig table th { width: auto; }
+  .sig td, .sig th { padding-right: 1rem; }
+  ol ol { margin-top: .5rem; list-style-type: lower-alpha; }
+  .initials { display: block; margin-top: .35rem; font-size: .85rem; opacity: .8; }
+</style>

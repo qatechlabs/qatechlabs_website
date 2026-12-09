@@ -1,72 +1,13 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { site } from '../config/site';
-const l = site.legal;
+import AgreementTerms from '../components/AgreementTerms.astro';
 ---
 <Legal title="Student enrolment agreement" description="The short agreement every QA Tech Labs student signs at enrolment: course details, fees, the 60/40 payment rule, refunds and make-up classes." updated="9 December 2026 (draft)" noindex>
-  <p class="draft">Draft for review. Fields in <span class="fill">[brackets]</span> are filled for each student and batch. Not yet in use.</p>
-
-  <p>This agreement is between <strong>QA Tech Labs</strong> (proprietor Karthik Kodati, {l.address}; {site.email}; WhatsApp {site.phone}) and the <strong>Student</strong> below. If the Student is under 18, the parent or guardian named below enrols the Student, signs as the party to this agreement, pays the fees and consents to the Student's data being used to run the course.</p>
-
-  <h2>1. Your course</h2>
-  <table>
-    <tbody>
-      <tr><th>Student name, mobile, email</th><td><span class="fill">[name]</span> · <span class="fill">[+91 ...]</span> · <span class="fill">[email]</span></td></tr>
-      <tr><th>Parent or guardian (if under 18)</th><td><span class="fill">[name, relation, mobile]</span></td></tr>
-      <tr><th>Course and batch</th><td><span class="fill">[course name]</span>, <span class="fill">[batch name]</span></td></tr>
-      <tr><th>Start date and schedule</th><td><span class="fill">[DD Month YYYY]</span> · <span class="fill">[e.g. Mon to Thu, 7:00 to 8:30 PM IST]</span></td></tr>
-      <tr><th>Duration</th><td><span class="fill">[N]</span> weeks · <span class="fill">[N]</span> live sessions · about <span class="fill">[N]</span> hours, plus recordings until <span class="fill">[date]</span></td></tr>
-      <tr><th>Total fee (incl. taxes)</th><td>₹<span class="fill">[amount]</span></td></tr>
-      <tr><th>60% paid at enrolment</th><td>₹<span class="fill">[amount]</span> on <span class="fill">[date]</span>, payment ID <span class="fill">[pay_...]</span></td></tr>
-      <tr><th>40% balance due by</th><td>₹<span class="fill">[amount]</span> by <span class="fill">[start date + 10 days]</span></td></tr>
-      <tr><th>Refund cut-off</th><td>Start of the second live session: <span class="fill">[date and time IST]</span></td></tr>
-    </tbody>
-  </table>
-
-  <h2>2. Key terms</h2>
-  <ol>
-    <li><strong>Payment.</strong> The 40% balance is paid by the due date through a Razorpay link from us or by UPI to {site.phone}. If it is late, access is paused until it is paid. If it is still unpaid 30 days later, your enrolment ends; we do not claim the balance, and any refund follows term 3. <span class="initials">Initials <span class="fill">[__]</span></span></li>
-    <li><strong>Full refund before the second session.</strong> You get 100% of what you paid if you ask in writing (email {site.email} or WhatsApp {site.phone}, from your registered email or mobile, with your payment ID) before the refund cut-off. Refunds are paid within 7 working days.</li>
-    <li><strong>No refund after the cut-off for personal reasons</strong>, such as a new job or work hours, change of mind, missed classes, or not getting a job. The only exceptions are:
-      <ol type="a">
-        <li>serious illness or hospitalisation, with a doctor's certificate sent within 15 days of stopping: a free batch transfer or a refund for the sessions not yet held;</li>
-        <li>we cancel the batch, or postpone its start by more than 14 days: a 100% refund or a seat in the next batch;</li>
-        <li>we fail to deliver the live hours and do not make them up within 30 days of your written complaint: a refund for the hours not delivered.</li>
-      </ol>
-      <span class="initials">Initials <span class="fill">[__]</span></span>
-    </li>
-    <li><strong>One free batch transfer.</strong> If you cannot continue, you may move once to a later batch of the same course, where seats are available, by asking in writing before the last live session.</li>
-    <li><strong>Make-up classes.</strong> The trainer is a working IT professional. A session may sometimes be postponed for work commitments or illness of the trainer or family. We tell you at least 2 hours before (or as soon as possible in an emergency) and hold a recorded make-up session of the same length within <span class="fill">[14]</span> days, offering at least two time slots. No more than 2 sessions in any 4 weeks, and no more than 15% of all sessions, are postponed this way. Beyond that, you may choose a free transfer or a refund for the sessions not yet held. Within these limits a postponement is not a reason for a refund. Sessions lost to events outside anyone's control are made up the same way. <span class="initials">Initials <span class="fill">[__]</span></span></li>
-    <li><strong>Recordings and materials are for you only.</strong> Sharing them, or your login or class link, ends your access without a refund. <span class="initials">Initials <span class="fill">[__]</span></span></li>
-    <li><strong>No job guarantee.</strong> We teach skills and help you prepare; we do not promise a job, placement or salary.</li>
-    <li><strong>Certificate.</strong> Issued when the full fee is paid and at least <span class="fill">[75]</span>% of assignments and the final project are done.</li>
-    <li><strong>Other terms.</strong> Our <a href="/terms">terms</a>, <a href="/refund-policy">refund policy</a> and <a href="/privacy">privacy policy</a> dated <span class="fill">[date]</span> are attached and form part of this agreement. Where they differ, this agreement applies, unless the law gives you a better right. Nothing here limits your rights under the Consumer Protection Act, 2019. Indian law applies, with the courts at Hyderabad, subject to those rights.</li>
-  </ol>
-
-  <h2>3. Declaration and signatures</h2>
-  <p>I have read the syllabus, was offered a free demo class, and have read and understood this agreement. The details in section 1 are correct, and I sign freely.</p>
-  <div class="sig">
-    <table>
-      <thead><tr><th></th><th>Student</th><th>Parent or guardian (if under 18)</th><th>For QA Tech Labs</th></tr></thead>
-      <tbody>
-        <tr><th>Name</th><td><span class="fill">[name]</span></td><td><span class="fill">[name]</span></td><td>Karthik Kodati, Proprietor</td></tr>
-        <tr><th>Signature</th><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td><td><span class="fill">[signature]</span></td></tr>
-        <tr><th>Date and time (IST)</th><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td><td><span class="fill">[timestamp]</span></td></tr>
-      </tbody>
-    </table>
-  </div>
+  <p class="draft">Draft for review. Fields in <span class="fill">[brackets]</span> are filled for each student and batch. Students accept it on the enrol form before paying, by ticking each key term, typing their name and entering a code sent to them.</p>
+  <AgreementTerms />
 </Legal>
 
 <style>
   .fill { color: var(--color-accent-400); font-family: var(--font-mono); font-size: .9em; }
   .draft { border: 1px dashed var(--color-accent-500); border-radius: .75rem; padding: .75rem 1rem; font-size: .9rem; }
-  table th { width: 38%; vertical-align: top; padding-right: 1rem; }
-  .sig { overflow-x: auto; }
-  .sig table th { width: auto; }
-  .sig td, .sig th { padding-right: 1rem; }
-  ol ol { margin-top: .5rem; list-style-type: lower-alpha; }
-  ul.ticks { list-style: none; padding-left: 0; }
-  ul.ticks li { position: relative; padding-left: 2rem; }
-  ul.ticks li::before { content: ""; position: absolute; left: 0; top: .3rem; width: 1.05rem; height: 1.05rem; border: 2px solid currentColor; border-radius: .25rem; opacity: .7; }
-  .initials { display: block; margin-top: .35rem; font-size: .85rem; opacity: .8; }
 </style>

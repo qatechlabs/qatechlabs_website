@@ -181,6 +181,6 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
     </div>
   </div>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
-  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} />
+  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} batch={courseBatches[0]} course={{ duration: d.duration, sessions: d.sessions, hours: d.hours }} />
   <CTA title="Questions before you enrol?" body="We reply within a day, usually faster. Tell us about your background and we will say honestly whether this course is right for you." />
 </Base>
