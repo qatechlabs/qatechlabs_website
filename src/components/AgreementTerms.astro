@@ -12,7 +12,7 @@ const {
   start = '[DD Month YYYY] · [e.g. Mon to Thu, 7:00 to 8:30 PM IST]',
   duration = '[N] weeks · [N] live sessions · about [N] hours, plus recordings until [date]', fee = '₹[amount]',
   upfront = '₹[amount] on [date], payment ID [pay_...]', balance = '₹[amount] by [start date + 10 days]',
-  cutoff = 'Start of the second live session: [date and time IST]', signatures = true,
+  cutoff = 'Start of the third live session: [date and time IST]', signatures = true,
   makeupDays = '[14]', certificate = '[75]', policiesDate = '[date]',
 } = Astro.props;
 /** Text with [placeholders] highlighted. */
@@ -39,7 +39,7 @@ const parts = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean);
   <h2>2. Key terms</h2>
   <ol>
     <li><strong>Payment.</strong> The 40% balance is paid by the due date through a Razorpay link from us or by UPI to {site.phone}. If it is late, access is paused until it is paid. If it is still unpaid 30 days later, your enrolment ends; we do not claim the balance, and any refund follows term 3. {signatures && <span class="initials">Initials <span class="fill">[__]</span></span>}</li>
-    <li><strong>Full refund before the second session.</strong> You get 100% of what you paid if you ask in writing (email {site.email} or WhatsApp {site.phone}, from your registered email or mobile, with your payment ID) before the refund cut-off. Refunds are paid within 7 working days.</li>
+    <li><strong>Full refund before the third session.</strong> You get 100% of what you paid if you ask in writing (email {site.email} or WhatsApp {site.phone}, from your registered email or mobile, with your payment ID) before the refund cut-off. Refunds are paid within 7 working days.</li>
     <li><strong>No refund after the cut-off for personal reasons</strong>, such as a new job or work hours, change of mind, missed classes, or not getting a job. The only exceptions are:
       <ol type="a">
         <li>serious illness or hospitalisation, with a doctor's certificate sent within 15 days of stopping: a free batch transfer or a refund for the sessions not yet held;</li>

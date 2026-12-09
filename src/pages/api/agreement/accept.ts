@@ -53,7 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (ch.email) {
     const ist = new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
     sendEmail(email, `Your QA Tech Labs enrolment agreement (${record.id})`,
-      `Hi ${name},\n\nYou accepted the QA Tech Labs student enrolment agreement for ${entry.data.title}.\n\nAgreement ID: ${record.id}\nVersion: ${AGREEMENT_VERSION}\nAccepted: ${ist} IST\nConfirmed by: ${otp === 'none' ? 'typed name' : `code sent by ${otp}`}\n\nRead it any time: ${site.url}/enrolment-agreement\n\nKey points: full refund if you ask in writing before the second live session; after that, no refund for personal reasons except the cases in the agreement. Your seat is confirmed once your payment succeeds.\n\nQA Tech Labs\n${site.email} · WhatsApp ${site.phone}`,
+      `Hi ${name},\n\nYou accepted the QA Tech Labs student enrolment agreement for ${entry.data.title}.\n\nAgreement ID: ${record.id}\nVersion: ${AGREEMENT_VERSION}\nAccepted: ${ist} IST\nConfirmed by: ${otp === 'none' ? 'typed name' : `code sent by ${otp}`}\n\nRead it any time: ${site.url}/enrolment-agreement\n\nKey points: full refund if you ask in writing before the third live session; after that, no refund for personal reasons except the cases in the agreement. Your seat is confirmed once your payment succeeds.\n\nQA Tech Labs\n${site.email} · WhatsApp ${site.phone}`,
     ).catch((err) => console.error(err));
   }
   return json({ ok: true, id: record.id, acceptance: signToken(secret, 'acc', record) });

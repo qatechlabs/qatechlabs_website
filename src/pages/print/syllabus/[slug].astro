@@ -99,7 +99,7 @@ const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.lengt
     <ul>
       <li>Course fee: <b>{formatPrice(d.price)}</b> (INR, inclusive of applicable taxes).</li>
       <li>Pay in full at enrolment, or pay in two parts: <b>{inst.upfrontPercent}% ({formatPrice(upfrontAmount(d.price))}) at the time of enrolment</b> and the <b>balance {100 - inst.upfrontPercent}% ({formatPrice(balanceAmount(d.price))}) within {inst.balanceDays} days after the regular sessions start</b>. Pay the balance by {site.payments.balanceMethods}.</li>
-      <li>Your first class is risk-free: ask before the 2nd live session for a full refund of what you have paid.</li>
+      <li>Your first two classes are risk-free: ask before the 3rd live session for a full refund of what you have paid.</li>
     </ul>
   </div>
 

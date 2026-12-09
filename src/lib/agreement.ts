@@ -19,7 +19,7 @@ import { whatsappConfig } from './whatsapp';
 const env = (k: string) => (import.meta.env?.[k] ?? process.env[k]) as string | undefined;
 
 /** Change when the agreement wording changes; it is stored with every acceptance. */
-export const AGREEMENT_VERSION = '2026-12-09.1';
+export const AGREEMENT_VERSION = '2026-12-09.2';
 /** The ticks the student must give, in order. Ids are stored; wording is in AgreementTerms.astro. */
 export const REQUIRED_TICKS = ['payment', 'refund', 'makeup', 'recordings', 'declaration'] as const;
 export const OTP_TTL_MS = 10 * 60 * 1000;
