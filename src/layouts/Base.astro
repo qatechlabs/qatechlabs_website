@@ -11,6 +11,7 @@ import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import Guide from '../components/Guide.astro';
 import CommandK from '../components/CommandK.astro';
+import Roll from '../components/Roll.astro';
 import { site } from '../config/site';
 
 interface Props {
@@ -96,6 +97,7 @@ const graph = [
   <body class="flex min-h-screen flex-col">
     <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
     <CommandK />
+    <Roll />
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent-500 focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     {!noindex && <Ticker />}

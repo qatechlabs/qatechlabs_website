@@ -40,7 +40,7 @@ const recordings = [
             </div>
             <div>
               <h2 class="text-lg font-bold text-ink">{b.title}</h2>
-              <p class="mt-1 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)} · {b.duration}</p>
+              <p class="mt-1 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)} · {b.duration}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} aria-hidden="true"></span></p>
               <p class="mt-1 text-sm text-muted">{b.schedule}</p>
               <p class="mt-1 text-sm text-muted">{b.mode} · {b.seats} seats</p>
             </div>

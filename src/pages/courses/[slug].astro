@@ -65,6 +65,19 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
         </div>
         <h1 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">{d.title}</h1>
         <p class="mt-5 max-w-2xl text-lg text-muted-strong">{d.summary}</p>
+        <dl class="facts mt-7 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            ...(Number.isFinite(weeks) ? [[String(weeks), 'weeks, live']] : []),
+            [String(d.sessions), 'live sessions'],
+            [String(d.hours), 'hours of teaching'],
+            [String(d.modules.length), 'modules'],
+          ].map(([v, l]) => (
+            <div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur" data-roll-host>
+              <dd class="font-display text-3xl font-medium tracking-tight text-white" data-roll>{v}</dd>
+              <dt class="mt-1 text-xs text-muted">{l}</dt>
+            </div>
+          ))}
+        </dl>
         <p class="mt-4 text-2xl font-bold lg:hidden">{formatPrice(d.price)} <span class="text-sm font-normal text-muted">· {d.duration}</span></p>
         <ul class="mt-6 flex flex-wrap gap-2">
           {d.tools.map((t) => <li class="rounded-md border border-line bg-ink/5 px-2.5 py-1 font-mono text-xs">{t}</li>)}
