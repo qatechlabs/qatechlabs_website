@@ -5,12 +5,14 @@
  * and "TechLabs" follows on the same baseline, so the name is never written twice.
  * Colours (chosen by the owner, 11 Dec 2026): Aurora, soft green flowing into violet, on pure black. Kept muted on purpose: bright accents strain the eyes.
  */
-interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean }
-const { class: cls = '', size = 36, wordmark = true } = Astro.props;
+interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean; bare?: boolean }
+const { class: cls = '', size = 36, wordmark = true, bare = false } = Astro.props;
+// bare: the mark alone as a plain picture, for use inside buttons.
+const Tag = bare ? 'span' : 'a';
 const id = 'qtl-' + Math.random().toString(36).slice(2, 7);
 const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 ---
-<a href="/" class={`qtl-logo group ${cls}`} style={`font-size:${(h * 1.18).toFixed(1)}px`} aria-label="QA Tech Labs home">
+<Tag href={bare ? undefined : '/'} class={`qtl-logo group ${cls}`} style={`font-size:${(h * 1.18).toFixed(1)}px`} aria-label={bare ? undefined : 'QA Tech Labs home'}>
   <svg width={w} height={h} viewBox="0 0 1040 600" fill="none" aria-hidden="true" style={`margin-bottom:${(-34 / 600 * h).toFixed(1)}px`}>
 <defs>
 <linearGradient id={id + "q"} gradientUnits="userSpaceOnUse" x1="70" y1="110" x2="560" y2="470"><stop offset="0" stop-color="#9be8c2"/><stop offset="0.42" stop-color="#35c592"/><stop offset="0.78" stop-color="#1d8565"/><stop offset="1" stop-color="#136a52"/></linearGradient>
@@ -28,7 +30,7 @@ const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 <path d="M214 414C250 446 300 452 352 446C420 436 470 398 560 362C640 330 720 322 800 336C870 350 920 384 950 432C920 430 860 436 800 440C792 434 786 432 776 432L604 432C576 476 552 516 528 540C490 566 440 560 392 546C320 524 260 470 214 414Z" fill={`url(#${id}s)`}/>
   </svg>
   {wordmark && <span class="qtl-tl" aria-hidden="true"><b>Tech</b><i>Labs</i></span>}
-</a>
+</Tag>
 <style>
   .qtl-logo { display: inline-flex; flex: none; align-items: baseline; white-space: nowrap; line-height: 1; color: var(--color-ink); font-family: var(--font-sans); letter-spacing: -.045em; }
   .qtl-logo svg { display: block; flex: none; }
