@@ -25,9 +25,9 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
 ---
 <header class="hdr sticky top-0 z-50">
   <canvas class="hdr-pt" aria-hidden="true"></canvas>
-  <div class="hdr-cap flex h-14 items-center justify-between gap-4 xl:h-16 2xl:gap-6">
+  <div class="hdr-cap flex h-14 items-center justify-between gap-4 min-[900px]:h-16 2xl:gap-6">
     <Logo size={30} />
-    <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
+    <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 min-[900px]:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
       {top.map((item) => {
         const active = item.items ? item.items.some(on) : on(item);
@@ -42,15 +42,15 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
         ) : tab;
       })}
     </nav>
-    <div class="hidden items-center gap-3 xl:flex">
+    <div class="hidden items-center gap-3 min-[900px]:flex">
       <button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="hidden 2xl:inline">Search</span><kbd class="">⌘K</kbd></button>
-      <a href="/contact" class="whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
+      <a href="/contact" class="hdr-contact whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
       <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
-    <div class="flex items-center gap-2 xl:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
+    <div class="flex items-center gap-2 min-[900px]:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
   </div>
   <!-- Below the wide layout every link stays visible in one row that scrolls sideways: no hamburger. -->
-  <nav id="strip-nav" class="strip-nav hdr-strip xl:hidden" aria-label="Main">
+  <nav id="strip-nav" class="strip-nav hdr-strip min-[900px]:hidden" aria-label="Main">
     <div class="strip-row flex h-11 items-center gap-1 overflow-x-auto px-2">
       {[...nav, { label: 'Contact', href: '/contact', external: false }].map((item) => {
         const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
@@ -64,7 +64,7 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
 </header>
 <style is:global>
   :root { --header-h: 100px; }
-  @media (min-width: 1280px) { :root { --header-h: 64px; } }
+  @media (min-width: 900px) { :root { --header-h: 64px; } }
   /* Flat header: clear over the first screen, black glass once the page moves. It slides away
      while you read down and returns the moment you scroll up. */
   .hdr { transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s, border-color .3s; border-bottom: 1px solid transparent; }
@@ -72,7 +72,8 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
   .hdr.away { transform: translateY(-101%); }
   /* Particle stream: glowing dust flows along the bar and gathers under the link you point at */
   .hdr-pt { position: absolute; left: 0; top: 0; width: 100%; height: 56px; pointer-events: none; }
-  @media (min-width: 1280px) { .hdr-pt { height: 64px; } }
+  @media (min-width: 900px) { .hdr-pt { height: 64px; } }
+  @media (max-width: 1139px) { .hdr-cap .glass-tab { padding-inline: 9px; } .hdr-cap .hdr-contact, .hdr-cap .cmdk-btn kbd { display: none; } }
   .hdr-cap { position: relative; margin-inline: auto; max-width: 1400px; padding: 0 clamp(14px, 2.4vw, 32px); }
   .hdr-strip { border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
   .hdr-cap .btn-primary { border-radius: 999px; }
