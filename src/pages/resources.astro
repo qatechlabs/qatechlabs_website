@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
+import TabWin from '../components/TabWin.astro';
 import { getCollection } from 'astro:content';
 import { formatPrice } from '../config/site';
 
@@ -34,25 +35,28 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
   </section>
 
   <section class="container-x py-14">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="download" class="h-6 w-6 text-lab-400" />Free <span class="text-base font-normal text-dim">({free.length})</span></h2>
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-        <button type="button" data-filter="all" class="filter-chip is-active">All</button>
-        {topics.map((t) => <button type="button" data-filter={t} class="filter-chip">{label[t] ?? t}</button>)}
+    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="download" class="h-6 w-6 text-lab-400" />Free <span class="text-base font-normal text-dim">({free.length})</span></h2>
+    <div class="tw mt-6" data-tw>
+      <div class="tw-tabs" role="tablist" aria-label="Free resources by topic" hidden>
+        {topics.map((t) => <button type="button" role="tab">{label[t] ?? t}<sup>{free.filter((r) => r.data.topic === t).length}</sup></button>)}
       </div>
-    </div>
-    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {free.map((r) => (
-        <a href={`/resources/${r.id}`} data-topic={r.data.topic} class="resource-card card group flex flex-col">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-lab-300">{r.data.type}</span>
-            <span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-dim">{label[r.data.topic] ?? r.data.topic}</span>
+      <div class="tw-body">
+        {topics.map((t) => (
+          <div class="tw-pan" role="tabpanel">
+            <p class="rs-k">{label[t] ?? t}</p>
+            <ul class="rs-l">
+              {free.filter((r) => r.data.topic === t).map((r) => (
+                <li><a href={`/resources/${r.id}`} class="rs">
+                  <small>{r.data.type}</small>
+                  <b>{r.data.title}</b>
+                  <span>{r.data.description}</span>
+                  <i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></i>
+                </a></li>
+              ))}
+            </ul>
           </div>
-          <h3 class="mt-3 font-bold text-ink group-hover:text-lab-300">{r.data.title}</h3>
-          <p class="mt-2 flex-1 text-sm text-muted">{r.data.description}</p>
-          <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-lab-300">Read or download PDF <span aria-hidden="true">→</span></span>
-        </a>
-      ))}
+        ))}
+      </div>
     </div>
 
     <h2 class="mt-16 flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="lock" class="h-6 w-6 text-amber-500" />Premium</h2>
@@ -72,18 +76,19 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
     <p class="mt-8 text-sm text-dim">Premium resources download instantly after payment. They are included free when you enrol in any live course.</p>
   </section>
   <CTA />
+  <TabWin />
 </Base>
 <style>
-  @reference "../styles/global.css";
-  .filter-chip { @apply rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted transition hover:border-accent-500 hover:text-ink; }
-  .filter-chip.is-active { @apply border-accent-500 bg-accent-500/15 text-ink; }
+  .tw-tabs :global(sup), .tw-tabs sup { margin-left: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--color-dim); }
+  .rs-k { display: none; }
+  .tw:not(.ready) .rs-k { display: block; margin-bottom: 10px; font-weight: 600; color: var(--color-ink); }
+  .rs-l { display: grid; gap: 0 36px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); align-content: start; }
+  .rs { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 34px; column-gap: 14px; padding: 14px 10px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); isolation: isolate; }
+  .rs::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, color-mix(in srgb, var(--a1) 15%, transparent), color-mix(in srgb, var(--a2) 7%, transparent) 70%, transparent); transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .rs:hover::before, .rs:active::before, .rs:focus-visible::before { transform: none; }
+  .rs small { grid-column: 1; font-family: var(--font-mono); font-size: 11.5px; color: var(--a1l); }
+  .rs b { grid-column: 1; font-weight: 600; color: var(--color-ink); line-height: 1.3; transition: translate .5s cubic-bezier(.16, 1, .3, 1); }
+  .rs span { grid-column: 1; margin-top: 2px; font-size: 13.5px; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .rs i { grid-column: 2; grid-row: 1 / span 3; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--color-muted); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); transition: transform .5s cubic-bezier(.16, 1, .3, 1), background .3s, color .3s; }
+  .rs:hover b { translate: 6px 0; } .rs:hover i, .rs:active i { transform: rotate(45deg); color: var(--on-accent); background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; }
 </style>
-<script>
-  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('.resource-card');
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    const f = chip.dataset.filter;
-    chips.forEach((c) => c.classList.toggle('is-active', c === chip));
-    cards.forEach((card) => { card.style.display = f === 'all' || card.dataset.topic === f ? '' : 'none'; });
-  }));
-</script>
