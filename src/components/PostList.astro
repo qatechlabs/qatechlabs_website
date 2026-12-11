@@ -1,6 +1,7 @@
 ---
 /** Blog list: the newest post as a large panel, the rest as rows. */
 import type { CollectionEntry } from 'astro:content';
+import RowAct from './RowAct.astro';
 interface Props { posts: CollectionEntry<'blog'>[]; h?: 'h2' | 'h3' }
 const { posts, h = 'h3' } = Astro.props;
 const H = h;
@@ -32,3 +33,4 @@ const arrow = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" strok
     </a>
   ))}
 </div>
+<RowAct />

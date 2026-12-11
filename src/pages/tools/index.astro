@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import Icon from '../../components/Icon.astro';
+import RowAct from '../../components/RowAct.astro';
 import { breadcrumbs } from '../../lib/seo';
 import { tools, MAIN_TOOL } from '../../data/testdata-tools';
 import { PRO_PLANS } from '../../config/testdata-pro';
@@ -18,6 +19,18 @@ const main = [
   <section class="bg-surface-2 py-14">
     <div class="container-x">
       <SectionHeading level={1} eyebrow="Tools" title="Tools for testers" subtitle="Made by QA Tech Labs for the problems we hit on real projects. Start free in your browser." />
+    </div>
+  </section>
+
+  <section class="container-x pt-6">
+    <!-- Live sample: rows made in the browser by the same generator as the free tool. One row is replaced every two seconds. -->
+    <div class="td" data-td>
+      <p class="td-k"><b>Live sample from the free generator.</b> A new row every two seconds. Every person is fake, every number passes its format check.</p>
+      <div class="td-w">
+        <div class="td-h" aria-hidden="true"><span>Full name</span><span>Aadhaar</span><span>PAN</span><span>UPI ID</span><span>Format check</span></div>
+        <div class="td-b" data-td-rows aria-live="off"></div>
+      </div>
+      <p class="td-f"><span data-td-n>0</span> rows made on this visit. <a href={MAIN_TOOL}>Make your own, with all 17 fields</a></p>
     </div>
   </section>
 
@@ -44,4 +57,46 @@ const main = [
       ))}
     </ul>
   </section>
+  <RowAct />
 </Base>
+
+<script>
+  import { makeRng, person, isValidAadhaar, isValidPan, isValidUpi } from '../../lib/testdata/india';
+  document.querySelectorAll<HTMLElement>('[data-td]').forEach((root) => {
+    const box = root.querySelector<HTMLElement>('[data-td-rows]')!, count = root.querySelector<HTMLElement>('[data-td-n]')!;
+    const r = makeRng(Date.now() % 2147483647); let n = 0, i = 0, hold = false, seen = false, last = 0;
+    const row = () => {
+      const p = person(r), ok = isValidAadhaar(p.aadhaar) && isValidPan(p.pan) && isValidUpi(p.upi_id);
+      const el = document.createElement('div'); el.className = 'td-r';
+      const cells: [string, string][] = [['Full name', p.full_name], ['Aadhaar', p.aadhaar.replace(/(\d{4})(?=\d)/g, '$1 ')], ['PAN', p.pan], ['UPI ID', p.upi_id], ['Format check', ok ? 'Passes' : 'Fails']];
+      cells.forEach(([k, v], c) => { const s = document.createElement('span'); s.dataset.k = k; s.textContent = v; s.style.setProperty('--d', c * 70 + 'ms'); if (c === 4) s.className = ok ? 'ok' : 'no'; el.appendChild(s); });
+      n++; count.textContent = String(n); return el;
+    };
+    const rows = matchMedia('(max-width: 699px)').matches ? 2 : 5;
+    for (let k = 0; k < rows; k++) box.appendChild(row());
+    root.addEventListener('mouseenter', () => { hold = true; }); root.addEventListener('mouseleave', () => { hold = false; });
+    new IntersectionObserver((e) => { seen = e[0].isIntersecting; }, { threshold: .3 }).observe(root);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tick = (now: number) => { if (!last) last = now; if (seen && !hold && !document.hidden && now - last > 2000) { last = now; box.replaceChild(row(), box.children[i]); i = (i + 1) % rows; } else if (!seen || hold || document.hidden) last = now; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+</script>
+<style is:global>
+  .td-k { font-size: 15px; color: var(--color-muted); max-width: 70ch; } .td-k b { color: var(--color-ink); font-weight: 600; }
+  .td-w { margin-top: 16px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 18px; overflow: hidden; background: #000; }
+  .td-h, .td-r { display: grid; grid-template-columns: 1.2fr 1fr .8fr 1.3fr .7fr; gap: 16px; padding: 13px 22px; }
+  .td-h { font-size: 13px; color: var(--color-dim); border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .td-r { font-family: var(--font-mono); font-size: 14px; color: var(--color-muted-strong); border-bottom: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); }
+  .td-r:last-child { border-bottom: 0; }
+  .td-r span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: td-in .5s var(--d, 0ms) both cubic-bezier(.16, 1, .3, 1); }
+  .td-r span:first-child { font-family: var(--font-sans); font-size: 15px; color: var(--color-ink); }
+  .td-r .ok { color: var(--a1l); } .td-r .ok::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--a1); vertical-align: 1px; } .td-r .no { color: var(--a2l); }
+  @keyframes td-in { from { opacity: 0; transform: translateY(8px); color: var(--a1l); } }
+  .td-f { margin-top: 12px; font-size: 14px; color: var(--color-muted); } .td-f span { font-family: var(--font-mono); color: var(--color-ink); } .td-f a { margin-left: 6px; color: var(--color-ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--a1); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 699px) {
+    .td-h { display: none; } .td-r { grid-template-columns: 1fr; gap: 4px; padding: 16px 18px; }
+    .td-r span { display: flex; justify-content: space-between; gap: 14px; white-space: normal; } .td-r span::before { content: attr(data-k); font-family: var(--font-sans); font-size: 13px; color: var(--color-dim); flex: none; }
+    .td-r .ok::before { content: attr(data-k); width: auto; height: auto; margin: 0; border-radius: 0; background: none; }
+    .td-r span:first-child { font-size: 15px; }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import RowAct from './RowAct.astro';
 import Icon from './Icon.astro';
 import CourseIcon from './CourseIcon.astro';
 import { formatPrice, batches } from '../config/site';
@@ -39,17 +40,5 @@ const who = { Beginner: 'Starts from the basics.', Intermediate: 'Best if you al
   })}
 </div>
 
-<script>
-  // On phones the row nearest the middle of the screen becomes the active one as you scroll.
-  if (!matchMedia('(hover: hover) and (min-width: 900px)').matches) {
-    const rows = [...document.querySelectorAll<HTMLElement>('.rows .row')];
-    let queued = false;
-    const pick = () => {
-      queued = false; const mid = innerHeight * .45; let best: HTMLElement | null = null, d = 1e9;
-      for (const r of rows) { if (r.hidden) continue; const b = r.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) continue; const k = Math.abs((b.top + b.bottom) / 2 - mid); if (k < d) { d = k; best = r; } }
-      rows.forEach((r) => r.classList.toggle('act', r === best));
-    };
-    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(pick); } };
-    addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); document.addEventListener('click', ask); ask();
-  }
-</script>
+<RowAct />
+
