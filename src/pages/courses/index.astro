@@ -10,13 +10,15 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
 <Base title="Courses" seoTitle="Software Testing Courses Online (Live, in INR) | QA Tech Labs" description="Live online software testing courses: Manual Testing, Selenium with Java, Playwright + TypeScript with AI, API testing (Postman, Rest Assured) and Cucumber BDD.">
   <section class="bg-surface-2 py-16" data-say-intro={`These are all ${courses.length} live courses. Point at any card and I will tell you who it is for.`} data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`}>
     <div class="container-x">
-      <SectionHeading level={1} eyebrow="Live courses" title="Pick a path. Build something real." subtitle="Small live batches, recordings for life, weekly code reviews and mock interviews. Every course ends with a project on your GitHub." />
+      <SectionHeading level={1} eyebrow="Courses" title="Pick a path. Build something real." subtitle="Tell us where you are today and the list narrows to the courses that fit. The bar under each one shows how long it runs." />
     </div>
   </section>
   <section class="container-x pb-14 pt-4">
-    <div class="lv" role="group" aria-label="Filter by level">
+    <div class="lv" role="group" aria-label="Where are you today?">
       <button type="button" class="on" data-lv="">All {courses.length}</button>
-      {[...new Set(courses.map((c) => c.data.level))].map((l) => <button type="button" data-lv={l}>{l}</button>)}
+      <button type="button" data-lv="new">I am new to testing</button>
+      <button type="button" data-lv="manual">I test by hand</button>
+      <button type="button" data-lv="auto">I already automate</button>
     </div>
     <div class="mt-8"><CourseRows courses={courses} /></div>
     <p class="mt-8 text-sm text-dim">{site.payments.currencyNote}</p>
@@ -37,7 +39,7 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
   const btns = [...document.querySelectorAll<HTMLButtonElement>('.lv button')];
   btns.forEach((b) => b.addEventListener('click', () => {
     btns.forEach((x) => x.classList.toggle('on', x === b));
-    document.querySelectorAll<HTMLElement>('.row[data-level]').forEach((r) => { r.hidden = !!b.dataset.lv && r.dataset.level !== b.dataset.lv; });
+    document.querySelectorAll<HTMLElement>('.row[data-path]').forEach((r) => { r.hidden = !!b.dataset.lv && !(r.dataset.path || '').split(' ').includes(b.dataset.lv); if (!r.hidden) { r.classList.remove('in'); void r.offsetWidth; r.classList.add('in'); } });
   }));
 </script>
 <style>

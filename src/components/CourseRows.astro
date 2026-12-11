@@ -1,20 +1,33 @@
 ---
 import Icon from './Icon.astro';
 import CourseIcon from './CourseIcon.astro';
-import { formatPrice } from '../config/site';
+import { formatPrice, batches } from '../config/site';
 import type { CollectionEntry } from 'astro:content';
 interface Props { courses: CollectionEntry<'courses'>[] }
 const { courses } = Astro.props;
+// Where each course sits on the route, so the page can answer "where are you today?".
+const path: Record<string, string> = {
+  'manual-testing-foundations': 'new', 'sql-database-testing': 'new', 'api-testing-postman': 'new',
+  'playwright-typescript-automation': 'manual', 'selenium-java-automation': 'manual', 'rest-api-automation-java': 'manual', 'cucumber-bdd': 'manual',
+  'ai-for-testers': 'auto', 'performance-testing-jmeter-k6': 'auto', 'appium-mobile-automation': 'auto', 'sdet-interview-bootcamp': 'auto',
+  'full-stack-testing': 'new manual',
+};
+const weeks = (d: string) => parseInt(d, 10) || 0;
+const longest = Math.max(...courses.map((c) => weeks(c.data.duration)), 1);
+// A start date is shown only where a future batch really exists.
+const next = (id: string) => batches.filter((b) => b.course === id && new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+const day = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 const who = { Beginner: 'Starts from the basics.', Intermediate: 'Best if you already know the basics of testing.', 'All levels': 'Starts from zero and goes deep.' } as Record<string, string>;
 ---
 <div class="rows">
   {courses.map((c) => {
     const d = c.data;
     return (
-      <a href={`/courses/${c.id}`} class="row row-open reveal" data-level={d.level} data-say-hover={`${d.shortTitle}: ${d.duration}, ${formatPrice(d.price)}. ${who[d.level] ?? ''} Open it for the full syllabus.`}>
+      <a href={`/courses/${c.id}`} class="row row-open reveal" data-level={d.level} data-path={path[c.id] ?? ''} data-say-hover={`${d.shortTitle}: ${d.duration}, ${formatPrice(d.price)}. ${who[d.level] ?? ''} Open it for the full syllabus.`}>
         <span class="row-ico"><CourseIcon id={c.id} /></span>
         <span class="row-t">{d.shortTitle}</span>
-        <span class="row-m">{d.level}<br />{d.duration}</span>
+        <span class="row-m">{d.level}, {weeks(d.duration)} weeks{next(c.id) && <em class="row-b">Batch starts {day(next(c.id).starts)}</em>}
+          <i class="row-bar" aria-hidden="true"><b style={`--w:${(weeks(d.duration) / longest).toFixed(3)}`}></b></i></span>
         <span class="row-p">{formatPrice(d.price)}{d.originalPrice && <s>{formatPrice(d.originalPrice)}</s>}</span>
         <span class="row-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
         <span class="row-x"><span><span class="row-x-in">
