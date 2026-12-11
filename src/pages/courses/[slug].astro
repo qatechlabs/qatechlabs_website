@@ -214,7 +214,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
       <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol now</a>
       <a href={whatsappLink(site.demoMessage + d.shortTitle)} target="_blank" rel="noopener" class="btn-ghost-light mt-3 w-full">Book a free demo class</a>
       <a href={pdfHref} download class="btn-ghost-light mt-3 w-full">Download syllabus (PDF)</a>
-      <p class="mt-4 text-sm text-muted-strong"><span class="font-semibold text-ink">Try the first class risk-free.</span> Not right for you? Ask before the 2nd live session and get a full refund. <a href="/refund-policy" class="text-lab-300 underline">Refund policy</a></p>
+      <p class="mt-4 text-sm text-muted-strong"><span class="font-semibold text-ink">Try the first two classes risk-free.</span> Not right for you? Ask before the 3rd live session and get a full refund. <a href="/refund-policy" class="text-lab-300 underline">Refund policy</a></p>
       <p class="mt-5 text-sm font-semibold text-ink">This course includes</p>
       <ul class="mt-2 space-y-2 text-sm text-muted-strong">
         {included.map((t) => <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{t}</li>)}
@@ -230,14 +230,14 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
   <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/95 px-4 py-3 backdrop-blur lg:hidden" data-sticky-enrol>
     <div class="flex items-center justify-between gap-3 pr-16">
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-lab-300">First class risk-free</p>
+        <p class="truncate text-xs font-semibold text-lab-300">First two classes risk-free</p>
         <p class="text-lg font-bold text-ink">{formatPrice(d.price)}</p>
       </div>
       <a href="#enrol" data-enrol class="btn-primary shrink-0 px-5">Enrol now</a>
     </div>
   </div>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
-  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} />
+  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} batch={courseBatches[0]} course={{ duration: d.duration, sessions: d.sessions, hours: d.hours }} />
 </Base>
 
 <script>

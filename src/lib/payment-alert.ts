@@ -23,6 +23,7 @@ export async function alertPaid(order: { notes?: Record<string, string>; amount?
   const details = [
     n.plan === 'part' ? `60% part payment, balance due Rs ${Number(n.balance_due || 0).toLocaleString('en-IN')}` : 'Paid in full',
     `Razorpay payment ${paymentId}`,
+    ...(n.agreement_id ? [`Agreement ${n.agreement_id} signed`] : []),
   ].join('. ');
   const tpl = env('WHATSAPP_PAYMENT_TEMPLATE');
   await sendLeadWhatsApp(

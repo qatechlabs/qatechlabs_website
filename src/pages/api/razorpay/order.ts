@@ -5,6 +5,8 @@
  * For kind 'masking', id is a plan key from src/config/masking.ts and company goes on the licence.
  * plan 'part' (courses only) charges the upfront share (60%) now; the balance is collected later.
  * (older clients may send { course } instead of kind/id)
+ * Courses also need { agreement }: the signed acceptance from /api/agreement/accept for the same
+ * course, email and phone. Its ID, version, time, IP and OTP channel go into the order notes.
  * Creates a Razorpay order. The amount always comes from the content files on
  * the server, never from the browser.
  */
@@ -15,6 +17,7 @@ import { upfrontAmount, balanceAmount } from '../../../config/site';
 import { PRO_PLANS, isProPlan } from '../../../config/testdata-pro';
 import { MASKING_PLANS, isMaskingPlan } from '../../../config/masking';
 import { maskingPrivateKey } from '../../../lib/masking-key';
+import { agreementSecret, normPhone, readToken, type Acceptance } from '../../../lib/agreement';
 
 export const prerender = false;
 
@@ -43,12 +46,16 @@ export const POST: APIRoute = async ({ request }) => {
 
   let title: string, price: number;
   let plan: 'full' | 'part' = 'full';
+  let agreement: Record<string, string> = {};
   if (kind === 'course') {
     const course = id ? await getEntry('courses', id) : undefined;
     if (!course) return json({ error: 'unknown_item' }, 404);
     title = course.data.title;
     price = course.data.price;
     if (body.plan === 'part') plan = 'part';
+    const acc = readToken<Acceptance>(agreementSecret(), 'acc', body.agreement);
+    if (!acc || acc.c !== id || acc.e !== email.toLowerCase() || acc.p !== normPhone(phone)) return json({ error: 'agreement_required' }, 400);
+    agreement = { agreement_id: acc.id, agreement_v: acc.v, agreement_at: acc.at, agreement_ip: acc.ip.slice(0, 45), agreement_otp: acc.otp };
   } else if (kind === 'masking') {
     if (!isMaskingPlan(id)) return json({ error: 'unknown_item' }, 404);
     if (!company) return json({ error: 'invalid_details' }, 400);
@@ -77,6 +84,7 @@ export const POST: APIRoute = async ({ request }) => {
         kind, item_id: id, item: label.slice(0, 250), name, email, phone, plan,
         ...(kind === 'masking' ? { company } : {}),
         ...(plan === 'part' ? { course_fee: String(price), balance_due: String(balanceAmount(price)) } : {}),
+        ...agreement,
       },
     });
     return json({ keyId: keys.keyId, orderId: order.id, amount: order.amount, currency: order.currency, title: label, plan });
