@@ -8,7 +8,15 @@ const themes = [
 ];
 ---
 <script is:inline>
-  (function () { try { var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('qtl-theme') || 'paper'; if (t && t !== 'current') document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = 'paper'; } })();
+  (function () {
+    var t = '';
+    try { t = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
+    if (!t) { var m = /qtl-theme=([a-z]+)/.exec(window.name || ''); if (m) t = m[1]; }
+    if (!t) { try { t = localStorage.getItem('qtl-theme') || ''; } catch (e) {} }
+    if (!t) t = 'paper';
+    window.name = 'qtl-theme=' + t;
+    if (t !== 'current') document.documentElement.dataset.theme = t;
+  })();
 </script>
 <div class="ts" role="group" aria-label="Design direction (preview only)">
   <span class="ts-l">Design</span>
@@ -30,6 +38,7 @@ const themes = [
   btns.forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.t!;
     if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    window.name = 'qtl-theme=' + (t || 'current');
     try { localStorage.setItem('qtl-theme', t || 'current'); } catch { /* preview frame without storage */ }
     mark(); document.dispatchEvent(new Event('themechange'));
   }));

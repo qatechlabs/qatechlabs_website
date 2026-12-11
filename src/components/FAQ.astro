@@ -16,7 +16,7 @@ const faqs = [
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })} />
-<section data-say="These are the questions people ask before joining. Pick one, or let them play." class="container-x py-16 sm:py-24">
+<section data-say="These are the questions people ask before joining. Pick one, or let them play." class="container-x py-14 sm:py-16">
   <div class="reveal"><SectionHeading eyebrow="FAQ" title="Questions people ask before joining" accent="before joining" align="center" /></div>
   <!-- Wide screens: questions on the left, one answer on the right, stepping by itself until the visitor picks one -->
   <div class="fq mx-auto mt-10 hidden max-w-5xl gap-5 lg:grid" data-faq>

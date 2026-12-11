@@ -1,77 +1,82 @@
 ---
 import Logo from './Logo.astro';
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 const year = new Date().getFullYear();
+const cols = [
+  { h: 'Learn', l: [['QA Library', '/library'], ['Courses', '/courses'], ['Upcoming batches', '/batches'], ['Resources', '/resources'], ['Challenges', '/challenges'], ['Blog', '/blog']] },
+  { h: 'Popular courses', l: [['Full Stack Testing', '/courses/full-stack-testing'], ['Playwright + TypeScript (AI)', '/courses/playwright-typescript-automation'], ['Selenium with Java', '/courses/selenium-java-automation'], ['Manual Testing', '/courses/manual-testing-foundations'], ['API Testing (Postman)', '/courses/api-testing-postman'], ['All courses', '/courses']] },
+  { h: 'More', l: [['Tools', '/tools'], ['Free test data generator', '/tools/indian-test-data-generator'], ['QA & AI Radar', '/radar'], ['Write for us', '/blog/write'], ['Interview practice', site.interviewUrl], ['About', '/about']] },
+];
 ---
-<footer class="border-t border-line bg-[#05070c] text-slate-300 [&_.text-ink]:!text-white">
-  <div class="container-x grid gap-10 py-14 md:grid-cols-4">
-    <div class="md:col-span-1">
-      <Logo />
-      <p class="mt-4 text-sm leading-relaxed text-slate-400">{site.tagline} Real projects, real problems, and the people who solved them.</p>
-      <div class="mt-5 flex gap-3">
-        <a href={site.social.github} target="_blank" rel="noopener" aria-label="GitHub" class="rounded-md bg-white/5 p-2 hover:bg-white/10"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg></a>
+<footer class="ink-band ft3" data-say="That is the whole page. Ready? See the next batch dates, or just ask a question first." data-say-cta="See batch dates|/batches">
+  <div class="container-x">
+    <div class="ft3-top">
+      <div class="min-w-0">
+        <h2 class="ft3-t">Ready to learn QA the real way?</h2>
+        <p class="mt-4 max-w-xl text-muted">Book a free demo class or grab a seat in the next live batch. Not sure where to start? Message us and we will point you to the right path.</p>
+        <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+          <a href="/batches" class="btn-primary">See upcoming batches</a>
+          <a href="/contact" class="btn-ghost">Talk to us</a>
+        </div>
+      </div>
+      <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="ft3-badge" aria-label="Book a free demo class on WhatsApp">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ft3-c" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs><text><textPath href="#ft3-c">Book a free demo class · Meet the trainer first · </textPath></text></svg>
+        <span aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+      </a>
+    </div>
+
+    <div class="ft3-grid">
+      {cols.map((c) => (
+        <nav aria-label={c.h}>
+          <h3>{c.h}</h3>
+          <ul>{c.l.map(([t, u]) => <li><a href={u} target={u.startsWith('http') ? '_blank' : undefined} rel={u.startsWith('http') ? 'noopener' : undefined}>{t}</a></li>)}</ul>
+        </nav>
+      ))}
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li><a href={site.social.whatsapp} target="_blank" rel="noopener">WhatsApp {site.phone}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`mailto:${site.founderEmail}`}>{site.founderEmail}</a></li>
+          <li><a href={site.social.github} target="_blank" rel="noopener" aria-label="GitHub" class="ft3-gh"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg> GitHub</a></li>
+        </ul>
       </div>
     </div>
-    <div>
-      <h3 class="text-sm font-semibold text-white">Learn</h3>
-      <ul class="mt-4 space-y-2 text-sm">
-        <li><a href="/library" class="hover:text-white">QA Library</a></li>
-        <li><a href="/courses" class="hover:text-white">Courses</a></li>
-        <li><a href="/batches" class="hover:text-white">Upcoming batches</a></li>
-        <li><a href="/resources" class="hover:text-white">Resources</a></li>
-        <li><a href="/challenges" class="hover:text-white">Challenges</a></li>
-        <li><a href="/tools" class="hover:text-white">Tools</a></li>
-        <li><a href="/tools/indian-test-data-generator" class="hover:text-white">Free test data generator</a></li>
-        <li><a href="/radar" class="hover:text-white">QA &amp; AI Radar</a></li>
-        <li><a href="/blog" class="hover:text-white">Blog</a></li>
-        <li><a href="/blog/write" class="hover:text-white">Write for us</a></li>
-      </ul>
-    </div>
-    <div>
-      <h3 class="text-sm font-semibold text-white">Courses</h3>
-      <ul class="mt-4 space-y-2 text-sm">
-        <li><a href="/courses/full-stack-testing" class="hover:text-white">Full Stack Testing</a></li>
-        <li><a href="/courses/manual-testing-foundations" class="hover:text-white">Manual Testing</a></li>
-        <li><a href="/courses/selenium-java-automation" class="hover:text-white">Selenium with Java</a></li>
-        <li><a href="/courses/playwright-typescript-automation" class="hover:text-white">Playwright + TypeScript (AI)</a></li>
-        <li><a href="/courses/api-testing-postman" class="hover:text-white">API Testing (Postman)</a></li>
-        <li><a href="/courses/rest-api-automation-java" class="hover:text-white">RestAPI Automation (Java)</a></li>
-        <li><a href="/courses/cucumber-bdd" class="hover:text-white">Cucumber BDD</a></li>
-        <li><a href="/courses/ai-for-testers" class="hover:text-white">AI for Testers</a></li>
-        <li><a href="/courses/sql-database-testing" class="hover:text-white">SQL and Database Testing</a></li>
-        <li><a href="/courses/performance-testing-jmeter-k6" class="hover:text-white">Performance (JMeter, k6)</a></li>
-        <li><a href="/courses/appium-mobile-automation" class="hover:text-white">Mobile Automation (Appium)</a></li>
-        <li><a href="/courses/sdet-interview-bootcamp" class="hover:text-white">SDET Interview Bootcamp</a></li>
-      </ul>
-    </div>
-    <div>
-      <h3 class="text-sm font-semibold text-white">Company</h3>
-      <ul class="mt-4 space-y-2 text-sm">
-        <li><a href="/about" class="hover:text-white">About</a></li>
-        <li><a href={site.interviewUrl} target="_blank" rel="noopener" class="hover:text-white">Interview practice ↗</a></li>
-        <li><a href="/contact" class="hover:text-white">Contact</a></li>
-        <li><a href={`mailto:${site.email}`} class="hover:text-white">{site.email}</a></li>
-        <li><a href={`mailto:${site.founderEmail}`} class="hover:text-white">{site.founderEmail}</a></li>
-        <li><a href={site.social.whatsapp} target="_blank" rel="noopener" class="hover:text-white">WhatsApp {site.phone}</a></li>
-      </ul>
-    </div>
-  </div>
-  <div class="border-t border-white/10">
-    <div class="container-x flex flex-col gap-2 py-6 text-xs text-dim sm:flex-row sm:items-center sm:justify-between">
+
+    <div class="ft3-end">
+      <Logo />
       <p>© {year} QA Tech Labs. All rights reserved.</p>
-      <p class="flex flex-wrap gap-x-4 gap-y-1">
-        <a href="/terms" class="hover:text-white">Terms</a>
-        <a href="/privacy" class="hover:text-white">Privacy</a>
-        <a href="/refund-policy" class="hover:text-white">Refunds and cancellations</a>
-        <a href="/delivery-policy" class="hover:text-white">Delivery</a>
+      <p class="ft3-legal">
+        <a href="/terms">Terms</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/refund-policy">Refunds and cancellations</a>
+        <a href="/delivery-policy">Delivery</a>
       </p>
     </div>
   </div>
-  <!-- Quiet sign-off: the name as a soft outline that fades into the page -->
-  <div class="foot-mark" aria-hidden="true"><span>QA Tech Labs</span></div>
 </footer>
 
 <style>
-  .foot-mark { overflow: hidden; text-align: center; line-height: 1; padding-top: 8px; height: clamp(52px, 10.2vw, 152px); pointer-events: none; user-select: none; }
-  .foot-mark span { display: inline-block; white-space: nowrap; font-family: var(--font-display); font-weight: 500; letter-spacing: -.045em; font-size: clamp(64px, 13.2vw, 200px); line-height: 1; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 30%, transparent); background: linear-gradient(180deg, color-mix(in srgb, var(--a1) 55%, transparent), color-mix(in srgb, var(--a2) 12%, transparent) 75%); -webkit-background-clip: text; background-clip: text; mask-image: linear-gradient(180deg, #000 20%, transparent 92%); -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 92%); }
+  .ft3 { margin-top: clamp(40px, 6vw, 90px); margin-bottom: clamp(8px, 1.4vw, 22px); padding: clamp(36px, 5vw, 72px) 0 22px; overflow: hidden; }
+  .ft3-top { display: grid; gap: 32px; align-items: center; padding-bottom: clamp(30px, 4vw, 56px); border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  @media (min-width: 900px) { .ft3-top { grid-template-columns: minmax(0, 1fr) auto; } }
+  .ft3-t { font-size: clamp(2.2rem, 5.4vw, 4.6rem); line-height: .98; letter-spacing: -.05em; color: var(--color-ink); max-width: 14ch; }
+  .ft3-badge { position: relative; width: clamp(140px, 15vw, 190px); aspect-ratio: 1; display: none; place-items: center; border-radius: 50%; color: var(--color-ink); }
+  @media (min-width: 900px) { .ft3-badge { display: grid; } }
+  .ft3-badge svg:first-child { position: absolute; inset: 0; animation: ft3-spin 18s linear infinite; }
+  .ft3-badge text { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: .08em; fill: currentColor; }
+  .ft3-badge span { display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-accent); transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .ft3-badge:hover span { transform: scale(1.14) rotate(45deg); }
+  .ft3-badge:hover svg:first-child { animation-duration: 6s; }
+  @keyframes ft3-spin { to { transform: rotate(360deg); } }
+  .ft3-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; padding: clamp(28px, 4vw, 48px) 0; }
+  @media (min-width: 900px) { .ft3-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ft3-grid h3 { font-size: 13px; font-family: var(--font-sans); letter-spacing: 0; color: var(--color-dim); margin-bottom: 12px; }
+  .ft3-grid ul { display: grid; gap: 9px; font-size: 14.5px; }
+  .ft3-grid a, .ft3-legal a { color: var(--color-muted-strong); background: linear-gradient(90deg, var(--a1), var(--a2)) 0 100% / 0 1.5px no-repeat; padding-bottom: 2px; transition: background-size .45s cubic-bezier(.16, 1, .3, 1), color .3s; overflow-wrap: anywhere; }
+  .ft3-grid a:hover, .ft3-legal a:hover { background-size: 100% 1.5px; color: var(--color-ink); }
+  .ft3-gh { display: inline-flex; align-items: center; gap: 8px; }
+  .ft3-end { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; font-size: 12.5px; color: var(--color-dim); border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .ft3-legal { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  @media (min-width: 900px) { .ft3-end { flex-direction: row; align-items: center; } .ft3-legal { margin-left: auto; } }
 </style>
