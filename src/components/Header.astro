@@ -5,7 +5,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="hdr sticky top-0 z-50">
   <div class="hdr-cap flex h-14 items-center justify-between gap-4 2xl:gap-6">
-    <Logo />
+    <Logo size={28} />
     <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
       {nav.map((item) => {

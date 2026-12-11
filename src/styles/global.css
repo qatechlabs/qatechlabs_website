@@ -8,10 +8,10 @@
   --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces: "Particles" design on the original site's dark navy background */
-  --color-base: #07090f;
-  --color-surface: #0f1320;
-  --color-surface-2: #0b0e18;
-  --color-line: #1c2235;
+  --color-base: #070a14;
+  --color-surface: #0f1322;
+  --color-surface-2: #0b0e1a;
+  --color-line: #1d2338;
 
   /* Text */
   --color-ink: #f3f5fb;
@@ -55,7 +55,7 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #a78bfa; --a1d: #8b5cf6; --a1l: #c4b5fd; --a2: #22d3ee; --a2l: #67e8f9; --a2d: #0891b2; --color-pit: #04060c; --fg: #ffffff; --on-accent: #07090f; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a1: #a96bff; --a1d: #8a3cff; --a1l: #cdb0ff; --a2: #19d3ff; --a2l: #7ae6ff; --a2d: #0a86f7; --bd1: #5a1fd0; --bd3: #1a2fd0; --color-pit: #04060c; --fg: #ffffff; --on-accent: #07090f; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
@@ -380,3 +380,6 @@ html[data-theme='paper'] .ink-band {
 @media (min-width: 900px) { .feature { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .row.reveal { opacity: 1; transform: none; } }
 html[data-theme='cobalt'] .hdr-cap nav a { font-size: 13px; padding-inline: 8px; }
+
+/* The ribbon logo is wider than the old mark: tighten the one-row header between 1280 and 1439px. */
+@media (min-width: 1280px) and (max-width: 1439px) { .hdr-cap { gap: 6px; } .hdr-cap .glass-tab { padding-inline: 6px; font-size: 13px; } .hdr-cap .cmdk-btn kbd { display: none; } }
