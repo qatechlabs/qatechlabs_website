@@ -1,0 +1,178 @@
+---
+/**
+ * Homepage opening screen. One ribbon of light in the logo's green and violet flows
+ * through the screen in 3D, then draws itself into the QA mark (the sweep, the Q, its
+ * tail, the A), holds, and lets go again. The words sit beside it.
+ * Every figure comes from site data. Reduced motion: the finished mark, standing still.
+ */
+import { getCollection } from 'astro:content';
+import Logo from './Logo.astro';
+import { site, batches, whatsappLink, formatPrice } from '../config/site';
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const feat = courses.find((c) => c.id === 'playwright-typescript-automation') ?? courses[0];
+const next = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const words = ['Become', 'a', '*job-ready*', 'QA', 'engineer.'];
+const checks = ['signs in with a valid user', 'adds an item to the cart', 'applies a coupon once', 'pays and sees the order'];
+---
+<section class="h3" data-hero3 aria-label="Introduction">
+  <canvas class="h3-code" aria-hidden="true"></canvas>
+  <canvas class="h3-cv" aria-hidden="true"></canvas>
+  <div class="container-x h3-grid">
+    <div class="h3-copy">
+      {next ? <a href="/batches" class="eyebrow h3-in" style="--d:0" data-starts={next.starts}>Next live batch starts {day(next.starts)}</a> : <span class="eyebrow h3-in" style="--d:0">Live QA and SDET training</span>}
+      <h1 class="h3-title" aria-label="Build a real test framework. Explain it in any interview.">
+        {['Build', 'a', 'real', 'test', 'framework.', 'Explain', 'it', 'in', 'any', 'interview.'].map((w, i) => <span class="h3-w" aria-hidden="true"><span style={`--d:${i + 1}`}>{w}</span></span>)}
+      </h1>
+      <p class="h3-sub h3-in" style="--d:11">Live classes take you from manual testing to Playwright automation and AI agents. You write every line yourself, on your own GitHub, so you can defend your work when an interviewer asks.</p>
+      <div class="h3-in h3-btns" style="--d:12">
+        <a href="/courses" class="btn-primary">Explore live courses</a>
+        <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Book a free demo class</a>
+      </div>
+      <ul class="h3-facts h3-in" style="--d:11">
+        <li><b data-roll>3,000+</b><span>testers trained</span></li>
+        <li><b data-roll>{courses.length}</b><span>courses</span></li>
+        <li><b data-roll>9+ yrs</b><span>in enterprise automation</span></li>
+      </ul>
+    </div>
+  </div>
+  <a href="#after-hero" class="h3-cue" aria-label="Scroll to the next section"><i></i></a>
+</section>
+<span id="after-hero"></span>
+<style>
+  .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; }
+  .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: scale(calc(1 + var(--sc, 0) * .35)); opacity: calc(1 - var(--sc, 0) * .8); }
+  /* Lines of test code drift out of the dark behind the mark, kept faint so the words stay easy to read. */
+  .h3-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(.85 - var(--sc, 0) * .85); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 54%), radial-gradient(ellipse 23vw 38% at 71.5% 47%, transparent 78%, #000 100%); mask: linear-gradient(90deg, transparent 40%, #000 54%), radial-gradient(ellipse 23vw 38% at 71.5% 47%, transparent 78%, #000 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  @media (max-width: 899px) { .h3-code { -webkit-mask: linear-gradient(#000 24%, transparent 46%), radial-gradient(ellipse 46vw 27vw at 50% 30vw, transparent 70%, #000 100%); mask: linear-gradient(#000 24%, transparent 46%), radial-gradient(ellipse 46vw 27vw at 50% 30vw, transparent 70%, #000 100%); } }
+  .h3-mesh { position: absolute; inset: 0; filter: blur(100px); opacity: .16; pointer-events: none; }
+  .h3-mesh i { position: absolute; border-radius: 50%; width: 34vw; height: 34vw; top: 18%; }
+  .h3-mesh i:nth-child(1) { left: 44%; background: var(--a1); animation: h3-drift 16s ease-in-out infinite alternate; }
+  .h3-mesh i:nth-child(2) { left: 66%; background: var(--a2); animation: h3-drift 20s ease-in-out infinite alternate-reverse; }
+  @keyframes h3-drift { to { transform: translate(5vw, 6vh) scale(1.15); } }
+  .h3-grid { position: relative; z-index: 1; }
+  .h3-copy { display: grid; justify-items: start; max-width: min(44%, 580px); opacity: calc(1 - var(--sc, 0) * 1.4); }
+  .h3-title { margin-top: 22px; font-family: var(--font-display); font-weight: 700 !important; font-size: clamp(2.3rem, 4.3vw, 4.3rem); line-height: 1; letter-spacing: -.045em; color: var(--color-ink); }
+  .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .16em .22em .16em 0; margin: -.12em 0 -.12em 0; }
+  .h3-w > span { display: inline-block; transform: translateY(110%) rotate(5deg); transform-origin: 0 100%; animation: h3-rise .95s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }
+  @keyframes h3-rise { to { transform: none; } }
+  .h3-in { opacity: 0; transform: translateY(18px); animation: h3-in .8s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }
+  @keyframes h3-in { to { opacity: 1; transform: none; } }
+  .h3-sub { margin-top: 24px; max-width: 33rem; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.6; color: var(--color-muted-strong); }
+  .h3-btns { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .h3-facts { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 0; }
+  .h3-facts b { display: block; font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -.04em; color: var(--color-ink); }
+  .h3-facts span { font-size: 13px; color: var(--color-muted); }
+  .h3-cue { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 26px; height: 42px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); }
+  .h3-cue i { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--a2); animation: h3-cue 1.8s ease-in-out infinite; }
+  @keyframes h3-cue { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 16px; } }
+  /* Below 900px the mark sits under the words instead of beside them. */
+  @media (max-width: 899px) { .h3 { align-items: start; padding: calc(58vw + 12px) 0 40px; } .h3-copy { max-width: 36rem; } .h3-cue { display: none; } .h3-mesh i { top: 0; width: 60vw; height: 60vw; } .h3-mesh i:nth-child(1) { left: 0; } .h3-mesh i:nth-child(2) { left: 40%; } }
+  @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-cv { transform: none; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hero3]').forEach((hero) => {
+    const cv = hero.querySelector<HTMLCanvasElement>('.h3-cv');
+    const x = cv?.getContext('2d');
+    if (!cv || !x) return;
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!RM) { const sc = () => hero.style.setProperty('--sc', Math.max(0, Math.min(1, scrollY / (hero.offsetHeight * .8))).toFixed(3)); addEventListener('scroll', sc, { passive: true }); sc(); }
+
+    type V = [number, number, number];
+    const cs = getComputedStyle(document.documentElement);
+    const hex = (v: string, d: string) => { let h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const A1 = hex('--a1', '#3cc596'), A2 = hex('--a2', '#8f76f2');
+
+    // The mark as ONE stroke, in the logo's 1040 x 600 space: the sweep that crosses the A,
+    // into the bottom of the Q, round the Q, out through its tail, up the A and down again.
+    const K: V[] = [[919, 432, .16], [860, 374, .16], [790, 342, .16], [700, 334, .16], [600, 350, .16], [500, 388, .14], [420, 398, .12], [350, 384, .1], [296, 356, .08], [262, 372, .06], [240, 430, .04], [258, 488, .02]];
+    for (let a = 90; a <= 390; a += 30) K.push([297 + 210 * Math.cos(a * Math.PI / 180), 305 + 210 * Math.sin(a * Math.PI / 180), a > 330 ? -.06 : 0]);
+    K.push([470, 498, -.12], [506, 566, -.14], [566, 540, -.14], [612, 430, -.12], [656, 290, -.1], [694, 140, -.1], [716, 62, -.1], [742, 50, -.1], [768, 78, -.1], [808, 170, -.1], [874, 312, -.1], [940, 452, -.1], [990, 558, -.1]);
+    const N = 380;
+    const cr = (i: number, f: number): V => { const p = (k: number) => K[Math.max(0, Math.min(K.length - 1, k))]; const a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2); return [0, 1, 2].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (3 * b[j] - 3 * c[j] + d[j] - a[j]) * f * f * f)) as V; };
+    const fine: V[] = []; for (let i = 0; i < K.length - 1; i++) for (let j = 0; j < 24; j++) fine.push(cr(i, j / 24)); fine.push(K[K.length - 1]);
+    const len = [0]; for (let i = 1; i < fine.length; i++) len.push(len[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
+    const LOGO: V[] = [], HUE: number[] = [];
+    for (let i = 0, k = 0; i <= N; i++) { const d = (i / N) * len[len.length - 1]; while (k < fine.length - 2 && len[k + 1] < d) k++; const f = (d - len[k]) / (len[k + 1] - len[k] || 1), a = fine[k], b = fine[k + 1]; const lx = a[0] + (b[0] - a[0]) * f, ly = a[1] + (b[1] - a[1]) * f; LOGO.push([(lx - 520) / 416, (ly - 300) / 416, a[2] + (b[2] - a[2]) * f]); HUE.push(Math.max(0, Math.min(1, (lx - 330) / 420))); }
+    const flow = (u: number, t: number): V => [Math.sin(u + t * .25) * .9 + Math.sin(2 * u + t * .15) * .26, Math.cos(2 * u + t * .2) * .42 + Math.sin(3 * u + t * .3) * .2, Math.cos(3 * u + t * .22) * .55];
+    const ease = (v: number) => { v = Math.max(0, Math.min(1, v)); return v * v * v * (v * (v * 6 - 15) + 10); };
+
+    let W = 0, H = 0, rx = 0, ry = 0, px = 0, py = 0, over = false, live = true;
+    const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); addEventListener('resize', () => { fit(); if (RM) draw(0, 1); });
+    if (matchMedia('(pointer: fine)').matches && !RM) {
+      hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5; over = true; }, { passive: true });
+      hero.addEventListener('pointerleave', () => { over = false; });
+    }
+    const P: V[] = new Array(N + 2), E: { a: number[]; b: number[]; z: number; nz: number }[] = new Array(N + 1), order = Array.from({ length: N }, (_, i) => i);
+    const draw = (t: number, m: number) => {
+      const wide = W >= 900, cx = wide ? W * .715 : W * .5, cy = wide ? H * .47 : W * .3 + 6, S = wide ? Math.min(W * .19, H * .58) : W * .36;
+      // Loose it turns freely; as the mark the turn settles to a gentle sway.
+      const trx = (over ? py * .5 : 0), tryy = (over ? px * .7 : Math.sin(t * .45) * (.3 - .14 * m));
+      rx += (trx - rx) * .05; ry += (tryy - ry) * .05;
+      const cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
+      const rot = (p: number[]) => { const X = p[0] * cY - p[2] * sY, Z = p[0] * sY + p[2] * cY; return [X, p[1] * cX - Z * sX, p[1] * sX + Z * cX]; };
+      const pr = (p: number[]) => { const k = 1 / (1 - p[2] * .28); return [cx + p[0] * S * k, cy + p[1] * S * k]; };
+      const mu = (i: number) => ease(m * 1.7 - (i / N) * .7);
+      for (let i = 0; i <= N + 1; i++) { const j = Math.min(N, i), q = mu(j), f = flow((i / N) * 6.2832, t), l = LOGO[j]; const ex = i > N ? 1 : 0; P[i] = [f[0] + (l[0] - f[0]) * q, f[1] + (l[1] - f[1]) * q, f[2] + (l[2] - f[2]) * q + ex * 0]; if (ex) { const a = P[N - 1], b = P[N]; P[i] = [2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]]; } }
+      const sweep = ((t * .28) % 1.6) * 2.9 - 1.6;
+      for (let i = 0; i <= N; i++) {
+        const p = P[i], n = P[i + 1], q = mu(i), u = (i / N) * 6.2832;
+        let T = [n[0] - p[0], n[1] - p[1], n[2] - p[2]]; let l = Math.hypot(T[0], T[1], T[2]) || 1; T = T.map((v) => v / l);
+        let Nn = [T[1], -T[0], 0]; l = Math.hypot(Nn[0], Nn[1]) || 1; Nn = Nn.map((v) => v / l);
+        const B = [T[1] * Nn[2] - T[2] * Nn[1], T[2] * Nn[0] - T[0] * Nn[2], T[0] * Nn[1] - T[1] * Nn[0]];
+        const a = (1 - q) * (u * 1.5 + t * .5) + q * .32 * Math.sin(u * 2.2 - t * 1.1), ca = Math.cos(a), sa = Math.sin(a);
+        const taper = Math.min(1, i / 14, (N - i) / 14), w = ((.17 + .05 * Math.sin(u * 2 + t)) * (1 - q) + .118 * q) * (.35 + .65 * taper);
+        const Wv = [0, 1, 2].map((j) => (Nn[j] * ca + B[j] * sa) * w);
+        const nr = rot([Wv[1] * T[2] - Wv[2] * T[1], Wv[2] * T[0] - Wv[0] * T[2], Wv[0] * T[1] - Wv[1] * T[0]]);
+        const A = rot([p[0] + Wv[0], p[1] + Wv[1], p[2] + Wv[2]]), Bp = rot([p[0] - Wv[0], p[1] - Wv[1], p[2] - Wv[2]]);
+        E[i] = { a: pr(A), b: pr(Bp), z: (A[2] + Bp[2]) / 2, nz: nr[2] / (Math.hypot(nr[0], nr[1], nr[2]) || 1) };
+      }
+      order.sort((i, j) => E[i].z - E[j].z);
+      x.clearRect(0, 0, W, H);
+      for (const i of order) {
+        const e = E[i], f = E[i + 1], q = mu(i), g = HUE[i];
+        const front = e.nz > 0, lit = front ? .5 + .5 * e.nz : .15 + .28 * -e.nz, depth = .6 + .4 * Math.min(1, Math.max(0, (e.z + 1) / 1.6));
+        // A soft band of light crosses the finished mark from left to right.
+        const sheen = front ? q * .5 * Math.exp(-(((LOGO[i][0] - sweep) / .16) ** 2)) : 0;
+        const k = lit * depth * 1.12;
+        const col = 'rgb(' + [0, 1, 2].map((j) => Math.min(255, Math.round((A1[j] + (A2[j] - A1[j]) * g) * k + 255 * sheen))).join(',') + ')';
+        x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(e.a[0], e.a[1]); x.lineTo(f.a[0], f.a[1]); x.lineTo(f.b[0], f.b[1]); x.lineTo(e.b[0], e.b[1]); x.closePath(); x.fill(); x.stroke();
+      }
+    };
+    // Behind the ribbon: real lines of test code fly slowly towards the viewer.
+    const cc = hero.querySelector<HTMLCanvasElement>('.h3-code'), cx2 = cc?.getContext('2d');
+    const SRC = ["await page.goto('/cart');", "await expect(page).toHaveURL('/orders');", "test('pays by card', async ({ page }) => {", "await page.getByRole('button', { name: 'Pay' }).click();", "expect(response.status()).toBe(201);", "await page.getByLabel('Email').fill(user.email);", "const order = await api.post('/orders', { data });", "await expect(page.getByText('Order placed')).toBeVisible();", "test.describe('checkout', () => {", 'SELECT status FROM orders WHERE id = 42;', 'npx playwright test --project=chromium', '✓ 48 passed (36.2s)'];
+    const mk = (z: number) => { const a = Math.random() * 6.2832, r = .45 + Math.random() * .9; return { x: Math.cos(a) * r, y: Math.sin(a) * r * .62, z, s: SRC[(Math.random() * SRC.length) | 0], g: Math.random() }; };
+    const LN = innerWidth < 900 ? 16 : 30, L = Array.from({ length: LN }, (_, i) => mk((i + 1) / LN));
+    const code = () => {
+      if (!cc || !cx2) return;
+      const d = Math.min(devicePixelRatio || 1, 2);
+      if (cc.width !== Math.round(W * d) || cc.height !== Math.round(H * d)) { cc.width = Math.round(W * d); cc.height = Math.round(H * d); }
+      cx2.setTransform(d, 0, 0, d, 0, 0); cx2.clearRect(0, 0, W, H); cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+      const wide = W >= 900, ox = wide ? W * .715 : W * .5, oy = wide ? H * .47 : W * .3;
+      for (const p of L) {
+        p.z -= .0011; if (p.z <= .05) Object.assign(p, mk(1));
+        const k = .16 / p.z, fs = Math.min(34, 10 * k), a = Math.min(1, (1 - p.z) * 2.2) * Math.min(1, (p.z - .05) * 8);
+        if (fs < 5) continue;
+        cx2.font = fs + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        cx2.fillStyle = 'rgba(' + [0, 1, 2].map((j) => Math.round(p.s[0] === '✓' ? A1[j] : A1[j] + (A2[j] - A1[j]) * p.g)).join(',') + ',' + (a * .8).toFixed(3) + ')';
+        cx2.fillText(p.s, ox + p.x * W * .42 * k, oy + p.y * H * .8 * k);
+      }
+    };
+    if (RM) { draw(0, 1); return; }
+    new IntersectionObserver((es) => { live = es[0].isIntersecting; }).observe(hero);
+    // 15 second loop: draw the mark, hold it, let it go, flow free.
+    let t0 = 0;
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!live || document.hidden) return;
+      if (!t0) t0 = now;
+      const t = (now - t0) / 1000, c = t % 15;
+      const m = c < .6 ? 0 : c < 3.4 ? (c - .6) / 2.8 : c < 10 ? 1 : c < 12.4 ? 1 - (c - 10) / 2.4 : 0;
+      code(); draw(t, m);
+    };
+    requestAnimationFrame(frame);
+  });
+</script>

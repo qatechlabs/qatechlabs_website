@@ -1,0 +1,278 @@
+---
+/**
+ * The learner's journey, drawn as a road. A small figure walks from where the visitor is
+ * today to interview-ready, stopping at each stage; at every stop the label above them
+ * changes to what they have become, and the card below shows what they produce there.
+ * A different starting point puts the figure further along the road. Weeks come from the
+ * real course pages. Without JS, or with reduced motion, every stage is simply listed.
+ */
+import { getCollection } from 'astro:content';
+const all = await getCollection('courses');
+const weeks = (slug: string) => parseInt(all.find((c) => c.id === slug)?.data.duration ?? '', 10) || 0;
+const steps = [
+  { s: 'Manual', role: 'Manual tester', t: 'Think like a tester', b: 'Test design, bug reports and Agile teamwork. No coding needed to start.', make: 'A bug report a developer can fix today', code: ['BUG-214  Coupon applies twice at checkout', 'Severity: High   Found in: build 3.2', 'Steps: add item → apply SAVE10 → refresh → apply again', 'Expected ₹900   Actual ₹810'], links: [['Manual Testing', 'manual-testing-foundations']] },
+  { s: 'SQL + API', role: 'API and database tester', t: 'Test what users cannot see', b: 'Databases with SQL and APIs with Postman, the layer where most serious bugs hide.', make: 'Checks on the data and the API behind the screen', code: ['SELECT status, COUNT(*) FROM orders', "WHERE created_at > '2026-12-01' GROUP BY status;", 'GET /api/orders/214  →  200 OK', '✓ total matches the database row'], links: [['SQL & Database Testing', 'sql-database-testing'], ['API Testing with Postman', 'api-testing-postman']] },
+  { s: 'Automate', role: 'Automation engineer', t: 'Automate it', b: 'Write real frameworks from an empty folder, in the stack your target companies use.', make: 'Your own framework, on your GitHub', code: ["test('coupon applies once', async ({ page }) => {", "  await cart.applyCoupon('SAVE10');", "  await expect(cart.total).toHaveText('₹900');", '});   ✓ 1 passed'], links: [['Playwright + TypeScript', 'playwright-typescript-automation'], ['Selenium with Java', 'selenium-java-automation']] },
+  { s: 'Perf + AI', role: 'Full-stack tester', t: 'Go beyond the browser', b: 'Load testing, mobile apps and AI agents that help you write and review tests.', make: 'A load test with a pass or fail threshold', code: ['k6 run checkout.js --vus 200', 'http_req_duration  p(95) = 380 ms', "✓ threshold 'p(95) < 400' passed", 'AI agent: 3 missing test cases suggested'], links: [['Performance (JMeter + k6)', 'performance-testing-jmeter-k6'], ['AI for Testers', 'ai-for-testers']] },
+  { s: 'Interview', role: 'Interview-ready SDET', t: 'Walk into the interview ready', b: 'Coding rounds, framework walkthroughs and mock interviews until the answers come easily.', make: 'Answers you have already said out loud', code: ['Q: How do you handle flaky tests?', 'Q: Walk me through your framework.', 'Q: Reverse a string without built-ins.', '✓ rehearsed in a mock interview'], links: [['SDET Interview Bootcamp', 'sdet-interview-bootcamp']] },
+].map((s) => ({ ...s, w: weeks(s.links[0][1]) }));
+const starts = [
+  { k: 0, label: 'I am new to testing', role: 'Beginner' },
+  { k: 1, label: 'I do manual testing', role: 'Manual tester' },
+  { k: 2, label: 'I know some automation', role: 'Self-taught in automation' },
+  { k: 4, label: 'I have interviews coming', role: 'Automation engineer' },
+];
+const total = steps.reduce((a, s) => a + s.w, 0);
+---
+<section class="container-x py-14 sm:py-16" data-say="This is the journey. Pick where you are today and watch where the road takes you." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
+  <div class="jr-head-row">
+    <div><h2 class="title-xl">From first test case to job offer</h2>
+    <p class="mt-3 text-muted">Where are you today? Pick one and watch your road.</p></div>
+    <div class="jr-starts" role="group" aria-label="Where are you today?">
+      {starts.map((s, i) => <button type="button" class="jr-start" aria-pressed={i === 0 ? 'true' : 'false'} data-from={s.k} data-role={s.role}>{s.label}</button>)}
+    </div>
+  </div>
+
+  <div class="jr mt-7" data-journey>
+    <div class="jr-stage" aria-hidden="true">
+      <div class="jr-sky"><i class="dawn"></i><i class="stars"></i><i class="far"></i><i class="near"></i></div>
+      <svg class="jr-svg" preserveAspectRatio="none">
+        <defs><linearGradient id="jr-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" style="stop-color:var(--a1)" /><stop offset="1" style="stop-color:var(--a2)" /></linearGradient></defs>
+        <path class="jr-road" /><path class="jr-dash" /><path class="jr-done" stroke="url(#jr-g)" />
+      </svg>
+      <span class="jr-node jr-origin"><i></i><b>You today</b></span>
+      {steps.map((s, i) => <button type="button" class="jr-node" data-i={i} tabindex="-1"><i></i><b>{s.s}</b></button>)}
+      <div class="jr-walker">
+        <span class="jr-role">Beginner</span>
+        <svg viewBox="0 0 56 92" width="56" height="92">
+          <ellipse class="jr-shadow" cx="28" cy="88" rx="15" ry="3" />
+          <g class="jr-arm r"><path class="sleeve" d="M28 34 L28 48" /><path class="skin" d="M28 48 L28 56" /></g>
+          <g class="jr-leg r"><path class="trouser" d="M28 56 L28 70" /><g class="jr-shin"><path class="trouser" d="M28 70 L28 83" /><path class="shoe" d="M27 85 L34 85" /></g></g>
+          <g class="jr-leg l"><path class="trouser" d="M28 56 L28 70" /><g class="jr-shin"><path class="trouser" d="M28 70 L28 83" /><path class="shoe" d="M27 85 L34 85" /></g></g>
+          <rect class="jr-pack" x="14" y="32" width="9" height="20" rx="4" />
+          <rect class="jr-torso" x="20" y="29" width="16" height="29" rx="7" />
+          <path class="jr-lanyard" d="M24 31 L28 42 L32 31" /><rect class="jr-badge" x="25" y="41" width="6" height="8" rx="1.5" />
+          <g class="jr-arm l"><path class="sleeve" d="M28 34 L28 48" /><path class="skin" d="M28 48 L28 56" /><rect class="jr-laptop" x="22" y="50" width="15" height="10" rx="2" /></g>
+          <circle class="jr-head" cx="28" cy="17" r="10" />
+          <path class="jr-hair" d="M18.2 15.5C18.5 8.5 24 5.5 29.5 6.5 35 7.5 38.5 11.5 38 17c-2.5-1-4-2.800-5-5-3.500 2.800-8.500 4-14.800 3.500Z" />
+          <g class="jr-confetti">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <rect x="27" y="14" width="3" height="5" rx="1" style={`--c:${i}`} />)}</g>
+        </svg>
+      </div>
+    </div>
+
+    <p class="jr-sum" aria-live="polite"><b data-jr-n>{steps.length}</b> <span data-jr-word>stops</span> ahead, about <b data-jr-w>{total}</b> weeks of live classes if you take one course per stop. <button type="button" class="jr-replay" hidden>Replay the walk</button></p>
+
+    <ol class="jr-panels">
+      {steps.map((s, i) => (
+        <li class:list={['card jr-panel', i === 0 && 'on']} data-noreveal data-w={s.w} data-role={s.role}>
+          <div class="min-w-0">
+            <p class="font-mono text-xs text-lab-300">Stop {i + 1} of {steps.length}{s.w > 0 && ` · ${s.w} weeks`}</p>
+            <h3 class="mt-2 text-2xl font-semibold text-ink">{s.t}</h3>
+            <p class="mt-2 text-muted">{s.b}</p>
+            <p class="jr-become">You become: <span>{s.role}</span></p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {s.links.map(([label, slug]) => <a href={`/courses/${slug}`} class="jr-link">{label} <span aria-hidden="true">→</span></a>)}
+            </div>
+          </div>
+          <div class="min-w-0">
+            <p class="jr-make">You will make: <span>{s.make}</span></p>
+            <pre class="jr-code" aria-hidden="true">{s.code.map((l, k) => <span style={`--l:${k}`}>{l}{'\n'}</span>)}</pre>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+<style>
+  .jr-starts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .jr-start { padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transition: all .25s; }
+  .jr-start:hover { border-color: var(--a1); color: var(--fg); }
+  .jr-start[aria-pressed='true'] { color: var(--on-accent); font-weight: 600; background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--a2) 70%, transparent); }
+  /* Without the script the stage is hidden and every stop is listed. */
+  .jr-stage { display: none; }
+  .jr.live .jr-stage { display: block; position: relative; height: 290px; border-radius: 28px; background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--a1d) 14%, transparent), transparent 70%), color-mix(in srgb, var(--fg) 2%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
+  .jr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .jr-svg path { fill: none; stroke-linecap: round; }
+  .jr-road { stroke: color-mix(in srgb, var(--fg) 7%, transparent); stroke-width: 26; }
+  .jr-dash { stroke: color-mix(in srgb, var(--fg) 28%, transparent); stroke-width: 2; stroke-dasharray: 2 12; }
+  .jr-done { stroke-width: 5; filter: drop-shadow(0 0 8px var(--a2)); }
+  .jr-node { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .jr-node i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); border: 2px solid color-mix(in srgb, var(--fg) 30%, transparent); transition: all .4s; }
+  .jr-node b { position: absolute; top: 22px; left: 0; transform: translateX(-50%); width: max-content; max-width: 110px; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--color-muted); transition: color .3s; }
+  button.jr-node { cursor: pointer; }
+  button.jr-node:hover i { border-color: var(--a1); transform: scale(1.2); }
+  .jr-node.had i { background: #34d399; border-color: #34d399; }
+  .jr-node.had b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+  .jr-node.done i { background: var(--a2); border-color: var(--a2); box-shadow: 0 0 0 5px color-mix(in srgb, var(--a2) 16%, transparent), 0 0 20px var(--a2); }
+  .jr-node.done b, .jr-node.at b { color: var(--color-ink); }
+  .jr-node.at i { transform: scale(1.25); }
+  .jr-origin i { border-style: dashed; }
+  .jr-walker { position: absolute; left: 0; top: 0; width: 56px; height: 92px; will-change: transform; pointer-events: none; z-index: 2; }
+  .jr-walker svg { display: block; overflow: visible; transition: transform .2s; filter: drop-shadow(0 6px 14px rgb(0 0 0 / .45)); }
+  .jr-walker.back svg { transform: scaleX(-1); }
+  .jr-walker path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .jr-walker .trouser { stroke: #2b2a45; stroke-width: 7; } .jr-walker .shoe { stroke: #f7f2e8; stroke-width: 4.5; }
+  .jr-walker .sleeve { stroke: var(--a1); stroke-width: 6; } .jr-walker .skin { stroke: #e9b48f; stroke-width: 5; }
+  .jr-walker .jr-arm.r .sleeve { stroke: color-mix(in srgb, var(--a1) 70%, #000); }
+  .jr-walker .jr-leg.r .trouser { stroke: #201f36; }
+  .jr-torso { fill: var(--a1); } .jr-pack { fill: color-mix(in srgb, var(--a1) 55%, #000); }
+  .jr-head { fill: #e9b48f; } .jr-hair { fill: #1d1a2b; } .jr-shadow { fill: rgb(0 0 0 / .5); }
+  /* What the learner has picked up so far: a laptop from the automation stop, a badge at the end */
+  .jr-laptop { fill: #d9d5e8; stroke: #8a86a3; stroke-width: 1; } .jr-lanyard { stroke: var(--a2); stroke-width: 1.6; } .jr-badge { fill: var(--a2); }
+  .jr-laptop, .jr-lanyard, .jr-badge { opacity: 0; scale: .2; transform-box: fill-box; transform-origin: center; transition: opacity .4s, scale .6s cubic-bezier(.2, 1.8, .4, 1); }
+  .jr-walker:is([data-lv='3'], [data-lv='4'], [data-lv='5']) .jr-laptop, .jr-walker[data-lv='5'] :is(.jr-lanyard, .jr-badge) { opacity: 1; scale: 1; }
+  .jr-walker[data-lv='5'] .jr-torso { fill: #f7f2e8; } .jr-walker[data-lv='5'] .jr-arm.l .sleeve { stroke: #f7f2e8; } .jr-walker[data-lv='5'] .jr-arm.r .sleeve { stroke: #cfc8dc; }
+  .jr-torso, .jr-walker .sleeve { transition: fill .6s, stroke .6s; }
+  .jr-leg, .jr-arm, .jr-shin { transform-box: view-box; }
+  .jr-leg { transform-origin: 28px 56px; } .jr-arm { transform-origin: 28px 34px; } .jr-shin { transform-origin: 28px 70px; }
+  .jr-walker.walking .jr-leg.l { animation: jr-thigh .7s linear infinite; } .jr-walker.walking .jr-leg.r { animation: jr-thigh .7s linear infinite -.35s; }
+  .jr-walker.walking .jr-leg.l .jr-shin { animation: jr-shin .7s linear infinite; } .jr-walker.walking .jr-leg.r .jr-shin { animation: jr-shin .7s linear infinite -.35s; }
+  .jr-walker.walking .jr-arm.l { animation: jr-swing .7s ease-in-out infinite -.35s; } .jr-walker.walking .jr-arm.r { animation: jr-swing .7s ease-in-out infinite; }
+  .jr-walker.walking svg { animation: jr-bob .35s ease-in-out infinite alternate; }
+  .jr-walker:not(.walking) .jr-arm.l { transform: rotate(6deg); } .jr-walker:not(.walking) .jr-arm.r { transform: rotate(-6deg); }
+  .jr-walker.cheer .jr-arm.l { transform: rotate(155deg); } .jr-walker.cheer .jr-arm.r { transform: rotate(-155deg); }
+  .jr-walker.cheer svg { animation: jr-jump .5s ease-out 3; }
+  .jr-arm { transition: transform .35s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes jr-thigh { 0% { transform: rotate(-26deg); } 50% { transform: rotate(24deg); } 100% { transform: rotate(-26deg); } }
+  @keyframes jr-shin { 0% { transform: rotate(4deg); } 25% { transform: rotate(0deg); } 50% { transform: rotate(8deg); } 75% { transform: rotate(52deg); } 100% { transform: rotate(4deg); } }
+  @keyframes jr-swing { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(24deg); } }
+  @keyframes jr-bob { to { translate: 0 -2.5px; } }
+  @keyframes jr-jump { 50% { translate: 0 -14px; } }
+  .jr-confetti rect { opacity: 0; fill: var(--a2); } .jr-confetti rect:nth-child(odd) { fill: var(--a1); } .jr-confetti rect:nth-child(3n) { fill: #6ee7b7; }
+  .jr-walker.cheer .jr-confetti rect { animation: jr-conf 1.3s ease-out 2 both; animation-delay: calc(var(--c) * 60ms); }
+  @keyframes jr-conf { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(calc((var(--c) - 3.5) * 13px), calc(-46px - var(--c) * 3px)) rotate(calc(var(--c) * 90deg)); } }
+  /* The world behind the road: night turns to dawn and the skyline slides past as the learner moves */
+  .jr-sky { position: absolute; inset: 0; --p: var(--prog, 0); }
+  .jr-sky i { position: absolute; inset: 0; }
+  .jr-sky .dawn { background: radial-gradient(70% 120% at 100% 100%, color-mix(in srgb, var(--a2) 46%, transparent), transparent 62%); opacity: calc(.12 + var(--p) * .88); }
+  .jr-sky .stars { opacity: calc(.85 - var(--p) * .7); background-image: radial-gradient(1.2px 1.2px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 31% 9%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 47% 24%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 63% 12%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 78% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 90% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 70% 32%, #fff 50%, transparent 51%); animation: jr-twinkle 4s ease-in-out infinite alternate; }
+  @keyframes jr-twinkle { to { filter: brightness(.55); } }
+  .jr-sky .far, .jr-sky .near { inset: auto -90px 0; background-repeat: repeat-x; background-position: 0 100%; }
+  .jr-sky .far { height: 46%; opacity: .5; transform: translateX(calc(var(--p) * -40px)); background-size: 330px 100%; background-image: linear-gradient(to top, color-mix(in srgb, var(--fg) 9%, transparent), color-mix(in srgb, var(--fg) 9%, transparent)); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V60h26V34h30v26h18V16h34v44h22V44h40v56h24V26h28v34h20V50h36v50h18V38h34v62Z'/%3E%3C/svg%3E") repeat-x 0 100% / 330px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='330' height='100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V60h26V34h30v26h18V16h34v44h22V44h40v56h24V26h28v34h20V50h36v50h18V38h34v62Z'/%3E%3C/svg%3E") repeat-x 0 100% / 330px 100%; }
+  .jr-sky .near { height: 26%; opacity: .8; transform: translateX(calc(var(--p) * -84px)); background-image: linear-gradient(to top, color-mix(in srgb, var(--fg) 7%, var(--color-base)), color-mix(in srgb, var(--fg) 7%, var(--color-base))); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V70c30-26 52-26 80 0 20-34 54-40 84-6 24-22 60-22 96 6v30Z'/%3E%3C/svg%3E") repeat-x 0 100% / 260px 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V70c30-26 52-26 80 0 20-34 54-40 84-6 24-22 60-22 96 6v30Z'/%3E%3C/svg%3E") repeat-x 0 100% / 260px 100%; }
+  .jr-node.at i::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--a2); animation: jr-ping 1.2s ease-out 2; }
+  @keyframes jr-ping { to { transform: scale(3.2); opacity: 0; } }
+  .jr-head-row { display: grid; gap: 18px; }
+  @media (min-width: 1024px) { .jr-head-row { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } .jr-head-row .jr-starts { justify-content: flex-end; max-width: 520px; } }
+  .jr-role { position: absolute; bottom: 98px; left: 28px; translate: calc(-50% + var(--shift, 0px)) 0; white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--on-accent); background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--a2) 80%, transparent); }
+  .jr-role.pop { animation: jr-pop .5s cubic-bezier(.2, 1.7, .4, 1); }
+  @keyframes jr-pop { from { scale: .5; opacity: 0; } }
+  .jr-sum { margin-top: 12px; text-align: center; font-size: 15px; color: var(--color-muted); }
+  .jr-sum b { color: var(--color-ink); font-size: 1.15em; }
+  .jr-replay { margin-left: 8px; font-weight: 600; color: var(--a2l); }
+  .jr-panels { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 16px; }
+  .jr-panel { display: grid; gap: 20px; padding: 20px 24px; }
+  @media (min-width: 900px) { .jr-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; } }
+  .jr.live .jr-panel:not(.on) { display: none; }
+  .jr.live .jr-panel.on { animation: jr-in .5s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes jr-in { from { opacity: 0; transform: translateY(14px); } }
+  .jr-become { margin-top: 12px; font-size: 14px; color: var(--color-muted); }
+  .jr-become span { color: var(--color-ink); font-weight: 600; }
+  .jr-make { font-size: 14px; color: var(--color-muted); }
+  .jr-make span { color: var(--a2l); font-weight: 600; }
+  .jr-code { margin-top: 10px; padding: 14px 16px; border-radius: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: #cfd5e6; background: color-mix(in srgb, var(--color-pit) 70%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; white-space: pre; }
+  .jr-code span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .jr.live .jr-panel.on .jr-code span { animation: jr-line .45s ease both; animation-delay: calc(var(--l) * .18s + .2s); }
+  @keyframes jr-line { from { opacity: 0; transform: translateX(-8px); } }
+  .jr-code span:last-child { color: #6ee7b7; }
+  .jr-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transition: border-color .2s, background .2s; }
+  .jr-link:hover { border-color: var(--a1); background: color-mix(in srgb, var(--a1d) 16%, transparent); }
+  @media (max-width: 640px) { .jr.live .jr-stage { height: 236px; border-radius: 22px; } .jr-node b { font-size: 10.5px; max-width: 56px; top: 16px; } .jr-node i { left: -7px; top: -7px; width: 14px; height: 14px; } .jr-role { font-size: 11.5px; padding: 4px 10px; } .jr-panel { padding: 22px 20px; } .jr-road { stroke-width: 18; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-journey]').forEach((root) => {
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sec = root.closest('section')!, stage = root.querySelector<HTMLElement>('.jr-stage')!, svg = root.querySelector<SVGSVGElement>('.jr-svg')!;
+    const paths = [...svg.querySelectorAll<SVGPathElement>('path')], done = paths[2];
+    const nodes = [...root.querySelectorAll<HTMLElement>('.jr-node')]; // 0 is "You today", 1..n are the stops
+    const panels = [...root.querySelectorAll<HTMLElement>('.jr-panel')];
+    const walker = root.querySelector<HTMLElement>('.jr-walker')!, role = root.querySelector<HTMLElement>('.jr-role')!;
+    const starts = [...sec.querySelectorAll<HTMLButtonElement>('.jr-start')], replay = root.querySelector<HTMLButtonElement>('.jr-replay')!;
+    const nEl = root.querySelector<HTMLElement>('[data-jr-n]')!, wEl = root.querySelector<HTMLElement>('[data-jr-w]')!, word = root.querySelector<HTMLElement>('[data-jr-word]')!;
+    root.classList.add('live');
+
+    // The road: a gentle wave through every stop, redrawn to fit the stage.
+    let W = 0, L = 0, lens: number[] = [];
+    const layout = () => {
+      W = stage.clientWidth; const H = stage.clientHeight;
+      const pad = W < 640 ? 34 : 80, gap = (W - pad * 2) / (nodes.length - 1), mid = H * 0.6, amp = H * (W < 640 ? 0.04 : 0.09);
+      const pts = nodes.map((_, i) => [pad + gap * i, mid + (i % 2 ? -amp : amp)]);
+      let d = `M${pts[0][0]} ${pts[0][1]}`; lens = [0];
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+        d += ` C${x0 + gap / 2} ${y0} ${x1 - gap / 2} ${y1} ${x1} ${y1}`;
+        done.setAttribute('d', d); lens.push(done.getTotalLength());
+      }
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      paths.forEach((p) => p.setAttribute('d', d));
+      L = lens[lens.length - 1];
+      done.style.strokeDasharray = `${L}`;
+      nodes.forEach((n, i) => { n.style.transform = `translate(${pts[i][0]}px,${pts[i][1]}px)`; });
+      place();
+    };
+
+    let from = 0, pos = 0, raf = 0, timer = 0, auto = false, startRole = starts[0].dataset.role!;
+    const place = () => {
+      const p = done.getPointAtLength(pos);
+      walker.style.transform = `translate(${p.x - 28}px,${p.y - 87}px)`;
+      stage.style.setProperty('--prog', L ? (pos / L).toFixed(3) : '0');
+      done.style.strokeDashoffset = `${L - pos}`;
+      // Keep the label inside the stage near the edges.
+      const half = role.offsetWidth / 2 + 8;
+      role.style.setProperty('--shift', `${Math.max(half - p.x, Math.min(0, W - half - p.x))}px`);
+    };
+    const setRole = (t: string) => { if (role.textContent === t) return; role.textContent = t; role.classList.remove('pop'); void role.offsetWidth; role.classList.add('pop'); place(); };
+    const show = (point: number) => { // point 0 = origin, 1..n = stops
+      nodes.forEach((n, i) => { n.classList.toggle('had', i > 0 && i <= from); n.classList.toggle('done', i > from && i <= point); n.classList.toggle('at', i === point && i > 0); });
+      const step = Math.max(from, point - 1);
+      panels.forEach((p, i) => p.classList.toggle('on', i === Math.min(panels.length - 1, step)));
+      setRole(point > from ? panels[point - 1].dataset.role! : startRole);
+      walker.classList.toggle('cheer', point === nodes.length - 1 && point > from);
+      walker.dataset.lv = String(Math.max(from, point));
+    };
+    const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); walker.classList.remove('walking'); };
+    // Walk to a point, then (on autoplay) rest there before the next one.
+    const walkTo = (point: number, then?: () => void) => {
+      stop();
+      const target = lens[point];
+      if (RM) { pos = target; place(); show(point); then?.(); return; }
+      const dir = Math.sign(target - pos); if (!dir) { show(point); then?.(); return; }
+      walker.classList.toggle('back', dir < 0); walker.classList.add('walking'); walker.classList.remove('cheer');
+      const speed = Math.max(110, L / 9); let last = performance.now();
+      const tick = (t: number) => {
+        pos += dir * speed * Math.min(0.05, (t - last) / 1000); last = t;
+        if ((target - pos) * dir <= 0) { pos = target; place(); walker.classList.remove('walking', 'back'); show(point); then?.(); return; }
+        place(); raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      auto = true; replay.hidden = true; stop(); pos = lens[from]; place(); show(from);
+      const next = (point: number) => {
+        if (point > nodes.length - 1) { auto = false; replay.hidden = false; return; }
+        timer = window.setTimeout(() => walkTo(point, () => next(point + 1)), point === from + 1 ? 900 : 3000);
+      };
+      if (RM) { show(from + 1); return; }
+      next(from + 1);
+    };
+
+    starts.forEach((b) => b.addEventListener('click', () => {
+      from = Number(b.dataset.from); startRole = b.dataset.role!;
+      starts.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const left = panels.slice(from);
+      nEl.textContent = String(left.length); word.textContent = left.length === 1 ? 'stop' : 'stops';
+      wEl.textContent = String(left.reduce((a, p) => a + Number(p.dataset.w || 0), 0));
+      play();
+    }));
+    // Clicking a stop takes over from the autoplay and walks straight there.
+    nodes.forEach((n, i) => { if (i) n.addEventListener('click', () => { auto = false; replay.hidden = false; walkTo(i); }); });
+    replay.addEventListener('click', play);
+
+    layout();
+    new ResizeObserver(() => { const w = stage.clientWidth; if (w && w !== W) layout(); }).observe(stage);
+    show(0);
+    // Start walking when the road first comes on screen; wait while it is off screen.
+    let started = false;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; play(); } }, { threshold: 0.5 }).observe(stage);
+  });
+</script>

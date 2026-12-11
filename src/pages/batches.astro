@@ -11,6 +11,25 @@ const upcoming = batches
   .filter((b) => new Date(b.starts) >= new Date())
   .sort((a, b) => a.starts.localeCompare(b.starts))
   .map((b) => ({ ...b, data: courses.find((c) => c.id === b.course)?.data }));
+// Class calendar for a batch: which weekdays it meets, laid out week by week from the start date.
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const classDays = (schedule: string) => {
+  const t = schedule.toLowerCase().split(',')[0];
+  const range = t.match(/(mon|tue|wed|thu|fri|sat|sun)\w*\s+to\s+(mon|tue|wed|thu|fri|sat|sun)/);
+  if (range) { const a = DAYS.indexOf(range[1]), b = DAYS.indexOf(range[2]); return DAYS.map((_, i) => (a <= b ? i >= a && i <= b : i >= a || i <= b)); }
+  return DAYS.map((d) => new RegExp(`\\b${d}`).test(t));
+};
+const calendar = (b: { starts: string; schedule: string; duration: string }) => {
+  const on = classDays(b.schedule), perWeek = on.filter(Boolean).length, total = (parseInt(b.duration, 10) || 0) * perWeek;
+  if (!perWeek || !total) return null;
+  const start = new Date(b.starts + 'T00:00:00Z'), first = new Date(start); first.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const cols: { day: number; cls: number }[][] = []; const dates: { wd: string; dm: string }[] = []; let n = 0;
+  for (let w = 0; n < total && w < 30; w++) {
+    cols.push(DAYS.map((_, i) => { const d = new Date(first); d.setUTCDate(first.getUTCDate() + w * 7 + i); const is = d >= start && on[i] && n < total; if (is) n++; if (is) dates.push({ wd: d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' }), dm: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) }); return { day: d.getUTCDate(), cls: is ? n : 0 }; }));
+  }
+  return { cols, total, perWeek, on, dates };
+};
+const noDate = courses.filter((c) => !upcoming.some((b) => b.course === c.id)).sort((a, b) => a.data.order - b.data.order);
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 
 const recordings = [
@@ -29,35 +48,48 @@ const recordings = [
     </div>
   </section>
 
-  <section class="container-x py-14">
-    <div class="grid gap-6" data-batch-list>
+  <section class="container-x pb-14 pt-4">
+    <div class="rows" data-batch-list>
       {upcoming.map((b) => (
-        <article data-starts={b.starts} class="card md:flex md:items-center md:justify-between md:gap-8">
-          <div class="flex gap-5">
-            <div class="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-surface text-ink">
-              <span class="text-2xl font-extrabold">{new Date(b.starts).getDate()}</span>
-              <span class="text-xs uppercase tracking-wider text-lab-400">{new Date(b.starts).toLocaleDateString('en-GB', { month: 'short' })}</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-bold text-ink">{b.title}</h2>
-              <p class="mt-1 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)} · {b.duration}</p>
-              <p class="mt-1 text-sm text-muted">{b.schedule}</p>
-              <p class="mt-1 text-sm text-muted">{b.mode} · {b.seats} seats</p>
-            </div>
+        <article data-starts={b.starts} class="row bt reveal">
+          <div class="bt-date"><span>{new Date(b.starts).getDate()}</span>{new Date(b.starts).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</div>
+          <div class="min-w-0">
+            <h2 class="row-t">{b.title}</h2>
+            <p class="mt-3 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)}, {b.duration}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} aria-hidden="true"></span></p>
+            <p class="mt-1 text-sm text-muted">{b.schedule}</p>
+            <p class="mt-1 text-sm text-muted">{b.mode}, {b.seats} seats</p>
           </div>
-          <div class="mt-6 flex shrink-0 flex-col gap-2 md:mt-0 md:items-end">
-            {b.data && <span class="text-xl font-bold text-ink">{formatPrice(b.data.price)}</span>}
+          {(() => { const cal = calendar(b); return cal && (
+            <div class="cl" style={`--n:${cal.total}`}>
+              <p class="cl-h"><b>{cal.total}</b> live classes, {cal.perWeek} a week. Class dates:</p>
+              <ol class="cl-l">
+                {cal.dates.slice(0, 16).map((d, i) => <li style={`--i:${i + 1}`}><small>{d.wd}</small>{d.dm}</li>)}
+                {cal.dates.length > 16 && <li class="more">and {cal.dates.length - 16} more, to {cal.dates[cal.dates.length - 1].dm}</li>}
+              </ol>
+            </div>
+          ); })()}
+          <div class="bt-act">
+            {b.data && <span class="row-p">{formatPrice(b.data.price)}</span>}
             <a href={b.data ? `/courses/${b.course}#enrol` : `/contact?course=${encodeURIComponent(b.title)}`} class="btn-primary">Reserve a seat</a>
-            <a href={`/courses/${b.course}`} class="text-sm font-semibold text-lab-300 hover:underline">Course details →</a>
+            <a href={`/courses/${b.course}`} class="text-sm font-semibold text-lab-300 underline underline-offset-4">Course details</a>
           </div>
         </article>
       ))}
       <p class="card text-sm text-muted" data-batch-empty hidden={upcoming.length > 0}>New batch dates are being planned. <a href="/contact?intent=waitlist" class="font-semibold text-lab-300 hover:underline">Join the waitlist</a> and we will tell you first.</p>
     </div>
+    {noDate.length > 0 && (
+      <div class="nd">
+        <h2 class="nd-t">No date yet for these</h2>
+        <p class="nd-s">Pick one and we will message you the day its next batch opens.</p>
+        <ul class="nd-l">
+          {noDate.map((c) => <li><a href={`/contact?intent=waitlist&course=${encodeURIComponent(c.data.shortTitle)}`}><span>{c.data.shortTitle}</span><em>Tell me when it opens</em></a></li>)}
+        </ul>
+      </div>
+    )}
     <p class="mt-8 text-sm text-dim">Do not see a time that works? <a href="/contact" class="font-semibold text-lab-300 hover:underline">Tell us your timezone</a> and we will plan the next batch around demand.</p>
   </section>
 
-  {site.recordingsUrl && <section id="recordings" class="bg-surface py-16 text-ink sm:py-20">
+  {site.recordingsUrl && <section id="recordings" class="ink-band py-16 sm:py-24">
     <div class="container-x">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading dark eyebrow="Free recordings" title="Watch full sessions, free" subtitle="Complete recordings from past batches. No sign-up, no trailer, the whole session. New ones are added after every batch." />
@@ -81,3 +113,30 @@ const recordings = [
   </section>}
   <CTA />
 </Base>
+
+<style>
+  .bt { grid-template-columns: 1fr !important; gap: 18px; align-items: start; }
+  .bt-date { font-size: 14px; color: var(--color-muted); line-height: 1.2; }
+  .bt-date span { display: block; font-family: var(--font-display); font-size: clamp(3.4rem, 7vw, 6rem); line-height: .85; letter-spacing: -.06em; color: var(--color-ink); }
+  .bt-act { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .bt-act .row-p { text-align: left; }
+  @media (min-width: 900px) { .bt { grid-template-columns: 170px minmax(0, 1fr) auto auto !important; column-gap: 40px !important; align-items: center; } .bt-act { align-items: flex-end; } }
+  /* Class calendar: every class day lights up in turn, then the run starts again. */
+  .cl-h { font-size: 13px; color: var(--color-muted); margin-bottom: 10px; } .cl-h b { color: var(--color-ink); font-family: var(--font-display); font-size: 1.15rem; margin-right: 2px; }
+  .cl { max-width: 330px; }
+  .cl-l { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .cl-l li { padding: 7px 4px 8px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; line-height: 1.2; white-space: nowrap; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); animation: cl-on calc(var(--n) * .4s + 4s) calc(var(--i) * .4s) infinite both; }
+  .cl-l small { display: block; font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; color: var(--color-muted); }
+  .cl-l li.more { grid-column: 1 / -1; animation: none; border: 0; font-weight: 400; color: var(--color-muted); text-align: left; padding-left: 0; }
+  @keyframes cl-on { 0%, 100% { border-color: color-mix(in srgb, var(--fg) 14%, transparent); background: transparent; } 4% { border-color: var(--a1); background: color-mix(in srgb, var(--a1) 30%, transparent); transform: scale(1.08); } 9%, 88% { border-color: color-mix(in srgb, var(--a1) 55%, transparent); background: color-mix(in srgb, var(--a1) 12%, transparent); transform: none; } }
+  .bt:hover .cl-l li { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .cl-l li { animation: none; border-color: color-mix(in srgb, var(--a1) 55%, transparent); } }
+  .nd { margin-top: 56px; }
+  .nd-t { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -.035em; color: var(--color-ink); }
+  .nd-s { margin-top: 6px; color: var(--color-muted); }
+  .nd-l { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+  .nd-l a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; isolation: isolate; transition: border-color .3s; }
+  .nd-l a::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, color-mix(in srgb, var(--a1) 16%, transparent), color-mix(in srgb, var(--a2) 8%, transparent)); transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .nd-l a:hover, .nd-l a:active { border-color: color-mix(in srgb, var(--a1) 60%, transparent); } .nd-l a:hover::before, .nd-l a:active::before { transform: none; }
+  .nd-l span { font-weight: 500; color: var(--color-ink); min-width: 0; } .nd-l em { font-style: normal; font-size: 13px; color: var(--a1l); white-space: nowrap; }
+</style>

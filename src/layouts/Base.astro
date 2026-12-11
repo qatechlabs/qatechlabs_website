@@ -1,4 +1,8 @@
 ---
+import '@fontsource-variable/geist/wght.css';
+import '@fontsource-variable/geist-mono/wght.css';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Ticker from '../components/Ticker.astro';
@@ -7,6 +11,8 @@ import Cursor from '../components/Cursor.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
 import ChatWidget from '../components/ChatWidget.astro';
 import Guide from '../components/Guide.astro';
+import CommandK from '../components/CommandK.astro';
+import Roll from '../components/Roll.astro';
 import { site } from '../config/site';
 
 interface Props {
@@ -57,7 +63,7 @@ const graph = [
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
     <meta name="author" content={site.founder} />
-    <meta name="theme-color" content="#07090f" />
+    <meta name="theme-color" content="var(--on-accent)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content={type} />
@@ -74,9 +80,6 @@ const graph = [
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
     {site.analyticsScript && <Fragment set:html={site.analyticsScript} />}
     {site.ga4Id && import.meta.env.PROD && (
@@ -93,6 +96,10 @@ const graph = [
     )}
   </head>
   <body class="flex min-h-screen flex-col">
+    {import.meta.env.PUBLIC_DESIGN_PREVIEW && <ThemeSwitch />}
+    <div class="backdrop" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <CommandK />
+    <Roll />
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-accent-500 focus:px-4 focus:py-2 focus:text-ink">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     {!noindex && <Ticker />}
@@ -101,8 +108,7 @@ const graph = [
       <slot />
     </main>
     <Footer />
-    <WhatsAppFloat />
-    {!noindex && <Guide path={path} />}
+    {noindex ? <WhatsAppFloat /> : <Guide path={path} />}
     {site.chatEnabled && <ChatWidget />}
     <Cursor />
     <script>
@@ -121,7 +127,7 @@ const graph = [
       // Cards, marked blocks, section headings and staggered lists fade up as they scroll in.
       // Cards inside the course carousel opt out (they move sideways instead).
       document.querySelectorAll('.card:not([data-noreveal]), .reveal, main h2, .stagger > *').forEach((el, i) => {
-        if (el.matches('main h2') && el.closest('.reveal, .hero-in, .card, dialog')) return;
+        if (el.matches('main h2') && !el.classList.contains('reveal') && el.closest('.reveal, .hero-in, .card, dialog')) return;
         el.classList.add('reveal');
         (el as HTMLElement).style.transitionDelay = `${(i % 4) * 70}ms`;
         io.observe(el);

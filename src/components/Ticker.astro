@@ -16,7 +16,7 @@ const batchItems = batches.map((b) => ({
 }));
 const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title, url: '/radar' }));
 ---
-<div id="ticker" class="ticker relative z-[51] flex h-9 items-center overflow-hidden border-b border-line bg-surface text-[13px]" role="region" aria-label="Live updates" data-batches={JSON.stringify(batchItems)} data-news={JSON.stringify(fallbackNews)}>
+<div id="ticker" class="ticker sticky top-0 z-[51] flex h-9 items-center overflow-hidden border-b border-line bg-surface text-[13px]" role="region" aria-label="Live updates" data-batches={JSON.stringify(batchItems)} data-news={JSON.stringify(fallbackNews)}>
   <span class="z-10 flex h-full shrink-0 items-center gap-2 bg-surface pl-4 pr-3 font-semibold text-ink">
     <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-pass opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-pass"></span></span>
     Live
@@ -25,7 +25,11 @@ const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title
     <div class="ticker-track absolute left-0 top-0 flex h-full items-center whitespace-nowrap"></div>
   </div>
 </div>
-<style>
+<style is:global>
+  /* The live strip stays at the top while the page scrolls; the header sits under it. */
+  .ticker { background: #000; }
+  .ticker > span:first-child { background: #000; }
+  .ticker ~ header.hdr { top: 36px; }
   .ticker-viewport { mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
   .ticker-track { animation: ticker var(--ticker-duration, 60s) linear infinite; will-change: transform; }
   .ticker:hover .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }

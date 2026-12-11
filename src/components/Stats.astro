@@ -1,42 +1,86 @@
 ---
 /**
- * Animated counters. Numbers are SAMPLE figures: replace in src/config/site.ts
- * (stats array) before launch.
+ * Live board: figures computed from the site's own content (courses, hours, free
+ * resources), rolling digits, and a real countdown to the next batch. The only fixed
+ * figure is "testers trained", which comes from src/config/site.ts.
  */
-import { stats } from '../config/site';
+import { getCollection } from 'astro:content';
+import { stats, batches } from '../config/site';
+const courses = await getCollection('courses');
+const resources = await getCollection('resources').catch(() => []);
+const trained = stats.find((s) => /trained/i.test(s.label)) ?? { value: 3000, suffix: '+', label: 'Testers trained' };
+const hours = courses.reduce((n, c) => n + (c.data.hours ?? 0), 0);
+const sessions = courses.reduce((n, c) => n + (c.data.sessions ?? 0), 0);
+const tiles = [
+  { v: `${trained.value.toLocaleString('en-US')}${trained.suffix ?? ''}`, l: 'Testers trained', bar: 92 },
+  { v: String(courses.length), l: 'Live courses', bar: 60 },
+  { v: hours.toLocaleString('en-US'), l: 'Hours of live teaching across all courses', bar: 78 },
+  { v: sessions.toLocaleString('en-US'), l: 'Live sessions in the syllabus', bar: 70 },
+  { v: String(resources.length), l: 'Free cheat sheets and guides', bar: 48 },
+  { v: '100%', l: 'Live sessions recorded for you', bar: 100 },
+];
+const upcoming = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
 ---
-<section class="container-x py-12">
-  <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    {stats.map((s) => (
-      <div class="card text-center">
-        <dd class="font-display text-4xl font-bold text-ink">
-          <span data-count={s.value} data-suffix={s.suffix ?? ''}>{s.value.toLocaleString('en-US')}{s.suffix ?? ''}</span>
-        </dd>
-        <dt class="mt-2 text-sm text-muted">{s.label}</dt>
-      </div>
+<section class="container-x py-14 sm:py-20" data-say="These numbers come straight from the courses on this site, and the clock is counting down to the next live batch.">
+  <div class="board">
+    <div class="board-top">
+      <span class="board-live"><i></i>Live</span>
+      <span class="font-mono text-[11px] uppercase tracking-wider text-muted">Hyderabad <span data-roll-clock class="text-ink"></span> IST</span>
+    </div>
+    <dl class="board-grid">
+      {tiles.map((t, i) => (
+        <div class="board-tile" data-roll-host style={`--bar:${t.bar}%;--d:${i * 90}ms`}>
+          <dd class="board-num" data-roll>{t.v}</dd>
+          <dt class="board-label">{t.l}</dt>
+          <span class="board-bar" aria-hidden="true"><i></i></span>
+        </div>
+      ))}
+    </dl>
+    {upcoming.map((b) => (
+      <a href="/batches" class="board-next [&+a]:hidden" data-starts={b.starts}>
+        <span class="min-w-0">
+          <span class="block font-mono text-[11px] uppercase tracking-wider text-lab-300">Next live batch starts in</span>
+          <span class="mt-1 block truncate text-sm text-muted-strong sm:text-base">{b.title}</span>
+        </span>
+        <span class="board-cd" data-roll-countdown={b.starts} aria-live="off">
+          {[['d', 'days'], ['h', 'hrs'], ['m', 'min'], ['s', 'sec']].map(([u, label]) => (
+            <span class="board-unit"><b data-u={u}>--</b><small>{label}</small></span>
+          ))}
+        </span>
+      </a>
     ))}
-  </dl>
+  </div>
 </section>
+<style>
+  .board { border-radius: 2rem; border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent); overflow: hidden; background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 5.5%, transparent), color-mix(in srgb, var(--fg) 1.2%, transparent)), color-mix(in srgb, var(--color-surface-2) 70%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fg) 7%, transparent), 0 50px 120px -60px color-mix(in srgb, var(--a1d) 60%, transparent); }
+  .board-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 22px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); }
+  .board-live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #6ee7b7; }
+  .board-live i { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: board-ping 1.6s ease-out infinite; }
+  @keyframes board-ping { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .7); } 100% { box-shadow: 0 0 0 12px rgb(52 211 153 / 0); } }
+  .board-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+  @media (min-width: 1024px) { .board-grid { grid-template-columns: repeat(3, 1fr); } }
+  .board-tile { position: relative; padding: 30px 22px 26px; border: solid color-mix(in srgb, var(--fg) 7%, transparent); border-width: 0 1px 1px 0; transition: background .3s; }
+  .board-tile:hover { background: color-mix(in srgb, var(--a1d) 8%, transparent); }
+  .board-num { font-family: var(--font-display); font-weight: 500; letter-spacing: -.05em; line-height: 1; font-size: clamp(2.4rem, 6vw, 4.6rem); color: var(--fg); filter: drop-shadow(0 0 22px color-mix(in srgb, var(--a1) 45%, transparent)); }
+  .board-label { margin-top: 12px; max-width: 22ch; font-size: 13px; line-height: 1.4; color: var(--color-muted); }
+  .board-bar { display: block; margin-top: 18px; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
+  .board-bar i { display: block; height: 100%; width: var(--bar); border-radius: 3px; background: linear-gradient(90deg, var(--a1), var(--a2)); transform-origin: left; transform: scaleX(0); transition: transform 1.6s cubic-bezier(.16, 1, .3, 1) var(--d); position: relative; }
+  .board-bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 80%, transparent), transparent); width: 40%; animation: board-sheen 2.8s linear infinite; }
+  @keyframes board-sheen { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+  .board.in .board-bar i { transform: none; }
+  .board-next { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 22px; background: linear-gradient(90deg, color-mix(in srgb, var(--a1d) 16%, transparent), color-mix(in srgb, var(--a2) 8%, transparent)); transition: background .3s; }
+  .board-next:hover { background: linear-gradient(90deg, color-mix(in srgb, var(--a1d) 28%, transparent), color-mix(in srgb, var(--a2) 14%, transparent)); }
+  .board-cd { display: flex; gap: 8px; flex: none; }
+  .board-unit { display: grid; justify-items: center; min-width: 54px; padding: 8px 6px 6px; border-radius: 14px; background: rgb(7 9 15 / .6); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); }
+  .board-unit b { font-family: var(--font-mono); font-weight: 500; font-size: 22px; line-height: 1.08; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .board-unit small { font-family: var(--font-mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-dim); }
+  @media (max-width: 640px) { .board-next { flex-direction: column; align-items: flex-start; } .board-unit { min-width: 62px; } }
+  @media (prefers-reduced-motion: reduce) { .board-bar i { transform: none; } }
+</style>
 <script>
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fmt = (n: number) => n.toLocaleString('en-US');
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      io.unobserve(e.target);
-      const el = e.target as HTMLElement;
-      const target = Number(el.dataset.count);
-      const suffix = el.dataset.suffix ?? '';
-      if (reduce) { el.textContent = fmt(target) + suffix; continue; }
-      const start = performance.now(), dur = 1600;
-      const step = (t: number) => {
-        const p = Math.min(1, (t - start) / dur);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmt(Math.round(target * eased)) + suffix;
-        if (p < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    }
-  }, { threshold: 0.4 });
-  document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
+  // Bars fill when the board scrolls into view; hide a batch row once it has started.
+  document.querySelectorAll<HTMLElement>('.board').forEach((b) => {
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { b.classList.add('in'); io.disconnect(); } }, { threshold: 0.25 }).observe(b);
+    b.addEventListener('roll:done', (e) => (e.target as HTMLElement).closest('.board-next')?.remove());
+  });
 </script>

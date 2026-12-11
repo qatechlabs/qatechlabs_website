@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CTA from '../components/CTA.astro';
+import TabWin from '../components/TabWin.astro';
 import { site } from '../config/site';
 import { breadcrumbs, orgRef } from '../lib/seo';
 
@@ -9,24 +10,18 @@ import { breadcrumbs, orgRef } from '../lib/seo';
  * Only the closing call to action is adapted (his portfolio's is for hiring; this site's is for learners),
  * and the teaching facts (3000+ trained, UK/US/Australia) are added from Karthik's own messages.
  */
-const stack = [
-  { l: 'L06', t: 'AI-augmented workflows', b: 'Test-generation and analysis tooling, reviewed by engineers.', tools: ['AI-assisted test design', 'Agent workflows'] },
-  { l: 'L05', t: 'Quality gates', b: 'CI/CD checks, SonarQube and release-readiness signals.', tools: ['CI/CD pipelines', 'SonarQube', 'GitHub'] },
-  { l: 'L04', t: 'Observability', b: 'Splunk and Dynatrace evidence for faster diagnosis.', tools: ['Splunk', 'Dynatrace'] },
-  { l: 'L03', t: 'Event streams', b: 'Kafka message validation for financial systems.', tools: ['Kafka'] },
-  { l: 'L02', t: 'API and integrations', b: 'REST and SOAP contracts, plus Workday integrations.', tools: ['REST', 'SOAP', 'Workday Integrations'] },
-  { l: 'L01', t: 'UI and mobile automation', b: 'Playwright, Selenium, Android and iOS.', tools: ['Playwright', 'TypeScript', 'Selenium', 'Android', 'iOS'] },
+const steps = [
+  { k: 'Layers', t: 'Confidence is built in layers', b: 'Every release decision rests on evidence. The lower layers produce it, the upper layers interpret it, so I build from the foundation up.', g: 'A map of what must be true before release' },
+  { k: 'Risk first', t: 'Automate for measurable value', b: 'I choose coverage for the risk it removes, not for the number of tests it adds.', g: 'A short list of what to automate first, ranked by risk' },
+  { k: 'Framework', t: 'Frameworks are production software', b: 'Layered page objects, typed fixtures, per-country and per-tenant configuration, and parallel cross-browser runs, with code review and type safety.', g: 'Tests that survive screen changes, reviewed like product code' },
+  { k: 'APIs and events', t: 'Test where the business rules run', b: 'API and integration checks sit below the screen, and Kafka event streams are validated with observability data to trace behaviour across services.', g: 'Proof the rules hold below the screen' },
+  { k: 'Quality gates', t: 'Reliability starts in the pipeline', b: 'Automated checks run on every change and give the team one clear release-readiness signal.', g: 'One go or no-go signal on every change' },
+  { k: 'AI and engineer', t: 'AI amplifies judgment', b: 'AI proposes scenarios and analysis. An engineer reviews every one, the assertions stay deterministic, and the release is owned by a person.', g: 'More scenarios considered, each one checked by a person' },
 ];
-
-/** Scroll walkthrough: one scene per step, drawn as the reader scrolls. */
-const scenes = [
-  { k: 'The stack', node: 'Layers', sub: 'L01 to L06', t: 'Confidence is built in layers', b: 'Every release decision rests on evidence. The lower layers produce it, the upper layers interpret it, so I build from the foundation up.' },
-  { k: 'Risk', node: 'Risk first', sub: 'what to automate', t: 'Automate for measurable value', b: 'I choose coverage for the risk it removes, not for the number of tests it adds.' },
-  { k: 'Framework', node: 'Framework', sub: 'production software', t: 'Frameworks are production software', b: 'Layered page objects, typed fixtures, per-country and per-tenant configuration, and parallel cross-browser runs, with code review and type safety.' },
-  { k: 'Beneath the UI', node: 'APIs and events', sub: 'REST · SOAP · Kafka', t: 'Test where the business rules run', b: 'API and integration checks sit below the UI, and Kafka event streams are validated with observability data to trace behaviour across services.' },
-  { k: 'Gates', node: 'Quality gates', sub: 'CI/CD · SonarQube', t: 'Reliability starts in the pipeline', b: 'Automated checks run on every change and give the team one clear release-readiness signal.' },
-  { k: 'AI', node: 'AI + engineer', sub: 'reviewed by a person', t: 'AI amplifies judgment', b: 'AI proposes scenarios and analysis. An engineer reviews every one, the assertions stay deterministic, and the release is owned by a person.' },
-];
+const arc = (i: number) => {
+  const a0 = ((-90 + i * 60 + 4) * Math.PI) / 180, a1 = ((-90 + (i + 1) * 60 - 4) * Math.PI) / 180, r = 120, c = 150;
+  return `M${(c + r * Math.cos(a0)).toFixed(1)} ${(c + r * Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 1 ${(c + r * Math.cos(a1)).toFixed(1)} ${(c + r * Math.sin(a1)).toFixed(1)}`;
+};
 
 const skillGroups = [
   { t: 'UI and mobile automation', items: ['Playwright', 'TypeScript', 'JavaScript', 'Selenium', 'Java', 'Cucumber BDD', 'Android', 'iOS'] },
@@ -126,88 +121,29 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- Release confidence stack: runs itself when in view -->
-  <section class="container-x grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
-    <div class="reveal">
-      <span class="eyebrow">Release confidence, in order</span>
-      <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">Release confidence is built in layers, and in this order.</h2>
-      <p class="mt-4 text-muted">The lower layers produce the evidence; the upper layers interpret it. Six layers, executed from the foundation up.</p>
-      <p class="mt-6 text-sm text-dim">These are also the skills I work with every day, and what I teach.</p>
-    </div>
-    <div id="stack" class="reveal rounded-2xl border border-line bg-surface p-5 sm:p-6">
-      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-dim">
-        <span>Confidence stack</span>
-        <button id="stack-replay" type="button" class="rounded-full border border-line px-3 py-1 text-lab-300 transition hover:border-accent-500" disabled>Executing L01 → L06</button>
-      </div>
-      <ol class="stack-rail relative mt-5 space-y-2 pl-7">
-        {stack.map((s, i) => (
-          <li class="stack-row relative" data-layer={s.l} data-tools={s.tools.join('|')} data-title={s.t} style={`--d:${300 + (stack.length - 1 - i) * 80}ms`}>
-            <span class="stack-node" aria-hidden="true"></span>
-            <button type="button" class="stack-card flex w-full items-start gap-4 rounded-xl border border-line px-4 py-3 text-left">
-              <span class="font-mono text-sm text-accent-300">{s.l}</span>
-              <span><span class="block font-semibold text-ink">{s.t}</span><span class="mt-0.5 block text-sm text-muted">{s.b}</span></span>
-            </button>
-          </li>
-        ))}
-      </ol>
-      <div class="mt-5 min-h-[4.5rem] border-t border-line pt-4" aria-live="polite">
-        <p id="stack-detail-title" class="font-mono text-[11px] uppercase tracking-widest text-dim">Tools in this layer</p>
-        <ul id="stack-detail" class="mt-2 flex flex-wrap gap-2"></ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- Scroll walkthrough -->
-  <section id="walk" class="walk relative border-y border-line bg-surface-2" style={`--scenes:${scenes.length}`} aria-label="How I build release confidence">
-    <div class="walk-sticky">
-      <div class="blueprint absolute inset-0 opacity-50" aria-hidden="true"></div>
-      <div class="container-x relative grid h-full items-center gap-6 py-8 lg:grid-cols-2 lg:gap-12">
-        <div>
-          <span class="eyebrow">How I build release confidence</span>
-          <div class="walk-texts relative mt-5">
-            {scenes.map((sc, i) => (
-              <div class="walk-text" data-scene={i}>
-                <p class="font-mono text-xs uppercase tracking-widest text-lab-300">{String(i + 1).padStart(2, '0')} / {String(scenes.length).padStart(2, '0')} · {sc.k}</p>
-                <h3 class="mt-3 text-2xl font-bold text-ink sm:text-4xl">{sc.t}</h3>
-                <p class="mt-3 max-w-xl text-muted sm:text-lg">{sc.b}</p>
-              </div>
-            ))}
-          </div>
-          <div class="walk-nav mt-6 flex items-center gap-2">
-            {scenes.map((sc, i) => (
-              <button type="button" class="walk-jump group flex-1 py-3" data-scene={i} aria-label={`Go to step ${i + 1}: ${sc.k}`}>
-                <span class="block h-0.5 overflow-hidden rounded bg-line"><span class="walk-fill block h-full origin-left bg-gradient-to-r from-accent-400 to-lab-400"></span></span>
-              </button>
-            ))}
-            <span id="walk-count" class="ml-2 font-mono text-xs text-dim">01 / {String(scenes.length).padStart(2, '0')}</span>
-          </div>
-        </div>
-        <svg class="walk-svg mx-auto w-full max-w-md" viewBox="0 0 440 600" role="img" aria-label="Diagram: six steps building up to a release owned by a person">
-          <defs>
-            <linearGradient id="wg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#a78bfa" /></linearGradient>
-          </defs>
-          {scenes.map((sc, i) => {
-            const y = 512 - i * 82;
-            return (
-              <g>
-                <line class="walk-line" data-i={i} x1="220" y1={y} x2="220" y2={y - 26} stroke="#a78bfa" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
-                <g class="walk-box" data-i={i}>
-                  <rect x="50" y={y} width="340" height="56" rx="12" fill="#0f1320" stroke="#1c2235" stroke-width="1.5" />
-                  <text x="72" y={y + 24} fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="11">{String(i + 1).padStart(2, '0')}</text>
-                  <text x="102" y={y + 25} fill="#f3f5fb" font-family="Inter Tight, sans-serif" font-weight="600" font-size="16">{sc.node}</text>
-                  <text x="102" y={y + 43} fill="#9a9aaa" font-family="Inter, sans-serif" font-size="12">{sc.sub}</text>
-                </g>
-              </g>
-            );
-          })}
-          <g id="walk-release">
-            <circle cx="220" cy="42" r="30" fill="#0f1320" stroke="#34d399" stroke-width="2" />
-            <path d="M207 42l9 9 17-18" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-            <text x="262" y="38" fill="#f3f5fb" font-family="Inter Tight, sans-serif" font-weight="600" font-size="15">Release</text>
-            <text x="262" y="56" fill="#9a9aaa" font-family="Inter, sans-serif" font-size="12">owned by a person</text>
-          </g>
+  <!-- Six steps: a ring that fills one part per step, looping -->
+  <section class="container-x py-16" aria-label="How I build release confidence">
+    <h2 class="max-w-3xl text-3xl font-bold text-ink sm:text-4xl">Release confidence is collected in six parts.</h2>
+    <p class="mt-4 max-w-2xl text-muted">This is how I work on a project, and it is the order I teach it in.</p>
+    <div class="sxr mt-10" data-ring>
+      <div class="sx-dl">
+        <svg viewBox="0 0 300 300" role="img" aria-label="A ring in six parts, one for each step">
+          {steps.map((_, i) => (<><path class="sx-bg" d={arc(i)} /><path class="sx-ar" data-ar={i} d={arc(i)} pathLength="1" /></>))}
         </svg>
+        <div class="sx-mid"><b data-c>1</b><span>of 6 parts of the evidence</span><em>Release, owned by a person</em></div>
       </div>
+      <div>
+        <div class="sx-tx" aria-live="polite">
+          <p class="sx-k"><span data-n>1</span> of 6, <span data-k>{steps[0].k}</span></p>
+          <h3 data-t>{steps[0].t}</h3>
+          <p class="sx-b" data-b>{steps[0].b}</p>
+          <p class="sx-e"><i>What it gives the team</i><span data-e>{steps[0].g}</span></p>
+        </div>
+        <div class="sx-dots">
+          {steps.map((st, i) => (<button type="button" data-step={i} aria-label={`Step ${i + 1}: ${st.k}`}><i></i><span>{st.k}</span></button>))}
+        </div>
+      </div>
+      <script type="application/json" data-steps set:html={JSON.stringify(steps)} />
     </div>
   </section>
 
@@ -218,7 +154,7 @@ const jsonLd = [
       <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {scale.map((s, i) => (
           <div class="reveal" style={`transition-delay:${i * 90}ms`}>
-            <p class="font-mono text-5xl font-bold text-ink" data-count={s.v}>{s.v}</p>
+            <p class="font-mono text-5xl font-bold text-ink" data-roll>{s.v}</p>
             <p class="mt-2 font-semibold text-muted-strong">{s.t}</p>
             {s.b && <p class="mt-1 text-sm text-muted">{s.b}</p>}
           </div>
@@ -228,9 +164,13 @@ const jsonLd = [
   </section>
 
   <!-- Career: where I have worked and what I built -->
-  <section class="border-y border-line bg-surface-2 py-16">
-    <div class="container-x grid gap-12 lg:grid-cols-3">
-      <div class="reveal lg:sticky lg:top-24 lg:self-start">
+  <section class="container-x pb-4 pt-16" aria-label="Career, toolkit and work">
+   <div class="tw" data-tw>
+    <div class="tw-tabs" role="tablist" aria-label="About Karthik" hidden><button type="button" role="tab">Career</button><button type="button" role="tab">Toolkit</button><button type="button" role="tab">Case studies</button><button type="button" role="tab">What I build</button><button type="button" role="tab">How I work</button></div>
+    <div class="tw-body">
+  <div class="tw-pan" role="tabpanel" data-name="Career">
+    <div class="grid gap-12 lg:grid-cols-3">
+      <div class="reveal">
         <span class="eyebrow">Where I have worked</span>
         <h2 class="mt-4 text-3xl font-bold text-ink sm:text-4xl">Five organisations, one through-line.</h2>
         <p class="mt-4 text-muted">My work is building automation frameworks, not only writing automated tests: frameworks a team can extend.</p>
@@ -257,11 +197,11 @@ const jsonLd = [
         ))}
       </ol>
     </div>
-    <p class="container-x mt-10 text-xs text-dim">Client work is described without confidential data, code or internal architecture.</p>
-  </section>
+    <p class="mt-10 text-xs text-dim">Client work is described without confidential data, code or internal architecture.</p>
+  </div>
 
   <!-- Skills -->
-  <section class="container-x py-16">
+  <div class="tw-pan" role="tabpanel" data-name="Toolkit">
     <span class="eyebrow reveal">Skills and toolkit</span>
     <h2 class="reveal mt-4 text-3xl font-bold text-ink sm:text-4xl">What I work with.</h2>
     <div class="mt-10 grid gap-6 sm:grid-cols-2">
@@ -274,10 +214,10 @@ const jsonLd = [
         </div>
       ))}
     </div>
-  </section>
+  </div>
 
   <!-- Case studies -->
-  <section class="border-t border-line bg-surface-2 py-16">
+  <div class="tw-pan" role="tabpanel" data-name="Case studies">
     <div class="container-x">
       <span class="eyebrow reveal">What I have implemented</span>
       <h2 class="reveal mt-4 text-3xl font-bold text-ink sm:text-4xl">Engineering decisions, explained.</h2>
@@ -293,10 +233,10 @@ const jsonLd = [
         ))}
       </div>
     </div>
-  </section>
+  </div>
 
   <!-- What I architect -->
-  <section class="container-x py-16">
+  <div class="tw-pan" role="tabpanel" data-name="What I build">
     <span class="eyebrow reveal">What I architect</span>
     <h2 class="reveal mt-4 text-3xl font-bold text-ink sm:text-4xl">Quality systems, from the first locator to the release decision.</h2>
     <p class="reveal mt-3 max-w-2xl text-muted">Each layer produces evidence. Together they show whether a build is ready.</p>
@@ -310,10 +250,10 @@ const jsonLd = [
         </div>
       ))}
     </div>
-  </section>
+  </div>
 
   <!-- How I work -->
-  <section class="border-t border-line bg-surface-2 py-16">
+  <div class="tw-pan" role="tabpanel" data-name="How I work">
     <div class="container-x">
       <span class="eyebrow reveal">How I work</span>
       <h2 class="reveal mt-4 text-3xl font-bold text-ink sm:text-4xl">Principles that hold up under release pressure.</h2>
@@ -327,10 +267,13 @@ const jsonLd = [
         ))}
       </ol>
     </div>
+  </div>
+    </div>
+   </div>
   </section>
 
   <!-- Closing (adapted for learners) -->
-  <section class="container-x py-16 text-center">
+  <section class="container-x pb-14 pt-10 text-center">
     <h2 class="reveal text-3xl font-bold text-ink sm:text-4xl">Want to learn how this is built?</h2>
     <p class="reveal mx-auto mt-4 max-w-2xl text-muted">The same layers, principles and tools are what I teach at QA Tech Labs, from your first locator to the release decision. 3000+ testers have learned this way.</p>
     <div class="reveal mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -341,6 +284,7 @@ const jsonLd = [
  </div>
 
   <CTA />
+  <TabWin />
 </Base>
 
 <style is:global>
@@ -360,7 +304,7 @@ const jsonLd = [
   }
   .about .spot-hero::before {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(42rem circle at var(--spot-x, 70%) var(--spot-y, 30%), rgb(167 139 250 / .16), transparent 55%);
+    background: radial-gradient(42rem circle at var(--spot-x, 70%) var(--spot-y, 30%), color-mix(in srgb, var(--a1) 16%, transparent), transparent 55%);
   }
 
   /* Tilt + magnetic */
@@ -369,40 +313,45 @@ const jsonLd = [
   .about [data-tilt].tilt-reset { transition: transform .6s var(--calm), border-color .3s, box-shadow .3s; }
   .about [data-magnetic] { transition: translate .35s var(--calm), background-color .2s, border-color .2s, box-shadow .2s; }
 
-  /* Confidence stack */
-  .about .stack-rail::before { content: ''; position: absolute; left: .5rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: linear-gradient(to top, #a78bfa, rgb(167 139 250 / .5), rgb(0 0 0 / .1)); }
-  .about .stack-row { opacity: 0; transform: translateY(10px); transition: opacity .9s var(--calm), transform .9s var(--calm); transition-delay: var(--d); }
-  .about #stack.in .stack-row { opacity: 1; transform: none; }
-  .about .stack-node { position: absolute; left: -1.625rem; top: 1.1rem; width: .75rem; height: .75rem; border-radius: 9999px; border: 2px solid var(--color-line); background: var(--color-surface); transition: border-color .3s, background-color .3s, box-shadow .3s; }
-  .about .stack-card { transition: border-color .3s, background-color .3s; }
-  .about .stack-row.done .stack-node { border-color: #34d399; background: rgb(52 211 153 / .25); }
-  .about .stack-row.active .stack-node { border-color: #a78bfa; background: #a78bfa; box-shadow: 0 0 0 5px rgb(167 139 250 / .18); }
-  .about .stack-row.active .stack-card { border-color: rgb(167 139 250 / .8); background: rgb(167 139 250 / .12); }
-  .about .chip-in { animation: about-rise .5s var(--calm) both; animation-delay: var(--d, 0ms); }
-
-  /* Scroll walkthrough */
-  .about .walk { height: calc(var(--scenes) * 70vh + 100vh); }
-  .about .walk-sticky { position: sticky; top: 4rem; height: calc(100dvh - 4rem); overflow: hidden; }
-  .about .walk-texts { min-height: 15rem; }
-  .about .walk-text { position: absolute; inset: 0 0 auto 0; opacity: 0; transform: translateY(8px); transition: opacity .2s linear, transform .5s var(--calm); pointer-events: none; }
-  .about .walk-text.active { opacity: 1; transform: none; transition: opacity .5s var(--calm) .1s, transform .5s var(--calm) .1s; pointer-events: auto; }
-  .about .walk-fill { transform: scaleX(0); }
-  .about .walk-svg { max-height: calc(100dvh - 8rem); }
-  .about .walk-box { opacity: 0; transition: opacity .15s linear; }
-  .about .walk-box rect { transition: stroke .4s; }
-  .about .walk-box.active rect { stroke: #a78bfa; }
-  .about #walk-release { opacity: 0; transform-origin: 220px 42px; }
-  @media (max-width: 1023px) {
-    .about .walk-texts { min-height: 12.5rem; }
-    .about .walk-svg { max-height: 44dvh; }
-    .about .walk-nav { margin-top: .5rem; }
-  }
+  /* Six steps ring */
+  .about .sxr { display: grid; gap: 2.25rem; align-items: center; grid-template-columns: minmax(0, 1fr); }
+  .about .sxr > * { min-width: 0; }
+  @media (min-width: 900px) { .about .sxr { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 3.5rem; } }
+  .about .sx-dl { position: relative; width: min(100%, 360px); margin-inline: auto; }
+  .about .sx-dl svg { display: block; width: 100%; }
+  .about .sx-dl path { fill: none; stroke-width: 16; stroke-linecap: round; }
+  .about .sx-bg { stroke: color-mix(in srgb, var(--color-ink) 14%, transparent); }
+  .about .sx-ar { stroke: var(--a1); stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s cubic-bezier(.6, 0, .2, 1), stroke .5s; }
+  .about .sx-ar.on { stroke-dashoffset: 0; }
+  .about .sx-ar.is-cur { stroke: var(--a2); }
+  .about .sx-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 2px; }
+  .about .sx-mid b { font-family: var(--font-display); font-size: 5.25rem; line-height: .9; letter-spacing: -.04em; color: var(--color-ink); }
+  .about .sx-mid span { font-size: .85rem; color: var(--color-muted); }
+  .about .sx-mid em { font-style: normal; font-size: .85rem; color: var(--a1l); opacity: 0; transition: opacity .5s; margin-top: 6px; }
+  .about .sxr.full .sx-mid em { opacity: 1; }
+  .about .sx-tx { min-height: 17rem; }
+  .about .sx-k { font-size: .85rem; color: var(--a2l); }
+  .about .sx-tx h3 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 3vw, 2.5rem); letter-spacing: -.03em; line-height: 1.08; margin-top: .6rem; max-width: 20ch; color: var(--color-ink); }
+  .about .sx-b { color: var(--color-muted); font-size: 1.06rem; line-height: 1.55; max-width: 52ch; margin-top: .75rem; }
+  .about .sx-e { margin-top: 1.1rem; padding-left: 14px; border-left: 2px solid var(--a1); display: grid; gap: 3px; }
+  .about .sx-e i { font-style: normal; font-size: .8rem; color: var(--color-dim); }
+  .about .sx-e span { font-weight: 500; color: var(--color-ink); }
+  .about .sx-tx.sw > * { animation: sx-sw .6s both cubic-bezier(.16, 1, .3, 1); }
+  .about .sx-tx.sw > :nth-child(2) { animation-delay: .06s; } .about .sx-tx.sw > :nth-child(3) { animation-delay: .12s; } .about .sx-tx.sw > :nth-child(4) { animation-delay: .18s; }
+  @keyframes sx-sw { from { opacity: 0; transform: translateY(14px); } }
+  .about .sx-dots { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 1.5rem; }
+  .about .sx-dots button { padding: 12px 0 0; text-align: left; cursor: pointer; }
+  .about .sx-dots i { display: block; height: 2px; background: color-mix(in srgb, var(--color-ink) 14%, transparent); position: relative; overflow: hidden; }
+  .about .sx-dots i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--a1), var(--a2)); transform: scaleX(var(--p, 0)); transform-origin: left; }
+  .about .sx-dots span { display: block; margin-top: 8px; font-size: .78rem; color: var(--color-dim); transition: color .3s; }
+  .about .sx-dots button.is-cur span, .about .sx-dots button:hover span { color: var(--color-ink); }
+  @media (max-width: 700px) { .about .sx-dots span { display: none; } .about .sx-tx { min-height: 21rem; } .about .sx-dl { width: 210px; } .about .sx-mid b { font-size: 3.4rem; } .about .sx-mid span, .about .sx-mid em { font-size: .72rem; max-width: 14ch; margin-inline: auto; } .about .sxr { gap: 1.5rem; } }
 
   /* Career timeline */
   .about .timeline-track { position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--color-line); border-radius: 2px; overflow: hidden; }
-  .about .timeline-fill { display: block; width: 100%; height: 100%; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, #a78bfa, #a78bfa); }
+  .about .timeline-fill { display: block; width: 100%; height: 100%; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, var(--a1), var(--a1)); }
   .about .timeline-dot { position: absolute; left: -2rem; top: .45rem; width: .8rem; height: .8rem; border-radius: 9999px; border: 2px solid var(--color-line); background: var(--color-surface-2); transition: border-color .5s, background-color .5s, box-shadow .5s; margin-left: .05rem; }
-  .about .timeline li.in .timeline-dot { border-color: #a78bfa; background: #a78bfa; box-shadow: 0 0 0 5px rgb(167 139 250 / .15); transition-delay: .3s; }
+  .about .timeline li.in .timeline-dot { border-color: var(--a1); background: var(--a1); box-shadow: 0 0 0 5px color-mix(in srgb, var(--a1) 15%, transparent); transition-delay: .3s; }
 
   /* Skill chips pop in when their card appears */
   .about .chip-pop { opacity: 0; transform: scale(.9); transition: opacity .5s var(--calm), transform .5s var(--calm); transition-delay: calc(.25s + var(--d, 0ms)); }
@@ -410,12 +359,8 @@ const jsonLd = [
 
   @media (prefers-reduced-motion: reduce) {
     .about .rise, .about .chip-in { animation: none; }
-    .about .stack-row, .about .chip-pop, .about .walk-box, .about #walk-release { opacity: 1; transform: none; transition: none; }
-    .about .walk { height: auto; }
-    .about .walk-sticky { position: static; height: auto; }
-    .about .walk-text { position: static; opacity: 1; transform: none; margin-bottom: 1.5rem; }
-    .about .walk-nav { display: none; }
-    .about .walk-line { stroke-dashoffset: 0; }
+    .about .chip-pop { opacity: 1; transform: none; transition: none; }
+    .about .sx-ar, .about .sx-tx.sw > * { transition: none; animation: none; }
     .about .timeline-fill { transform: none; }
   }
 </style>
@@ -480,74 +425,39 @@ const jsonLd = [
   }, { rootMargin: '0px 0px -10% 0px' });
   $$('[data-count]').forEach((el) => countIo.observe(el));
 
-  /* Confidence stack: executes L01 to L06 when 40% in view, with Replay */
-  const stack = $('#stack');
-  if (stack) {
-    const rows = $$('.stack-row', stack);            // DOM order: L06 ... L01
-    const replay = $<HTMLButtonElement>('#stack-replay')!;
-    const detail = $('#stack-detail')!; const dTitle = $('#stack-detail-title')!;
-    let timers: number[] = [];
-    const show = (row: HTMLElement) => {
-      rows.forEach((r) => r.classList.toggle('active', r === row));
-      dTitle.textContent = `${row.dataset.layer} · ${row.dataset.title}`;
-      detail.innerHTML = (row.dataset.tools || '').split('|').map((t, i) => `<li class="chip chip-in" style="--d:${i * 60}ms">${t}</li>`).join('');
+  /* Six steps ring: one part per step, loops with reading time, holds on hover, tap to jump */
+  $$('[data-ring]').forEach((box) => {
+    const S = JSON.parse($('[data-steps]', box)!.textContent || '[]') as { k: string; t: string; b: string; g: string }[];
+    const tx = $('.sx-tx', box)!, dots = $$<HTMLButtonElement>('[data-step]', box), arcs = $$<SVGPathElement>('[data-ar]', box);
+    const set = (k: string, v: string) => { $(`[data-${k}]`, box)!.textContent = v; };
+    let cur = -1, el = 0, need = 5200, hold = false, seen = false, quiet = 0, last = performance.now();
+    const show = (i: number) => {
+      cur = i; el = 0; const s = S[i];
+      need = Math.max(5200, `${s.t} ${s.b} ${s.g}`.split(' ').length * 230);
+      set('n', String(i + 1)); set('c', String(i + 1)); set('k', s.k); set('t', s.t); set('b', s.b); set('e', s.g);
+      tx.classList.remove('sw'); void tx.offsetWidth; tx.classList.add('sw');
+      arcs.forEach((a, k) => { a.classList.toggle('on', k <= i); a.classList.toggle('is-cur', k === i); });
+      dots.forEach((d, k) => d.classList.toggle('is-cur', k === i));
+      box.classList.remove('full');
     };
-    const run = () => {
-      timers.forEach(clearTimeout); timers = [];
-      rows.forEach((r) => r.classList.remove('active', 'done'));
-      replay.disabled = true; replay.textContent = 'Executing L01 → L06';
-      const order = [...rows].reverse();
-      order.forEach((row, i) => timers.push(window.setTimeout(() => {
-        show(row); row.classList.add('done');
-        if (i === order.length - 1) timers.push(window.setTimeout(() => { replay.disabled = false; replay.textContent = 'Replay L01 → L06'; }, 900));
-      }, (reduced ? 0 : 500) + (reduced ? 0 : 1150) * i)));
-    };
-    rows.forEach((row) => $('button', row)!.addEventListener('click', () => { timers.forEach(clearTimeout); replay.disabled = false; replay.textContent = 'Replay L01 → L06'; show(row); }));
-    replay.addEventListener('click', run);
-    const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.4 });
-    io.observe(stack);
-  }
-
-  /* Scroll walkthrough: sticky panel, scenes and diagram driven by scroll progress */
-  const walk = $('#walk');
-  if (walk && !reduced) {
-    const n = Number(getComputedStyle(walk).getPropertyValue('--scenes')) || 6;
-    const texts = $$('.walk-text', walk), fills = $$('.walk-fill', walk), boxes = $$<SVGGElement>('.walk-box', walk), lines = $$<SVGLineElement>('.walk-line', walk);
-    const release = $<SVGGElement>('#walk-release', walk)!; const count = $('#walk-count', walk)!;
-    let target = 0, current = 0, raf = 0;
-    const top = () => walk.getBoundingClientRect().top + scrollY - 64;
-    const range = () => walk.offsetHeight - (innerHeight - 64);
-    const render = (p: number) => {
-      const scaled = p * n; const active = Math.min(n - 1, Math.floor(scaled));
-      texts.forEach((t, i) => t.classList.toggle('active', i === active));
-      count.textContent = `${String(active + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
-      for (let i = 0; i < n; i++) {
-        const t = clamp(scaled - i);                         // local progress of scene i
-        fills[i].style.transform = `scaleX(${t})`;
-        const b = i === 0 ? 1 : clamp(t / 0.4);             // first box is there from the start
-        boxes[i].style.opacity = String(b);
-        boxes[i].style.transform = `translateY(${(1 - b) * 8}px)`;
-        boxes[i].classList.toggle('active', i === active);
-        const last = i === n - 1;
-        lines[i].style.strokeDashoffset = String(1 - clamp((t - 0.4) / (last ? 0.3 : 0.5)));
+    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
+    box.addEventListener('mouseenter', () => (hold = true)); box.addEventListener('mouseleave', () => (hold = false));
+    box.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') quiet = performance.now() + 12000; });
+    new IntersectionObserver((e) => { seen = e[0].isIntersecting; }, { threshold: 0.3 }).observe(box);
+    show(0);
+    if (reduced) return;
+    const tick = (n: number) => {
+      const dt = Math.min(100, n - last); last = n;
+      if (seen && !hold && n > quiet && !document.hidden) {
+        el += dt;
+        if (cur === 5 && el > need * 0.55 && !box.classList.contains('full')) { box.classList.add('full'); arcs.forEach((a) => a.classList.remove('is-cur')); }
+        if (el >= need) show((cur + 1) % S.length);
       }
-      const r = clamp((scaled - (n - 1) - 0.7) / 0.3);
-      release.style.opacity = String(r); release.style.transform = `scale(${0.9 + 0.1 * r})`;
+      dots.forEach((d, k) => d.style.setProperty('--p', String(k < cur ? 1 : k === cur ? Math.min(1, el / need) : 0)));
+      requestAnimationFrame(tick);
     };
-    const tick = () => {
-      current += (target - current) * 0.14;                  // light spring-like smoothing
-      if (Math.abs(target - current) < 0.0005) current = target;
-      render(current);
-      raf = current === target ? 0 : requestAnimationFrame(tick);
-    };
-    const onScroll = () => { target = clamp((scrollY - top()) / range()); if (!raf) raf = requestAnimationFrame(tick); };
-    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll);
-    $$('.walk-jump', walk).forEach((b) => b.addEventListener('click', () => {
-      const i = Number(b.dataset.scene);
-      scrollTo({ top: top() + range() * ((i + 0.6) / n), behavior: 'smooth' });
-    }));
-    render(0); onScroll();
-  }
+    requestAnimationFrame(tick);
+  });
 
   /* Career timeline line fills as you scroll through it */
   const tl = $('#timeline'); const fill = tl && $('.timeline-fill', tl);
@@ -555,4 +465,6 @@ const jsonLd = [
     const upd = () => { const r = tl.getBoundingClientRect(); fill.style.transform = `scaleY(${clamp((innerHeight * 0.7 - r.top) / r.height)})`; };
     addEventListener('scroll', upd, { passive: true }); upd();
   }
+
 </script>
+

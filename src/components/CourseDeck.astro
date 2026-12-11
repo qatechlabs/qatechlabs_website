@@ -1,0 +1,113 @@
+---
+/**
+ * Courses as a turning deck. Cards stand in a 3D arc and the deck turns by itself, one course
+ * to the middle at a time, in a loop. It waits while the pointer is on it, can be dragged or
+ * swiped, and a side card comes to the middle when clicked. The middle card opens the course.
+ * A course with a dated batch shows the date; the rest say so plainly, because not every
+ * course has a batch running.
+ */
+import CourseIcon from './CourseIcon.astro';
+import { formatPrice, batches } from '../config/site';
+import type { CollectionEntry } from 'astro:content';
+interface Props { courses: CollectionEntry<'courses'>[] }
+const { courses } = Astro.props;
+const next = (id: string) => batches.filter((b) => b.course === id && new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const weeks = (d: string) => d.replace(/,.*$/, '').replace(/\s*\(.*\)/, '');
+---
+<div class="dk" data-deck aria-roledescription="carousel" aria-label="Courses">
+  <div class="dk-stage">
+    {courses.map((c, i) => { const b = next(c.id); return (
+      <a class="dk-card" href={`/courses/${c.id}`} data-i={i} aria-label={`${c.data.shortTitle}, ${c.data.level}, ${weeks(c.data.duration)}, ${formatPrice(c.data.price)}`}>
+        <span class="dk-top"><span class="dk-ic"><CourseIcon id={c.id} size={26} /></span><span class="dk-meta">{c.data.level}<br />{weeks(c.data.duration)}</span></span>
+        <span class="dk-body">
+          <strong>{c.data.shortTitle}</strong>
+          <span class="dk-sum">{c.data.summary}</span>
+        </span>
+        <span class="dk-tools">{c.data.tools.slice(0, 3).map((t) => <i>{t}</i>)}</span>
+        <span class="dk-foot">
+          <span class="dk-price">{formatPrice(c.data.price)}</span>
+          {b ? <span class="dk-batch dk-on" data-starts={b.starts}><u></u>Next batch {day(b.starts)}</span> : <span class="dk-batch">Batch dates on request</span>}
+        </span>
+        <span class="dk-go" aria-hidden="true">See the course →</span>
+      </a>
+    ); })}
+  </div>
+  <div class="dk-dots" aria-hidden="true">{courses.map((_, i) => <button type="button" tabindex="-1" data-go={i}></button>)}</div>
+</div>
+<style>
+  .dk { position: relative; user-select: none; -webkit-user-select: none; touch-action: pan-y; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+  .dk-stage { position: relative; height: 480px; perspective: 1500px; cursor: grab; }
+  .dk.dk-drag .dk-stage { cursor: grabbing; }
+  .dk-card { position: absolute; left: 50%; top: 14px; width: 310px; height: 400px; margin-left: -155px; padding: 24px; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); background: #000; display: grid; grid-template-rows: auto 1fr auto auto; gap: 16px; color: var(--color-muted-strong); will-change: transform, opacity; backface-visibility: hidden; transition: border-color .4s, box-shadow .5s; -webkit-user-drag: none; }
+  .dk-card::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: #000; opacity: var(--dim, 0); pointer-events: none; }
+  .dk-card.dk-mid { border-color: transparent; background: linear-gradient(#000, #000) padding-box, linear-gradient(135deg, var(--a1), var(--a2)) border-box; box-shadow: 0 40px 90px -50px var(--a2), 0 0 60px -30px var(--a1); }
+  .dk-card:focus-visible { outline: 2px solid var(--a2l); outline-offset: 4px; }
+  .dk-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .dk-ic { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: color-mix(in srgb, var(--fg) 6%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); }
+  .dk-meta { text-align: right; font-size: 13px; line-height: 1.45; color: var(--color-muted); }
+  .dk-body { display: grid; gap: 10px; align-content: start; min-height: 0; }
+  .dk-body strong { font-family: var(--font-display); font-weight: 700; font-size: 1.55rem; line-height: 1.08; letter-spacing: -.035em; color: var(--color-ink); }
+  .dk-sum { font-size: .93rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .dk-tools { display: flex; gap: 6px; flex-wrap: wrap; max-height: 26px; overflow: hidden; }
+  .dk-tools i { font: 11.5px var(--font-code); font-style: normal; padding: 4px 9px; border-radius: 8px; color: var(--a2l); background: color-mix(in srgb, var(--a2) 12%, transparent); white-space: nowrap; }
+  .dk-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--fg) 9%, transparent); }
+  .dk-price { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -.03em; color: var(--color-ink); }
+  .dk-batch { font-size: 12.5px; color: var(--color-dim); text-align: right; }
+  .dk-batch.dk-on { color: var(--a1l); display: inline-flex; align-items: center; gap: 7px; }
+  .dk-batch u { width: 7px; height: 7px; border-radius: 50%; background: var(--a1); box-shadow: 0 0 10px var(--a1); }
+  .dk-card.dk-mid .dk-go { opacity: 1; }
+  .dk-go { position: absolute; left: 24px; right: 24px; bottom: -46px; text-align: center; font-size: 14px; font-weight: 600; color: var(--a1l); opacity: 0; transition: opacity .4s; pointer-events: none; }
+  .dk-dots { margin-top: 4px; padding-bottom: 6px; display: flex; justify-content: center; gap: 7px; }
+  .dk-dots button { all: unset; cursor: pointer; width: 7px; height: 7px; border-radius: 7px; background: color-mix(in srgb, var(--fg) 22%, transparent); transition: width .4s, background .4s; }
+  .dk-dots button.dk-cur { width: 26px; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  @media (max-width: 640px) { .dk-card { width: 270px; margin-left: -135px; height: 390px; padding: 20px; } .dk-stage { height: 470px; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-deck]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('.dk-stage')!, cards = [...root.querySelectorAll<HTMLAnchorElement>('.dk-card')], dots = [...root.querySelectorAll<HTMLElement>('.dk-dots button')];
+    const N = cards.length, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 3600;
+    // A batch whose date has passed since the last build no longer counts.
+    const today = new Date().toISOString().slice(0, 10);
+    root.querySelectorAll<HTMLElement>('[data-starts]').forEach((e) => { if (e.dataset.starts! < today) { e.classList.remove('dk-on'); e.textContent = 'Batch dates on request'; } });
+    let pos = 0, target = 0, hold = false, vis = false, last = performance.now(), wait = 0, drag: null | { x: number; p: number; moved: number } = null;
+    const wrap = (d: number) => ((d % N) + N + N / 2) % N - N / 2;
+    const lay = () => {
+      const W = stage.clientWidth, gap = Math.min(285, Math.max(170, W * .23)), mid = Math.round(pos);
+      cards.forEach((c, i) => {
+        const d = wrap(i - pos), a = Math.abs(d), far = W < 640 ? 1.6 : 3.4;
+        c.style.transform = `translateX(${d * gap}px) translateZ(${-a * 150}px) rotateY(${Math.max(-48, Math.min(48, -d * 24))}deg) scale(${1 - Math.min(a, 3) * .04})`;
+        c.style.opacity = String(Math.max(0, Math.min(1, (far - a) * 2))); c.style.setProperty('--dim', String(Math.min(.82, a * .34)));
+        c.style.zIndex = String(100 - Math.round(a * 10)); c.style.pointerEvents = a > far ? 'none' : '';
+        const m = a < .5; c.classList.toggle('dk-mid', m); c.tabIndex = m ? 0 : -1; c.setAttribute('aria-hidden', String(!m));
+      });
+      dots.forEach((d, i) => d.classList.toggle('dk-cur', i === ((mid % N) + N) % N));
+    };
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      const dt = Math.min(60, now - last); last = now;
+      if (!vis) return;
+      if (!drag) {
+        if (!hold && !RM && !document.hidden) { wait += dt; if (wait >= STEP) { wait = 0; target = Math.round(target) + 1; } }
+        const k = RM ? 1 : 1 - Math.pow(.0025, dt / 1000);
+        if (Math.abs(target - pos) > .0005) { pos += (target - pos) * k; lay(); } else if (pos !== target) { pos = target; lay(); }
+      }
+    };
+    new IntersectionObserver((e) => { vis = e[0].isIntersecting; if (vis) lay(); }, { threshold: .15 }).observe(root);
+    addEventListener('resize', lay); lay(); requestAnimationFrame(frame);
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hold = true; });
+    root.addEventListener('pointerleave', () => { hold = false; wait = 0; });
+    root.addEventListener('focusin', () => { hold = true; }); root.addEventListener('focusout', () => { hold = false; wait = 0; });
+    stage.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, p: pos, moved: 0 }; });
+    addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(dx)); if (drag.moved > 6) { root.classList.add('dk-drag'); pos = drag.p - dx / Math.min(285, Math.max(170, stage.clientWidth * .23)); lay(); } });
+    const up = () => { if (!drag) return; target = Math.round(pos); wait = 0; setTimeout(() => root.classList.remove('dk-drag'), 0); const m = drag.moved; drag = null; if (m > 6) justDragged = true; };
+    let justDragged = false; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    cards.forEach((c, i) => c.addEventListener('click', (e) => {
+      if (justDragged) { e.preventDefault(); justDragged = false; return; }
+      const d = wrap(i - Math.round(pos)); if (Math.abs(d) >= .5) { e.preventDefault(); target = Math.round(pos) + Math.round(d); wait = 0; }
+    }));
+    cards.forEach((c) => c.addEventListener('dragstart', (e) => e.preventDefault()));
+    dots.forEach((d, i) => d.addEventListener('click', () => { target = Math.round(pos) + Math.round(wrap(i - Math.round(pos))); wait = 0; }));
+    root.addEventListener('keydown', (e) => { if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); target = Math.round(target) + (e.key === 'ArrowRight' ? 1 : -1); wait = 0; setTimeout(() => cards[((Math.round(target) % N) + N) % N].focus({ preventScroll: true }), 350); });
+  });
+</script>
