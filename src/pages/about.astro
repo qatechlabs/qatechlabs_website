@@ -107,8 +107,9 @@ const jsonLd = [
     <div class="container-x relative grid items-center gap-12 lg:grid-cols-12">
       <div class="rise lg:col-span-5" style="--d:0ms">
         <div class="relative mx-auto max-w-sm" data-tilt>
+          <div class="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-accent-500/60 to-lab-500/60 blur-xl" aria-hidden="true"></div>
           <img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder of QA Tech Labs`} width="900" height="900" class="relative aspect-square w-full rounded-[1.75rem] border border-line object-cover" />
-          <div class="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold">
+          <div class="absolute -bottom-5 left-1/2 w-max -translate-x-1/2 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold shadow-glow">
             <span class="text-pass">✓</span> 3000+ testers trained
           </div>
         </div>
@@ -365,6 +366,10 @@ const jsonLd = [
   .about .blueprint {
     background-image: linear-gradient(to right, rgb(148 163 184 / .07) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / .07) 1px, transparent 1px);
     background-size: 56px 56px; mask-image: radial-gradient(at 60% 40%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(at 60% 40%, #000 30%, transparent 75%);
+  }
+  .about .spot-hero::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(42rem circle at var(--spot-x, 70%) var(--spot-y, 30%), color-mix(in srgb, var(--a1) 16%, transparent), transparent 55%);
   }
 
   /* Tilt + magnetic */
