@@ -55,7 +55,7 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #31b8ae; --a1d: #239f96; --a1l: #9fe3e0; --a2: #9ed24f; --a2l: #c5e596; --a2d: #5f9320; --bd1: #093f3b; --bd3: #233a0b; --color-pit: #0a0a0b; --on-accent: #031210; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a1: #3cc596; --a1d: #2aa97f; --a1l: #a6ecc9; --a2: #8f76f2; --a2l: #bcaef8; --a2d: #5b3fc4; --bd1: #0a4233; --bd3: #2a1a66; --color-pit: #0a0a0b; --on-accent: #031210; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
