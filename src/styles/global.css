@@ -8,16 +8,16 @@
   --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces: "Particles" design on the original site's dark navy background */
-  --color-base: #070a14;
-  --color-surface: #0f1322;
-  --color-surface-2: #0b0e1a;
-  --color-line: #1d2338;
+  --color-base: #0f0b0d;
+  --color-surface: #191317;
+  --color-surface-2: #140f12;
+  --color-line: #2b2228;
 
   /* Text */
-  --color-ink: #f3f5fb;
-  --color-muted-strong: #c5cbdb;
-  --color-muted: #99a2b8;
-  --color-dim: #6c7590;
+  --color-ink: #faf5ee;
+  --color-muted-strong: #d6cdc6;
+  --color-muted: #a99e99;
+  --color-dim: #7a6f6c;
 
   /* Accent: the logo's violet */
   --color-accent-300: var(--a1l);
@@ -55,7 +55,7 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #a96bff; --a1d: #8a3cff; --a1l: #cdb0ff; --a2: #19d3ff; --a2l: #7ae6ff; --a2d: #0a86f7; --bd1: #5a1fd0; --bd3: #1a2fd0; --color-pit: #04060c; --fg: #ffffff; --on-accent: #07090f; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a1: #ff8a1f; --a1d: #ff6a1a; --a1l: #ffc06a; --a2: #ff3d8f; --a2l: #ff86b8; --a2d: #d81e6a; --bd1: #7a2408; --bd3: #6a0f3c; --color-pit: #070506; --on-accent: #1a0c06; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
@@ -383,3 +383,8 @@ html[data-theme='cobalt'] .hdr-cap nav a { font-size: 13px; padding-inline: 8px;
 
 /* The ribbon logo is wider than the old mark: tighten the one-row header between 1280 and 1439px. */
 @media (min-width: 1280px) and (max-width: 1439px) { .hdr-cap { gap: 6px; } .hdr-cap .glass-tab { padding-inline: 6px; font-size: 13px; } .hdr-cap .cmdk-btn kbd { display: none; } }
+
+/* Sunset is an accent, not a wash: keep the page itself a calm near-black. */
+.backdrop i { opacity: .2; }
+.backdrop i:nth-child(2) { opacity: .1; }
+.backdrop i:nth-child(3) { opacity: .12; }
