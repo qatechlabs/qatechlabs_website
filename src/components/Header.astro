@@ -4,8 +4,8 @@ import { nav } from '../config/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <header class="hdr sticky top-0 z-50">
-  <div class="hdr-cap flex h-14 items-center justify-between gap-4 2xl:gap-6">
-    <Logo size={28} />
+  <div class="hdr-cap flex h-14 items-center justify-between gap-4 xl:h-16 2xl:gap-6">
+    <Logo size={30} />
     <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
       {nav.map((item) => {
@@ -43,36 +43,27 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 </header>
 <style is:global>
-  :root { --header-h: 128px; }
-  @media (min-width: 1280px) { :root { --header-h: 80px; } }
-  /* Floating header: a glass capsule that sits off the top edge and tightens on scroll */
-  .hdr { padding: 12px 12px 0; pointer-events: none; }
-  .hdr-cap, .hdr-strip { pointer-events: auto; margin-inline: auto; max-width: 1260px; border-radius: 999px; background: color-mix(in srgb, var(--color-surface) 62%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 18px 50px -28px rgb(0 0 0 / .7), inset 0 1px 0 color-mix(in srgb, var(--fg) 10%, transparent); transition: max-width .5s cubic-bezier(.2, .8, .2, 1), background .3s, box-shadow .3s; }
-  .hdr-cap { padding: 0 10px 0 20px; }
-  .hdr-strip { margin-top: 8px; overflow: hidden; }
-  .hdr.scrolled .hdr-cap { background: color-mix(in srgb, var(--color-surface) 86%, transparent); box-shadow: 0 24px 60px -26px color-mix(in srgb, var(--a1d) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--fg) 10%, transparent); }
-  .strip-nav::after { border-radius: 0 999px 999px 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 90%, transparent)) !important; }
+  :root { --header-h: 100px; }
+  @media (min-width: 1280px) { :root { --header-h: 64px; } }
+  /* Flat header: clear over the first screen, black glass once the page moves. It slides away
+     while you read down and returns the moment you scroll up. */
+  .hdr { transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+  .hdr.scrolled { background: rgb(0 0 0 / .72); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom-color: color-mix(in srgb, var(--fg) 9%, transparent); }
+  .hdr.away { transform: translateY(-101%); }
+  .hdr-cap { margin-inline: auto; max-width: 1400px; padding: 0 clamp(14px, 2.4vw, 32px); }
+  .hdr-strip { border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
+  .hdr-cap .btn-primary { border-radius: 999px; }
+  .strip-nav::after { background: linear-gradient(90deg, transparent, #000) !important; }
   .strip-row { scrollbar-width: none; scroll-snap-type: x proximity; }
   .strip-row::-webkit-scrollbar { display: none; }
   .strip-nav { position: relative; }
   .strip-nav::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 36px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--color-base)); }
   .strip-link { scroll-snap-align: start; }
   /* Liquid glass pill that glides and stretches between the menu tabs */
-  .glass-pill {
-    position: absolute; top: 50%; left: 0; right: 100%; height: 2.25rem; translate: 0 -50%; border-radius: 9999px; opacity: 0; pointer-events: none;
-    background: color-mix(in srgb, var(--fg) 8%, transparent);
-    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
-    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--a1) 90%, transparent);
-    transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s, scale .3s;
-  }
-  .glass-pill::before { /* moving specular highlight */
-    content: ''; position: absolute; inset: 1px; border-radius: inherit;
-    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, color-mix(in srgb, var(--fg) 25%, transparent), transparent 60%);
-    transition: background .2s linear;
-  }
+  /* A thin line of the two brand colours that glides and stretches between the links */
+  .glass-pill { position: absolute; bottom: 2px; left: 0; right: 100%; height: 2px; border-radius: 2px; opacity: 0; pointer-events: none; background: linear-gradient(90deg, var(--a1), var(--a2));
+    transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s; }
   .glass-pill.on { opacity: 1; }
-  .glass-pill.squish { scale: 1.04 .92; }
   .glass-pill.instant { transition: none; }
   @media (prefers-reduced-motion: reduce) { .glass-pill { transition: opacity .2s; } .glass-pill.squish { scale: 1; } }
 </style>
@@ -120,6 +111,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     addEventListener('pagehide', () => { try { if (active && navEl.offsetWidth) sessionStorage.setItem(KEY, JSON.stringify(edges(active))); else sessionStorage.removeItem(KEY); } catch {} });
     addEventListener('resize', () => { if (active && navEl.offsetWidth) place(edges(active), true); });
   }
+
+  // Slide the header away while reading down; bring it back on any upward scroll.
+  const hd = document.querySelector<HTMLElement>('.hdr');
+  if (hd) { let ly = scrollY; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - ly) < 6) return; hd.classList.toggle('away', y > ly && y > 320); ly = y; }, { passive: true }); hd.addEventListener('focusin', () => hd.classList.remove('away')); }
 
   // Narrow layout: bring the current page's link into view in the scrolling link row.
   const row = document.querySelector<HTMLElement>('#strip-nav .strip-row');
