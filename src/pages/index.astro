@@ -2,12 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Hero3 from '../components/Hero3.astro';
-import LiveCode from '../components/LiveCode.astro';
 import Pipeline from '../components/Pipeline.astro';
+import Teach from '../components/Teach.astro';
 import FAQ from '../components/FAQ.astro';
-import WhyDemo from '../components/WhyDemo.astro';
-import BugHunt from '../components/BugHunt.astro';
-import ForTeams from '../components/ForTeams.astro';
 import CourseShow from '../components/CourseShow.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
@@ -43,54 +40,7 @@ const _topics = [
 
   <Pipeline />
 
-  <!-- One stage, four things to try, instead of four long sections -->
-  <section class="container-x py-14 sm:py-20" data-say="Pick a tab: watch a live class, break a form yourself, see the real problems we teach from, or see what we do for companies.">
-    <h2 class="title-xl max-w-3xl">See how we teach before you pay</h2>
-    <div class="stage-tabs mt-8" role="tablist" aria-label="Ways to see how we teach" data-stage>
-      {[
-        ['play', 'Watch a live class', 'A real test typed and run'],
-        ['flask', 'Break this form', 'Four bugs. Find them.'],
-        ['brain', 'Real problems', 'What every topic starts from'],
-        ['users', 'For companies', 'Your team, trained'],
-      ].map(([ic, t, d], i) => (
-        <button type="button" role="tab" id={`stg-t${i}`} aria-controls={`stg-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-          <span class="stg-ic"><Icon name={ic} class="h-5 w-5" /></span>
-          <span class="stg-tx"><b>{t}</b><span>{d}</span></span>
-          <i class="stg-bar" aria-hidden="true"></i>
-        </button>
-      ))}
-    </div>
-    <div class="stage mt-4">
-      <div class="stage-p" role="tabpanel" id="stg-p0" aria-labelledby="stg-t0">
-        <div class="grid items-center gap-10 lg:grid-cols-12">
-          <div class="min-w-0 lg:col-span-5">
-            <h3 class="title-xl">Watch a real test get written</h3>
-            <p class="mt-4 text-lg text-muted">Every session is hands-on. This Playwright test is typed, run and passed the same way we do it in class, and by the end of the course you write and explain your own.</p>
-            <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary mt-7">Book a free demo class</a>
-          </div>
-          <div class="min-w-0 lg:col-span-7"><LiveCode /></div>
-        </div>
-      </div>
-      <div class="stage-p" role="tabpanel" id="stg-p1" aria-labelledby="stg-t1" hidden><BugHunt /></div>
-      <div class="stage-p" role="tabpanel" id="stg-p2" aria-labelledby="stg-t2" hidden>
-        <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {[
-            { icon: 'brain', k: 'flaky', t: 'A flaky test, fixed for good', b: 'Every topic starts from a problem we actually hit on a project, and you fix it the way we did.' },
-            { icon: 'bolt', k: 'pipe', t: 'One real project, run like a job', b: 'One continuous project across the course, with sprints, code reviews and a CI pipeline that runs your tests on every push.' },
-            { icon: 'code', k: 'api', t: 'Test the app you built', b: 'You build an app with an AI agent and MCP servers, then test it end to end, so you know what is behind every screen.' },
-            { icon: 'mic', k: 'mock', t: 'Interviews, rehearsed', b: 'Mock interviews, question banks and timed practice on interview.qatechlabs.com, included.' },
-          ].map((f) => (
-            <li class="why-c">
-              <div class="flex items-center gap-3"><span class="inline-flex rounded-lg bg-lab-500/15 p-2 text-lab-300"><Icon name={f.icon} class="h-5 w-5" /></span><h3 class="text-xl text-ink">{f.t}</h3></div>
-              <p class="mt-2 text-sm leading-relaxed text-muted">{f.b}</p>
-              <WhyDemo kind={f.k} />
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div class="stage-p" role="tabpanel" id="stg-p3" aria-labelledby="stg-t3" hidden><ForTeams /></div>
-    </div>
-  </section>
+  <Teach />
 
   <!-- Courses -->
   <section data-say="Here are the live courses. Point at a course and watch the kind of work it teaches." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-14 sm:py-20">
