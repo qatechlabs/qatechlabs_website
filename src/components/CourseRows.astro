@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import CourseIcon from './CourseIcon.astro';
 import { formatPrice } from '../config/site';
 import type { CollectionEntry } from 'astro:content';
 interface Props { courses: CollectionEntry<'courses'>[] }
@@ -11,7 +12,7 @@ const who = { Beginner: 'Starts from the basics.', Intermediate: 'Best if you al
     const d = c.data;
     return (
       <a href={`/courses/${c.id}`} class="row row-open reveal" data-level={d.level} data-say-hover={`${d.shortTitle}: ${d.duration}, ${formatPrice(d.price)}. ${who[d.level] ?? ''} Open it for the full syllabus.`}>
-        <span class="row-ico"><Icon name={d.icon} /></span>
+        <span class="row-ico"><CourseIcon id={c.id} /></span>
         <span class="row-t">{d.shortTitle}</span>
         <span class="row-m">{d.level}<br />{d.duration}</span>
         <span class="row-p">{formatPrice(d.price)}{d.originalPrice && <s>{formatPrice(d.originalPrice)}</s>}</span>

@@ -16,10 +16,10 @@ const faqs = [
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })} />
-<section data-say="These are the questions people ask before joining. Pick one, or let them play." class="container-x py-14 sm:py-16">
-  <div class="reveal"><SectionHeading eyebrow="FAQ" title="Questions people ask before joining" accent="before joining" align="center" /></div>
+<section data-say="These are the questions people ask before joining. Point at one to read its answer." class="container-x py-14 sm:py-16">
+  <div class="reveal"><SectionHeading eyebrow="FAQ" title="Questions people ask before joining" /></div>
   <!-- Wide screens: questions on the left, one answer on the right, stepping by itself until the visitor picks one -->
-  <div class="fq mx-auto mt-10 hidden max-w-5xl gap-5 lg:grid" data-faq>
+  <div class="fq mt-8 hidden gap-5 lg:grid" data-faq>
     <div class="fq-list" role="tablist" aria-label="Questions" aria-orientation="vertical">
       {faqs.map((f, i) => (
         <button type="button" role="tab" class="fq-q" id={`fq-t${i}`} aria-controls="fq-panel" aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-a={f.a}>
@@ -88,6 +88,8 @@ const faqs = [
     const stop = () => root.classList.remove('auto');
     tabs.forEach((t, k) => {
       t.addEventListener('click', () => { stop(); show(k); });
+      // Pointing at a question is enough: no click needed.
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && k !== i) { stop(); show(k); } });
       t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); stop(); show(i + d); tabs[i].focus(); });
       // The bar under the current question finishing is what moves it on.
       t.querySelector('.fq-bar')!.addEventListener('animationend', () => { if (root.classList.contains('auto')) show(i + 1); });

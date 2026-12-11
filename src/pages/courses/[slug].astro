@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import CTA from '../../components/CTA.astro';
+import CourseScene from '../../components/CourseScene.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
 import { getCollection, render } from 'astro:content';
 import { site, batches, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
@@ -65,6 +66,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
         </div>
         <h1 class="ph-t mt-5 !max-w-[18ch] !text-[clamp(2.3rem,5.4vw,4.6rem)] !leading-[1.03]">{d.title}</h1>
         <p class="mt-5 max-w-2xl text-lg text-muted-strong">{d.summary}</p>
+        <div class="mt-7 h-[290px] max-w-2xl"><CourseScene id={course.id} /></div>
         <dl class="facts mt-9 grid max-w-2xl grid-cols-2 gap-x-6 border-t border-[color-mix(in_srgb,var(--fg)_18%,transparent)] sm:grid-cols-4">
           {[
             ...(Number.isFinite(weeks) ? [[String(weeks), 'weeks, live']] : []),

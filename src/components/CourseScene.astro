@@ -1,0 +1,86 @@
+---
+/** A short looping scene of the real work a course teaches (see src/data/course-visuals.ts). */
+import { visuals } from '../data/course-visuals';
+interface Props { id: string }
+const { id } = Astro.props;
+const v = visuals[id];
+const n = v?.lines.length ?? 0;
+---
+{v && (
+  <div class={`sc ${v.special ? 'sc-' + v.special : ''}`} style={`--n:${n}`} aria-hidden="true">
+    <div class="sc-bar"><i></i><i></i><i></i><span>{v.file}</span><b>{v.tool}</b></div>
+    <div class="sc-body">
+      <ol class="sc-lines">
+        {v.lines.map((l, i) => <li class={`sc-l sc-${l.k}`} style={`--i:${i}`}><span>{l.t}</span></li>)}
+      </ol>
+      {v.special === 'chart' && (
+        <svg class="sc-x sc-chart" viewBox="0 0 200 120" preserveAspectRatio="none"><path class="g" d="M0 100H200M0 70H200M0 40H200" /><path class="u" d="M0 110 L60 80 L120 45 L200 12" /><path class="p" d="M0 104 C40 102 80 99 115 92 S150 60 165 30 185 14 200 10" /><circle class="d" cx="150" cy="58" r="4" /></svg>
+      )}
+      {v.special === 'phone' && (
+        <div class="sc-x sc-phone"><i class="n"></i><i class="f"></i><i class="f"></i><i class="b"></i><i class="t"></i></div>
+      )}
+      {v.special === 'browser' && (
+        <div class="sc-x sc-web"><i class="u"></i><i class="f"></i><i class="f"></i><i class="b"></i><i class="h"></i></div>
+      )}
+      {v.special === 'pipe' && (
+        <div class="sc-x sc-pipe">{['Manual', 'SQL', 'API', 'UI', 'Load', 'CI'].map((s, i) => <span style={`--i:${i}`}>{s}</span>)}</div>
+      )}
+    </div>
+    <div class="sc-prog"><i></i></div>
+  </div>
+)}
+<style>
+  .sc { --T: 9s; position: relative; display: grid; grid-template-rows: auto 1fr auto; height: 100%; min-height: 270px; border-radius: 20px; overflow: hidden; background: var(--color-pit); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); box-shadow: 0 40px 90px -50px color-mix(in srgb, var(--a1d) 70%, transparent); font-family: var(--font-mono); }
+  .sc-bar { display: flex; align-items: center; gap: 7px; padding: 12px 16px; font-size: 11.5px; color: #9c98b3; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .sc-bar i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / .16); }
+  .sc-bar span { margin-left: 8px; color: #e9e4f5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sc-bar b { margin-left: auto; font-weight: 400; white-space: nowrap; color: var(--a2); }
+  .sc-body { position: relative; display: grid; gap: 14px; padding: 18px 24px; align-content: center; }
+  .sc:is(.sc-chart, .sc-phone, .sc-browser, .sc-pipe) .sc-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); align-items: center; }
+  .sc-pipe .sc-body { grid-template-columns: 1fr; }
+  .sc-lines { display: grid; gap: 13px; list-style: none; padding: 0; margin: 0; font-size: 14px; line-height: 1.45; min-width: 0; }
+  .sc-l { display: flex; gap: 9px; color: #d9d4ea; opacity: 0; transform: translateY(8px); animation: sc-in var(--T) both; animation-delay: calc(var(--i) * var(--T) * .11 + .3s); min-width: 0; }
+  .sc-l span { min-width: 0; overflow-wrap: anywhere; }
+  @keyframes sc-in { 0% { opacity: 0; transform: translateY(8px); } 4%, 100% { opacity: 1; transform: none; } }
+  .sc-l::before { flex: none; width: 15px; text-align: center; }
+  .sc-code { color: #cfc8ee; } .sc-code::before { content: '›'; color: #6f6a8a; }
+  .sc-cmd { color: #9c98b3; } .sc-cmd::before { content: '$'; color: #6f6a8a; }
+  .sc-ok { color: #8ff0c0; } .sc-ok::before { content: '✓'; }
+  .sc-bad { color: #ff9a9a; } .sc-bad::before { content: '✗'; }
+  .sc-note { color: var(--a2); } .sc-note::before { content: '→'; }
+  .sc-q, .sc-a { max-width: 88%; padding: 8px 12px; border-radius: 14px; font-family: var(--font-sans); font-size: 13px; }
+  .sc-q { background: rgb(255 255 255 / .08); color: #f1edf9; border-bottom-left-radius: 4px; }
+  .sc-a { justify-self: end; background: color-mix(in srgb, var(--a1d) 38%, transparent); color: #fff; border-bottom-right-radius: 4px; }
+  .sc-q::before, .sc-a::before { content: none; }
+  .sc-prog { height: 2px; background: rgb(255 255 255 / .07); }
+  .sc-prog i { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, var(--a1), var(--a2)); animation: sc-prog var(--T) linear both; }
+  @keyframes sc-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  /* Load chart: users ramp in grey, response time draws in colour and spikes */
+  .sc-chart { width: 100%; height: 130px; }
+  .sc-chart path { fill: none; vector-effect: non-scaling-stroke; }
+  .sc-chart .g { stroke: rgb(255 255 255 / .08); } .sc-chart .u { stroke: rgb(255 255 255 / .3); stroke-dasharray: 4 4; }
+  .sc-chart .p { stroke: var(--a2); stroke-width: 2.2; stroke-dasharray: 400; stroke-dashoffset: 400; animation: sc-draw var(--T) both; }
+  .sc-chart .d { fill: #ff7b7b; opacity: 0; animation: sc-dot var(--T) both; }
+  @keyframes sc-draw { 5% { stroke-dashoffset: 400; } 55%, 100% { stroke-dashoffset: 0; } }
+  @keyframes sc-dot { 0%, 40% { opacity: 0; r: 2; } 46% { opacity: 1; r: 9; } 52%, 100% { opacity: 1; r: 4; } }
+  /* Phone and browser: fields fill, then a tap ring lands on the button */
+  .sc-phone, .sc-web { position: relative; justify-self: center; display: grid; gap: 9px; align-content: center; padding: 22px 14px 16px; border: 1.5px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .03); }
+  .sc-phone { width: 108px; height: 190px; border-radius: 22px; } .sc-web { width: 100%; max-width: 190px; height: 150px; border-radius: 12px; padding-top: 30px; }
+  .sc-phone .n { position: absolute; top: 8px; left: 50%; width: 34px; height: 5px; margin-left: -17px; border-radius: 5px; background: rgb(255 255 255 / .22); }
+  .sc-web .u { position: absolute; top: 9px; left: 12px; right: 12px; height: 9px; border-radius: 9px; background: rgb(255 255 255 / .12); }
+  .sc-x .f { height: 16px; border-radius: 6px; background: linear-gradient(90deg, var(--a1) 50%, rgb(255 255 255 / .1) 50%) 100% 0 / 200% 100%; animation: sc-fill var(--T) both; }
+  .sc-x .f + .f { animation-delay: calc(var(--T) * .1); }
+  .sc-x .b { height: 20px; border-radius: 8px; background: rgb(255 255 255 / .16); animation: sc-btn var(--T) both; }
+  .sc-x .t, .sc-x .h { position: absolute; left: 50%; bottom: 14px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; border: 2px solid var(--a2); opacity: 0; animation: sc-tap var(--T) both; }
+  .sc-web .h { bottom: 10px; }
+  @keyframes sc-fill { 0%, 12% { background-position: 100% 0; } 24%, 100% { background-position: 0 0; } }
+  @keyframes sc-btn { 0%, 38% { background: rgb(255 255 255 / .16); } 44%, 100% { background: #34d399; } }
+  @keyframes sc-tap { 0%, 32% { opacity: 0; transform: scale(1.8); } 38% { opacity: 1; transform: scale(1); } 46%, 100% { opacity: 0; transform: scale(.6); } }
+  /* Whole-stack pipeline: stages light up left to right */
+  .sc-pipe .sc-x { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .sc-pipe .sc-x span { padding: 7px 0; text-align: center; font-size: 11px; border-radius: 8px; color: #9c98b3; border: 1px solid rgb(255 255 255 / .12); animation: sc-stage var(--T) both; animation-delay: calc(var(--i) * var(--T) * .1 + .3s); }
+  @keyframes sc-stage { 0% { color: #9c98b3; background: transparent; border-color: rgb(255 255 255 / .12); } 5%, 100% { color: #06251a; background: #6ee7b7; border-color: transparent; } }
+  @media (max-width: 640px) { .sc-lines { font-size: 12px; gap: 9px; } .sc-body { padding: 14px; } }
+  @media (max-width: 520px) { .sc:is(.sc-chart, .sc-phone, .sc-browser) .sc-body { grid-template-columns: 1fr; } .sc-phone, .sc-web { display: none; } .sc-chart { height: 80px; } }
+  @media (prefers-reduced-motion: reduce) { .sc-l { opacity: 1; transform: none; } .sc-chart .p { stroke-dashoffset: 0; } }
+</style>

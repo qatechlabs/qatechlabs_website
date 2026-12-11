@@ -1,0 +1,10 @@
+---
+/** The mark of a course's main tool, in its own colour. */
+import { visuals } from '../data/course-visuals';
+interface Props { id: string; size?: number }
+const { id, size = 24 } = Astro.props;
+const v = visuals[id];
+---
+{v && (v.icon.stroke
+  ? <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={v.icon.color} stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={v.icon.path} /></svg>
+  : <svg width={size} height={size} viewBox="0 0 24 24" fill={v.icon.color} aria-hidden="true"><path d={v.icon.path} /></svg>)}

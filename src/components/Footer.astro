@@ -8,8 +8,10 @@ const cols = [
   { h: 'More', l: [['Tools', '/tools'], ['Free test data generator', '/tools/indian-test-data-generator'], ['QA & AI Radar', '/radar'], ['Write for us', '/blog/write'], ['Interview practice', site.interviewUrl], ['About', '/about']] },
 ];
 ---
-<footer class="ink-band ft3" data-say="That is the whole page. Ready? See the next batch dates, or just ask a question first." data-say-cta="See batch dates|/batches">
-  <div class="container-x">
+<footer class="ink-band ft3" data-ft3 data-say="That is the whole page. Ready? See the next batch dates, or just ask a question first." data-say-cta="See batch dates|/batches">
+  <i class="ft3-glow" aria-hidden="true"></i>
+  <div class="ft3-mq" aria-hidden="true"><div>{[0, 1].map(() => <span>{['Manual', 'Selenium', 'Playwright', 'API', 'SQL', 'Cucumber', 'Performance', 'Appium', 'AI for QA'].map((w) => <><b>{w}</b><i></i></>)}</span>)}</div></div>
+  <div class="container-x relative">
     <div class="ft3-top">
       <div class="min-w-0">
         <h2 class="ft3-t">Ready to learn QA the real way?</h2>
@@ -46,18 +48,51 @@ const cols = [
     <div class="ft3-end">
       <Logo />
       <p>© {year} QA Tech Labs. All rights reserved.</p>
+      <p class="ft3-clock"><i></i>Hyderabad <span data-ft3-clock>--:--</span> IST</p>
       <p class="ft3-legal">
         <a href="/terms">Terms</a>
         <a href="/privacy">Privacy</a>
         <a href="/refund-policy">Refunds and cancellations</a>
         <a href="/delivery-policy">Delivery</a>
       </p>
+      <a href="#top" class="ft3-up" aria-label="Back to the top" data-ft3-up><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></a>
     </div>
   </div>
 </footer>
 
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ft3]').forEach((f) => {
+    f.addEventListener('pointermove', (e) => { const r = f.getBoundingClientRect(); f.style.setProperty('--gx', `${e.clientX - r.left}px`); f.style.setProperty('--gy', `${e.clientY - r.top}px`); f.classList.add('lit'); }, { passive: true });
+    f.addEventListener('pointerleave', () => f.classList.remove('lit'));
+    const c = f.querySelector<HTMLElement>('[data-ft3-clock]');
+    const tick = () => { if (c) c.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }); };
+    tick(); setInterval(tick, 20000);
+    f.querySelector('[data-ft3-up]')?.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  });
+</script>
 <style>
-  .ft3 { margin-top: clamp(40px, 6vw, 90px); margin-bottom: clamp(8px, 1.4vw, 22px); padding: clamp(36px, 5vw, 72px) 0 22px; overflow: hidden; }
+  .ft3 { position: relative; }
+  .ft3-glow { position: absolute; left: 0; top: 0; width: 620px; height: 620px; margin: -310px 0 0 -310px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .6s; transform: translate3d(var(--gx, 50%), var(--gy, 0), 0); background: radial-gradient(circle, color-mix(in srgb, var(--a1) 26%, transparent), color-mix(in srgb, var(--a2) 8%, transparent) 45%, transparent 68%); }
+  .ft3.lit .ft3-glow { opacity: 1; }
+  .ft3-mq { overflow: hidden; margin-bottom: clamp(26px, 4vw, 52px); -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .ft3-mq > div { display: flex; width: max-content; animation: ft3-mq 46s linear infinite; }
+  .ft3:hover .ft3-mq > div { animation-play-state: paused; }
+  .ft3-mq span { display: flex; align-items: center; }
+  .ft3-mq b { font-family: var(--font-display); font-weight: var(--h-weight); font-size: clamp(2.6rem, 7vw, 6rem); line-height: 1; letter-spacing: -.04em; padding: 0 .3em; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 34%, transparent); transition: color .4s, -webkit-text-stroke-color .4s; }
+  .ft3-mq b:nth-child(4n + 1) { color: color-mix(in srgb, var(--a2) 85%, transparent); -webkit-text-stroke-color: transparent; font-style: italic; }
+  .ft3-mq i { width: .55rem; height: .55rem; border-radius: 50%; background: var(--a1); }
+  @keyframes ft3-mq { to { transform: translateX(-50%); } }
+  .ft3-clock { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); }
+  .ft3-clock i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 10px #34d399; animation: ft3-blink 2s ease-in-out infinite; }
+  .ft3-clock span { color: var(--color-muted-strong); }
+  @keyframes ft3-blink { 50% { opacity: .35; } }
+  .ft3-up { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); transition: transform .5s cubic-bezier(.16, 1, .3, 1), background .3s, color .3s; }
+  .ft3-up:hover { transform: translateY(-5px); background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-accent); border-color: transparent; }
+  .ft3-grid li a { display: inline-block; }
+  .ft3-grid li a:hover { transform: translateX(6px); }
+  .ft3-grid a { transition: background-size .45s cubic-bezier(.16, 1, .3, 1), color .3s, transform .45s cubic-bezier(.16, 1, .3, 1) !important; }
+
+  .ft3 { margin-top: clamp(40px, 6vw, 90px); margin-bottom: clamp(8px, 1.4vw, 22px); padding: clamp(28px, 4vw, 52px) 0 22px; overflow: hidden; }
   .ft3-top { display: grid; gap: 32px; align-items: center; padding-bottom: clamp(30px, 4vw, 56px); border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
   @media (min-width: 900px) { .ft3-top { grid-template-columns: minmax(0, 1fr) auto; } }
   .ft3-t { font-size: clamp(2.2rem, 5.4vw, 4.6rem); line-height: .98; letter-spacing: -.05em; color: var(--color-ink); max-width: 14ch; }

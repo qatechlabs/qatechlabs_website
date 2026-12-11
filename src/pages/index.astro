@@ -8,7 +8,7 @@ import FAQ from '../components/FAQ.astro';
 import WhyDemo from '../components/WhyDemo.astro';
 import BugHunt from '../components/BugHunt.astro';
 import ForTeams from '../components/ForTeams.astro';
-import CourseCarousel from '../components/CourseCarousel.astro';
+import CourseShow from '../components/CourseShow.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
 
@@ -43,13 +43,22 @@ const _topics = [
 
   <!-- One stage, four things to try, instead of four long sections -->
   <section class="container-x py-14 sm:py-20" data-say="Pick a tab: watch a live class, break a form yourself, see the real problems we teach from, or see what we do for companies.">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <h2 class="title-xl max-w-2xl">See how we teach before you pay</h2>
-      <div class="stage-tabs" role="tablist" aria-label="Ways to see how we teach">
-        {['Watch a live class', 'Break this form', 'Real problems', 'For companies'].map((t, i) => <button type="button" role="tab" id={`stg-t${i}`} aria-controls={`stg-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t}</button>)}
-      </div>
+    <h2 class="title-xl max-w-3xl">See how we teach before you pay</h2>
+    <div class="stage-tabs mt-8" role="tablist" aria-label="Ways to see how we teach" data-stage>
+      {[
+        ['play', 'Watch a live class', 'A real test typed and run'],
+        ['flask', 'Break this form', 'Four bugs. Find them.'],
+        ['brain', 'Real problems', 'What every topic starts from'],
+        ['users', 'For companies', 'Your team, trained'],
+      ].map(([ic, t, d], i) => (
+        <button type="button" role="tab" id={`stg-t${i}`} aria-controls={`stg-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          <span class="stg-ic"><Icon name={ic} class="h-5 w-5" /></span>
+          <span class="stg-tx"><b>{t}</b><span>{d}</span></span>
+          <i class="stg-bar" aria-hidden="true"></i>
+        </button>
+      ))}
     </div>
-    <div class="stage mt-8">
+    <div class="stage mt-4">
       <div class="stage-p" role="tabpanel" id="stg-p0" aria-labelledby="stg-t0">
         <div class="grid items-center gap-10 lg:grid-cols-12">
           <div class="min-w-0 lg:col-span-5">
@@ -62,7 +71,7 @@ const _topics = [
       </div>
       <div class="stage-p" role="tabpanel" id="stg-p1" aria-labelledby="stg-t1" hidden><BugHunt /></div>
       <div class="stage-p" role="tabpanel" id="stg-p2" aria-labelledby="stg-t2" hidden>
-        <ul class="grid gap-5 md:grid-cols-2">
+        <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[
             { icon: 'brain', k: 'flaky', t: 'A flaky test, fixed for good', b: 'Every topic starts from a problem we actually hit on a project, and you fix it the way we did.' },
             { icon: 'bolt', k: 'pipe', t: 'One real project, run like a job', b: 'One continuous project across the course, with sprints, code reviews and a CI pipeline that runs your tests on every push.' },
@@ -82,12 +91,12 @@ const _topics = [
   </section>
 
   <!-- Courses -->
-  <section data-say="Here are the live courses. Each card shows the length and the fee. Point at one and I will tell you who it is for." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-14 sm:py-20">
+  <section data-say="Here are the live courses. Point at a course and watch the kind of work it teaches." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-14 sm:py-20">
     <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
       <h2 class="title-xl max-w-2xl">Learn by building, not by watching</h2>
       <a href="/courses" class="btn-ghost shrink-0">All {courses.length} courses</a>
     </div>
-    <div class="reveal mt-8"><CourseCarousel courses={carousel} /></div>
+    <div class="mt-8"><CourseShow courses={carousel} /></div>
   </section>
 
   <LearningPath />
@@ -118,26 +127,46 @@ const _topics = [
 </Base>
 
 <script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.stage-tabs [role=tab]')];
-  const pick = (t: HTMLButtonElement, focus = false) => {
-    tabs.forEach((x) => { const on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on; });
-    if (focus) t.focus();
-    window.dispatchEvent(new Event('resize'));
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => pick(t));
-    t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pick(tabs[(i + 1) % tabs.length], true); if (e.key === 'ArrowLeft') pick(tabs[(i + tabs.length - 1) % tabs.length], true); });
-  });
+  const wrap = document.querySelector<HTMLElement>('[data-stage]');
+  if (wrap) {
+    const tabs = [...wrap.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    let cur = 0;
+    const pick = (i: number, byUser = false, focus = false) => {
+      cur = (i + tabs.length) % tabs.length;
+      tabs.forEach((x, k) => { const on = k === cur; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on; });
+      if (byUser) wrap.classList.remove('auto');
+      if (focus) tabs[cur].focus();
+      window.dispatchEvent(new Event('resize'));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(i, true));
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && i !== cur) pick(i, true); });
+      t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pick(i + 1, true, true); if (e.key === 'ArrowLeft') pick(i - 1, true, true); });
+      // the bar under the current tab finishing is what moves it on
+      t.querySelector('.stg-bar')!.addEventListener('animationend', () => { if (wrap.classList.contains('auto')) pick(cur + 1); });
+    });
+    const sec = wrap.closest('section')!;
+    sec.addEventListener('pointerenter', () => wrap.classList.add('hold')); sec.addEventListener('pointerleave', () => wrap.classList.remove('hold'));
+    sec.addEventListener('focusin', () => wrap.classList.remove('auto'));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver(([e], io) => { if (e.isIntersecting) { wrap.classList.add('auto'); io.disconnect(); } }, { threshold: .5 }).observe(wrap);
+  }
 </script>
 
 <style>
   /* Stage: one framed area whose content changes with the tabs */
-  .stage-tabs { display: flex; gap: 6px; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none; max-width: 100%; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
-  .stage-tabs button { white-space: nowrap; padding: 11px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--color-muted-strong); transition: background .35s, color .35s; }
-  .stage-tabs button[aria-selected='true'] { background: var(--color-ink); color: var(--color-base); }
-  .stage { border-radius: clamp(22px, 3vw, 38px); padding: clamp(18px, 3.4vw, 48px); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); background: color-mix(in srgb, var(--color-surface) 78%, transparent); min-height: 420px; }
+  .stage-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; overflow-x: auto; scrollbar-width: none; }
+  .stage-tabs button { position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; text-align: left; overflow: hidden; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); background: color-mix(in srgb, var(--color-surface) 60%, transparent); transition: background .4s, border-color .4s, transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .stg-ic { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: var(--a2l); background: color-mix(in srgb, var(--fg) 7%, transparent); transition: background .4s, color .4s, transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .stg-tx { display: grid; min-width: 0; } .stg-tx b { font-weight: 600; font-size: 15px; color: var(--color-ink); } .stg-tx span { font-size: 12.5px; color: var(--color-muted); }
+  .stage-tabs button[aria-selected='true'] { transform: translateY(-3px); border-color: color-mix(in srgb, var(--a2) 55%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--a1) 18%, transparent), color-mix(in srgb, var(--a2) 8%, transparent)), var(--color-surface); }
+  .stage-tabs button[aria-selected='true'] .stg-ic { background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-accent); transform: rotate(-8deg) scale(1.06); }
+  .stg-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .stage-tabs.auto button[aria-selected='true'] .stg-bar { animation: stg-bar 9s linear forwards; }
+  .stage-tabs.auto.hold button[aria-selected='true'] .stg-bar { animation-play-state: paused; }
+  @keyframes stg-bar { to { transform: scaleX(1); } }
+  .stage { border-radius: clamp(22px, 3vw, 38px); padding: clamp(18px, 3.4vw, 48px); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); background: color-mix(in srgb, var(--color-surface) 78%, transparent); min-height: 400px; }
   .stage-p:not([hidden]) { animation: stage-in .7s cubic-bezier(.16, 1, .3, 1) both; }
-  @keyframes stage-in { from { opacity: 0; transform: translateY(26px) scale(.985); filter: blur(6px); } }
+  @keyframes stage-in { from { opacity: 0; clip-path: inset(0 0 100% 0 round 24px); transform: translateY(30px); filter: blur(8px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 24px); } }
   .stage-p > :global(section) { padding: 0 !important; max-width: none !important; background: none !important; border: 0 !important; }
   .stage-p :global(.container-x) { padding-inline: 0 !important; max-width: none !important; }
   .stage-p :global(.eyebrow) { display: none; }

@@ -35,6 +35,8 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
     </div>
 
     <div class="h3-stage" aria-hidden="true">
+      <canvas class="h3-cv"></canvas>
+      <p class="h3-say"><i></i><span data-h3-say>Every app ships with bugs</span></p>
       <div class="h3-card h3-run" style="--z:60px;--fx:-1">
         <p class="h3-cap"><i class="h3-live"></i>checkout.spec.ts<span>running</span></p>
         <ul>{checks.map((c, i) => <li style={`--i:${i}`}><i></i>{c}</li>)}</ul>
@@ -46,12 +48,6 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
         <p class="h3-big">{day(next.starts)}</p>
         <p class="h3-cd" data-roll-countdown={next.starts}>{[['d', 'd'], ['h', 'h'], ['m', 'm'], ['s', 's']].map(([u, l]) => <span><b data-u={u}>--</b>{l}</span>)}</p>
       </div>}
-      <div class="h3-card h3-course" style="--z:30px;--fx:.6">
-        <p class="h3-cap">{feat.data.level} · {feat.data.duration}</p>
-        <p class="h3-ct">{feat.data.shortTitle ?? feat.data.title}</p>
-        <p class="h3-price">{formatPrice(feat.data.price)}</p>
-      </div>
-      <span class="h3-ring"></span>
     </div>
   </div>
   <a href="#after-hero" class="h3-cue" aria-label="Scroll to the next section"><i></i></a>
@@ -80,14 +76,19 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3-facts b { display: block; font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; letter-spacing: -.04em; color: var(--color-ink); }
   .h3-facts span { font-size: 13px; color: var(--color-muted); }
   /* The stage: cards in 3D that lean with the pointer */
-  .h3-stage { position: relative; height: 470px; perspective: 1100px; transform-style: preserve-3d; --tx: 0; --ty: 0; }
+  .h3-stage { position: relative; height: 520px; perspective: 1100px; transform-style: preserve-3d; --tx: 0; --ty: 0; }
   .h3-card { position: absolute; padding: 18px 20px; border-radius: 22px; color: var(--color-ink); background: linear-gradient(160deg, color-mix(in srgb, var(--fg) 9%, transparent), color-mix(in srgb, var(--fg) 2%, transparent)), color-mix(in srgb, var(--color-surface) 86%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--a1d) 70%, transparent), 0 18px 40px -24px rgb(0 0 0 / .5);
-    transform: translate3d(calc(var(--tx) * var(--fx) * 22px), calc(var(--ty) * 16px), var(--z)) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 9deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); animation: h3-pop 1s cubic-bezier(.16, 1, .3, 1) both, h3-float 7s ease-in-out infinite; }
-  .h3-run { left: 0; top: 40px; width: min(330px, 78%); animation-delay: .5s, 0s; }
-  .h3-batch { right: 0; top: 0; width: 210px; animation-delay: .7s, -2.5s; }
-  .h3-course { right: 6%; bottom: 20px; width: 250px; animation-delay: .9s, -4.5s; }
+    transform: translate3d(calc(var(--tx) * var(--fx) * 22px), calc(var(--ty) * 16px), var(--z)) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 9deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); animation: h3-pop 1s cubic-bezier(.16, 1, .3, 1) both, h3-float 6s ease-in-out infinite; }
+  .h3-run { left: -9%; bottom: 26px; width: min(290px, 70%); animation-delay: .5s, 0s; }
+  .h3-batch { right: -5%; top: 6px; width: 196px; animation-delay: .7s, -2.2s; animation-duration: 1s, 7.5s; }
+  .h3-course { left: 4%; bottom: 44px; width: 240px; animation-delay: .9s, -4.1s; animation-duration: 1s, 8.5s; }
   @keyframes h3-pop { from { opacity: 0; scale: .8; } }
-  @keyframes h3-float { 50% { translate: 0 -12px; } }
+  @keyframes h3-float { 0%, 100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -26px; rotate: 1.4deg; } }
+  .h3-cv { position: absolute; inset: -14% -20%; width: 140%; height: 128%; pointer-events: none; transform: translateZ(-60px); }
+  .h3-say { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--color-muted-strong); background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transform: translateZ(80px); }
+  .h3-say i { width: 7px; height: 7px; border-radius: 50%; background: var(--a2); box-shadow: 0 0 12px var(--a2); }
+  .h3-say span { transition: opacity .4s, filter .4s; }
+  .h3-say.sw span { opacity: 0; filter: blur(6px); }
   .h3-cap { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-muted); }
   .h3-cap span { margin-left: auto; color: var(--a2l); }
   .h3-live { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); animation: h3-ping 1.6s ease-out infinite; }
@@ -113,18 +114,101 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3-cue { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 26px; height: 42px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); }
   .h3-cue i { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--a2); animation: h3-cue 1.8s ease-in-out infinite; }
   @keyframes h3-cue { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 16px; } }
-  @media (max-width: 1023px) { .h3 { padding-top: 28px; } .h3-stage { height: 380px; max-width: 460px; } .h3-ring { width: 300px; height: 300px; margin: -150px 0 0 -150px; } .h3-run { top: 0; } .h3-course { width: 220px; left: 0; right: auto; bottom: 0; } .h3-batch { width: 190px; top: 170px; } .h3-cue { display: none; } }
+  @media (max-width: 1023px) { .h3 { padding-top: 28px; } .h3-stage { height: 400px; max-width: 460px; margin-inline: auto; width: 100%; } .h3-run { left: 0; bottom: 34px; width: 250px; } .h3-batch { right: 0; width: 176px; } .h3-cue { display: none; } }
   @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-run li { opacity: 1; } .h3-run li i { background: #34d399; border-color: #34d399; } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-hero3]').forEach((hero) => {
     const stage = hero.querySelector<HTMLElement>('.h3-stage');
-    if (!stage || !matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      stage.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-      stage.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-    }, { passive: true });
-    hero.addEventListener('pointerleave', () => { stage.style.setProperty('--tx', '0'); stage.style.setProperty('--ty', '0'); });
+    if (!stage) return;
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let tmx = 0, tmy = 0;
+    if (matchMedia('(pointer: fine)').matches && !RM) {
+      hero.addEventListener('pointermove', (e) => {
+        const r = hero.getBoundingClientRect();
+        stage.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        stage.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+        const c = cv.getBoundingClientRect();
+        tmx = ((e.clientX - c.left) / c.width) * 2 - 1; tmy = -(((e.clientY - c.top) / c.height) * 2 - 1);
+      }, { passive: true });
+      hero.addEventListener('pointerleave', () => { stage.style.setProperty('--tx', '0'); stage.style.setProperty('--ty', '0'); tmx = 9; tmy = 9; });
+    }
+
+    // Particles: thousands of points that reshape themselves (globe, bug, code, tick, ring)
+    // every few seconds, glow where they overlap and scatter away from the pointer.
+    const cv = stage.querySelector<HTMLCanvasElement>('.h3-cv')!;
+    const say = stage.querySelector<HTMLElement>('.h3-say')!, sayT = say.querySelector<HTMLElement>('[data-h3-say]')!;
+    const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: false });
+    if (!gl) { cv.remove(); return; }
+    const N = innerWidth < 700 ? 5000 : 11000;
+    const fromCanvas = (draw: (x: CanvasRenderingContext2D) => void) => {
+      const W = 400, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d')!; x.fillStyle = '#000'; x.strokeStyle = '#000'; draw(x);
+      const d = x.getImageData(0, 0, W, H).data, pts: number[][] = [];
+      for (let y = 0; y < H; y += 2) for (let i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 128) pts.push([(i / W - .5) * 2, -(y / H - .5) * 2]);
+      const o = new Float32Array(N * 3);
+      for (let k = 0; k < N; k++) { const p = pts[(Math.random() * pts.length) | 0] || [0, 0]; o[k * 3] = p[0] + (Math.random() - .5) * .012; o[k * 3 + 1] = p[1] + (Math.random() - .5) * .012; o[k * 3 + 2] = (Math.random() - .5) * .22; }
+      return o;
+    };
+    const sphere = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = .8 * (k % 9 === 0 ? 1.12 + Math.random() * .1 : .96 + Math.random() * .04), q = Math.sqrt(1 - u * u); o[k * 3] = r * q * Math.cos(t); o[k * 3 + 1] = r * u; o[k * 3 + 2] = r * q * Math.sin(t); } return o; };
+    const torus = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2, R = .64, r = .17 * Math.sqrt(Math.random()); o[k * 3] = (R + r * Math.cos(b)) * Math.cos(a); o[k * 3 + 1] = (R + r * Math.cos(b)) * Math.sin(a) * .95; o[k * 3 + 2] = r * Math.sin(b); } return o; };
+    const bug = fromCanvas((x) => { x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.ellipse(200, 225, 78, 110, 0, 0, 7); x.fill(); x.beginPath(); x.arc(200, 110, 48, 0, 7); x.fill();
+      [[140, 180, 60, 140], [130, 230, 48, 230], [140, 280, 60, 330], [260, 180, 340, 140], [270, 230, 352, 230], [260, 280, 340, 330], [180, 75, 150, 25], [220, 75, 250, 25]].forEach((l) => { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[2], l[3]); x.stroke(); }); });
+    const code = fromCanvas((x) => { x.font = '700 230px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('</>', 200, 210); });
+    const check = fromCanvas((x) => { x.lineWidth = 58; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(80, 210); x.lineTo(165, 295); x.lineTo(325, 110); x.stroke(); });
+    const SH = [sphere(), bug, code, check, torus()];
+    const SAY = ['Software runs the world', 'Every app ships with bugs', 'We teach you to automate the hunt', 'Your tests pass, and you can explain why', 'Then the offer comes around'];
+    const acc = new Float32Array(N), rnd = new Float32Array(N);
+    for (let k = 0; k < N; k++) { acc[k] = Math.random() < .3 ? 1 : 0; rnd[k] = Math.random(); }
+    const vs = `attribute vec3 a;attribute vec3 b;attribute float c;attribute float r;uniform float u;uniform float t;uniform vec2 m;uniform vec2 rot;uniform float asp;uniform float ps;varying float vc;varying float va;varying float vk;
+void main(){vk=step(.5,fract(r*7.));float d=clamp((u-r*.35)/.65,0.,1.);d=d*d*(3.-2.*d);vec3 p=mix(a,b,d);float s=sin(d*3.14159);float an=s*2.4*(r-.5);p.xy=mat2(cos(an),-sin(an),sin(an),cos(an))*p.xy;p+=s*.28*vec3(sin(r*40.),cos(r*31.),sin(r*17.));p+=.016*vec3(sin(t*.8+r*50.),cos(t*.7+r*40.),sin(t*.6+r*30.));
+float cy=cos(rot.x),sy=sin(rot.x);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);float cx=cos(rot.y),sx=sin(rot.y);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+float z=2.6-p.z;vec2 sp=p.xy/z*2.05;if(asp>1.){sp.x/=asp;}else{sp.y*=asp;}vec2 q=sp-m;float dl=length(q);sp+=normalize(q+1e-4)*.16*exp(-dl*dl*26.);
+gl_Position=vec4(sp,0.,1.);float tw=.75+.25*sin(t*2.+r*90.);gl_PointSize=ps*(1.2+c*1.5)*(2.6/z)*tw;vc=c;va=(.5+.5*(1.-(z-1.8)))*tw;}`;
+    const fs = `precision mediump float;uniform vec3 c0;uniform vec3 c1;uniform vec3 c2;uniform float glow;varying float vc;varying float va;varying float vk;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q);if(d>.25)discard;float soft=mix(1.,(1.-smoothstep(0.,.25,d)),glow);vec3 col=mix(c0,mix(c1,c2,vk),vc);gl_FragColor=vec4(col,va*soft*mix(1.,.9,glow));}`;
+    const sh = (ty: number, src: string) => { const o = gl.createShader(ty)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    const buf = (name: string, data: Float32Array, n: number) => { const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return bb; };
+    const bA = buf('a', SH[0], 3), bB = buf('b', SH[1], 3); buf('c', acc, 1); buf('r', rnd, 1);
+    const U = (n: string) => gl.getUniformLocation(pr, n);
+    gl.enable(gl.BLEND);
+    const paint = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const hex = (v: string, d: string) => { let h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] as const; };
+      const ink = hex('--color-ink', '#f3f5fb'); const dark = ink[0] + ink[1] + ink[2] > 1.5;
+      gl.uniform3f(U('c0'), ...ink); gl.uniform3f(U('c1'), ...hex('--a1', '#a78bfa')); gl.uniform3f(U('c2'), ...hex('--a2', '#22d3ee'));
+      gl.uniform1f(U('glow'), dark ? 1 : 0);
+      // additive light on dark pages, normal ink on light ones
+      gl.blendFunc(gl.SRC_ALPHA, dark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+    };
+    paint(); document.addEventListener('themechange', paint);
+    const uu = U('u'), ut = U('t'), um = U('m'), ur = U('rot'), ua = U('asp'), ups = U('ps');
+    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
+    size(); addEventListener('resize', size);
+    let vis = true; new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv);
+    const HOLD = 3400, MORPH = 1900;
+    let i = 0, t0 = performance.now() + 1200, mx = 9, my = 9, ry = 0;
+    const frame = (now: number) => {
+      if (vis && !document.hidden) {
+        let el = now - t0;
+        if (el > HOLD + MORPH) { // the morph finished: the target becomes the resting shape
+          i = (i + 1) % SH.length; t0 = now; el = 0;
+          gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, SH[i], gl.DYNAMIC_DRAW);
+          gl.bindBuffer(gl.ARRAY_BUFFER, bB); gl.bufferData(gl.ARRAY_BUFFER, SH[(i + 1) % SH.length], gl.DYNAMIC_DRAW);
+        }
+        const f = RM ? 0 : Math.max(0, Math.min(1, (el - HOLD) / MORPH));
+        if (f > .45 && say.dataset.i !== String((i + 1) % SH.length)) { say.dataset.i = String((i + 1) % SH.length); say.classList.add('sw'); setTimeout(() => { sayT.textContent = SAY[(i + 1) % SH.length] ?? SAY[0]; say.classList.remove('sw'); }, 380); }
+        mx += (tmx - mx) * .09; my += (tmy - my) * .09; ry += RM ? 0 : .003;
+        const flat = i === 1 || i === 2 || i === 3; // drawn shapes face the viewer, solids keep turning
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(uu, f); gl.uniform1f(ut, now / 1000); gl.uniform2f(um, mx, my);
+        gl.uniform2f(ur, (flat ? Math.sin(now / 2600) * .28 : ry) + (Math.abs(mx) < 2 ? mx * .4 : 0), Math.abs(my) < 2 ? -my * .3 : 0);
+        gl.uniform1f(ua, cv.width / cv.height); gl.uniform1f(ups, (devicePixelRatio || 1) * (innerWidth < 700 ? 1.7 : 2.3));
+        gl.drawArrays(gl.POINTS, 0, N);
+      }
+      if (!RM) requestAnimationFrame(frame);
+    };
+    sayT.textContent = SAY[0]; say.dataset.i = '0';
+    requestAnimationFrame(frame);
   });
 </script>

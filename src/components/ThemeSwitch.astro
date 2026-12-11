@@ -1,10 +1,8 @@
 ---
 /** Preview only: lets the owner flip between the colour and font directions under review. */
 const themes = [
-  { k: '', n: 'Current', a: '#a78bfa', b: '#22d3ee' },
-  { k: 'paper', n: 'Paper + Violet (light)', a: '#f5f2ea', b: '#6d28d9' },
-  { k: 'cobalt', n: 'Cobalt + Yellow', a: '#0a1c66', b: '#ffd60a' },
-  { k: 'forest', n: 'Forest + Gold', a: '#0a1d15', b: '#f2c66d' },
+  { k: 'midnight', n: 'Midnight + Gold (new)', a: '#0a0913', b: '#e8c488' },
+  { k: '', n: 'Live site colours', a: '#a78bfa', b: '#22d3ee' },
 ];
 ---
 <script is:inline>
@@ -13,7 +11,7 @@ const themes = [
     try { t = new URLSearchParams(location.search).get('theme') || ''; } catch (e) {}
     if (!t) { var m = /qtl-theme=([a-z]+)/.exec(window.name || ''); if (m) t = m[1]; }
     if (!t) { try { t = localStorage.getItem('qtl-theme') || ''; } catch (e) {} }
-    if (!t) t = 'paper';
+    if (!/^(midnight|current)$/.test(t)) t = 'midnight';
     window.name = 'qtl-theme=' + t;
     if (t !== 'current') document.documentElement.dataset.theme = t;
   })();

@@ -66,6 +66,19 @@ html[data-theme='paper'] {
   --font-display: "Fraunces Variable", Georgia, serif; --font-serif: "Fraunces Variable", Georgia, serif;
   --em-weight: 400; --h-weight: 500; --h-track: -0.035em;
 }
+html[data-theme='midnight'] {
+  --color-base: #0a0913; --color-surface: #141227; --color-surface-2: #0f0d1e; --color-line: #27233f; --color-pit: #06050c;
+  --color-ink: #f7f2e8; --color-muted-strong: #d8d2e0; --color-muted: #a49fb8; --color-dim: #76718d;
+  --on-accent: #17110a; --bd1: #4c1d95; --bd3: #6b4a1e;
+  --a1: #b9a2ff; --a1d: #8b5cf6; --a1l: #d5c8ff; --a2: #e8c488; --a2l: #f3dcb2; --a2d: #a87a3c;
+  --font-display: "Fraunces Variable", Georgia, serif; --font-serif: "Fraunces Variable", Georgia, serif;
+  --h-weight: 400; --h-track: -0.035em; --em-weight: 400;
+}
+html[data-theme='midnight'] .btn-primary, html[data-theme='midnight'] .btn-primary:hover { background: linear-gradient(135deg, #f6e3bd, #dfb36c); color: #17110a; }
+html[data-theme='midnight'] .btn-primary { box-shadow: 0 0 0 1px rgb(255 255 255 / .12) inset, 0 14px 44px -14px rgb(232 196 136 / .55); }
+html[data-theme='midnight'] .backdrop i { opacity: .2; }
+html[data-theme='midnight'] .backdrop i:nth-child(2) { opacity: .07; }
+html[data-theme='midnight'] .title-xl { background: linear-gradient(180deg, #fbf7ee 30%, #d9cdb5); -webkit-background-clip: text; background-clip: text; }
 html[data-theme='cobalt'] {
   --color-base: #0a1c66; --color-surface: #11287d; --color-surface-2: #0d2172; --color-line: #2a419b; --color-pit: #06113f;
   --color-ink: #ffffff; --color-muted-strong: #dde4ff; --color-muted: #aebaec; --color-dim: #8392cf;
