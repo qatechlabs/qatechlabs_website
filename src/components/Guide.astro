@@ -181,7 +181,7 @@ const qa = {
       if (!line || line === current) return;
       // On phones the bubble opens for each new line, then folds away so it never sits on the page.
       clearTimeout(fold);
-      if (small() && !store.get('qtl-guide-min')) { box.hidden = false; pill.hidden = true; }
+      if (small() && store.get('qtl-guide-min') === '') { box.hidden = false; pill.hidden = true; }
       current = line; const me = ++run; cta.hidden = true; chips.replaceChildren();
       const after = () => { if (pending) { showChips(pending); pending = null; } else if (!small() || wantChips || Date.now() < asked) showChips(TOP); };
       if (RM || box.hidden) { text.textContent = line; setCta(c); after(); return; }
@@ -212,7 +212,8 @@ const qa = {
     pill.querySelector('.guide-pill')!.addEventListener('click', () => { wantChips = true; minimise(false); });
     box.addEventListener('pointerdown', () => clearTimeout(fold));
     g.hidden = false;
-    if (store.get('qtl-guide-min')) { box.hidden = true; pill.hidden = false; }
+    // Starts folded away so it never covers the page; it opens when the visitor asks for it.
+    if (store.get('qtl-guide-min') !== '') { box.hidden = true; pill.hidden = false; }
 
     setTimeout(() => sayBase(intro || says[0]?.dataset.say || '', introCta), 700);
 

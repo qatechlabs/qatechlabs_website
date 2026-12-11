@@ -17,6 +17,7 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
 ---
 <section class="h3" data-hero3 aria-label="Introduction">
   <div class="h3-mesh" aria-hidden="true"><i></i><i></i></div>
+  <canvas class="h3-code" aria-hidden="true"></canvas>
   <canvas class="h3-cv" aria-hidden="true"></canvas>
   <div class="container-x h3-grid">
     <div class="h3-copy">
@@ -42,6 +43,9 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
 <style>
   .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; }
   .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: scale(calc(1 + var(--sc, 0) * .35)); opacity: calc(1 - var(--sc, 0) * .8); }
+  /* Lines of test code drift out of the dark behind the mark, kept faint so the words stay easy to read. */
+  .h3-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(.85 - var(--sc, 0) * .85); -webkit-mask: linear-gradient(90deg, transparent 22%, #000 52%); mask: linear-gradient(90deg, transparent 22%, #000 52%); }
+  @media (max-width: 899px) { .h3-code { -webkit-mask: linear-gradient(#000 30%, transparent 62%); mask: linear-gradient(#000 30%, transparent 62%); } }
   .h3-mesh { position: absolute; inset: 0; filter: blur(100px); opacity: .16; pointer-events: none; }
   .h3-mesh i { position: absolute; border-radius: 50%; width: 34vw; height: 34vw; top: 18%; }
   .h3-mesh i:nth-child(1) { left: 44%; background: var(--a1); animation: h3-drift 16s ease-in-out infinite alternate; }
@@ -138,6 +142,26 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
         x.beginPath(); x.moveTo(e.a[0], e.a[1]); x.lineTo(f.a[0], f.a[1]); x.lineTo(f.b[0], f.b[1]); x.lineTo(e.b[0], e.b[1]); x.closePath(); x.fill(); x.stroke();
       }
     };
+    // Behind the ribbon: real lines of test code fly slowly towards the viewer.
+    const cc = hero.querySelector<HTMLCanvasElement>('.h3-code'), cx2 = cc?.getContext('2d');
+    const SRC = ["await page.goto('/cart');", "await expect(page).toHaveURL('/orders');", "test('pays by card', async ({ page }) => {", "await page.getByRole('button', { name: 'Pay' }).click();", "expect(response.status()).toBe(201);", "await page.getByLabel('Email').fill(user.email);", "const order = await api.post('/orders', { data });", "await expect(page.getByText('Order placed')).toBeVisible();", "test.describe('checkout', () => {", 'SELECT status FROM orders WHERE id = 42;', 'npx playwright test --project=chromium', '✓ 48 passed (36.2s)'];
+    const mk = (z: number) => { const a = Math.random() * 6.2832, r = .45 + Math.random() * .9; return { x: Math.cos(a) * r, y: Math.sin(a) * r * .62, z, s: SRC[(Math.random() * SRC.length) | 0], g: Math.random() }; };
+    const LN = innerWidth < 900 ? 16 : 30, L = Array.from({ length: LN }, (_, i) => mk((i + 1) / LN));
+    const code = () => {
+      if (!cc || !cx2) return;
+      const d = Math.min(devicePixelRatio || 1, 2);
+      if (cc.width !== Math.round(W * d) || cc.height !== Math.round(H * d)) { cc.width = Math.round(W * d); cc.height = Math.round(H * d); }
+      cx2.setTransform(d, 0, 0, d, 0, 0); cx2.clearRect(0, 0, W, H); cx2.textAlign = 'center'; cx2.textBaseline = 'middle';
+      const wide = W >= 900, ox = wide ? W * .715 : W * .5, oy = wide ? H * .47 : W * .3;
+      for (const p of L) {
+        p.z -= .0011; if (p.z <= .05) Object.assign(p, mk(1));
+        const k = .16 / p.z, fs = Math.min(34, 10 * k), a = Math.min(1, (1 - p.z) * 2.2) * Math.min(1, (p.z - .05) * 8);
+        if (fs < 5) continue;
+        cx2.font = fs + 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        cx2.fillStyle = 'rgba(' + [0, 1, 2].map((j) => Math.round(p.s[0] === '✓' ? A1[j] : A1[j] + (A2[j] - A1[j]) * p.g)).join(',') + ',' + (a * .8).toFixed(3) + ')';
+        cx2.fillText(p.s, ox + p.x * W * .42 * k, oy + p.y * H * .8 * k);
+      }
+    };
     if (RM) { draw(0, 1); return; }
     new IntersectionObserver((es) => { live = es[0].isIntersecting; }).observe(hero);
     // 15 second loop: draw the mark, hold it, let it go, flow free.
@@ -148,7 +172,7 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
       if (!t0) t0 = now;
       const t = (now - t0) / 1000, c = t % 15;
       const m = c < .6 ? 0 : c < 3.4 ? (c - .6) / 2.8 : c < 10 ? 1 : c < 12.4 ? 1 - (c - 10) / 2.4 : 0;
-      draw(t, m);
+      code(); draw(t, m);
     };
     requestAnimationFrame(frame);
   });

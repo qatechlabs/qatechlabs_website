@@ -1,0 +1,126 @@
+---
+/**
+ * The learner's route, drawn as a pipeline (the thing a test engineer watches all day).
+ * A glowing track crosses the section with five stops. Packets of light travel along it
+ * and each stop lights up as one passes. The panel below shows the chosen stop: who you
+ * become there, what you make, and which live course teaches it. It steps along by
+ * itself until the visitor picks a stop. Weeks come from the course pages.
+ * With reduced motion nothing moves; the stops still work as tabs.
+ */
+import { getCollection } from 'astro:content';
+const all = await getCollection('courses');
+const wk = (slug: string) => parseInt(all.find((c) => c.id === slug)?.data.duration ?? '', 10) || 0;
+const stops = [
+  { s: 'Learn the basics', role: 'Manual tester', b: 'You learn to think like a tester: how to design test cases, find the bug that matters and report it so a developer can fix it the same day. No coding needed.', make: 'A set of test cases and bug reports for a real shopping app', links: [['Manual Testing Foundations', 'manual-testing-foundations']] },
+  { s: 'Look behind the screen', role: 'API and database tester', b: 'Most serious bugs hide where users cannot see. You check the data with SQL and the services with Postman.', make: 'SQL checks and an API test collection for the same app', links: [['SQL and Database Testing', 'sql-database-testing'], ['API Testing with Postman', 'api-testing-postman']] },
+  { s: 'Automate it', role: 'Automation engineer', b: 'You build a framework from an empty folder in TypeScript and Playwright, the way product teams do, and learn to explain every file in it.', make: 'Your own automation framework, on your own GitHub', links: [['Playwright + TypeScript', 'playwright-typescript-automation'], ['Selenium with Java', 'selenium-java-automation']] },
+  { s: 'Run it in CI, with AI', role: 'Full-stack tester', b: 'Your tests run by themselves on every code change. You add load tests, and AI agents that write, review and repair tests alongside you.', make: 'A pipeline that runs your suite on every push, and a load test with a pass mark', links: [['AI for Testers', 'ai-for-testers'], ['Performance (JMeter + k6)', 'performance-testing-jmeter-k6']] },
+  { s: 'Get interview-ready', role: 'Interview-ready SDET', b: 'Coding rounds, framework walkthroughs and mock interviews, repeated until the answers come easily.', make: 'Answers you have already said out loud, to a real interviewer', links: [['SDET Interview Bootcamp', 'sdet-interview-bootcamp']] },
+];
+const D = 'M-20 170 C 130 60, 230 60, 340 130 S 540 215, 650 120 S 860 30, 960 115 S 1130 190, 1230 90';
+---
+<section class="container-x pl-sec" data-say="This is the route. Pick the stop that matches where you are today." data-say-cta="Or take it all in one course|/courses/full-stack-testing">
+  <div class="pl-head">
+    <h2 class="title-xl">From your first test case to interview-ready</h2>
+    <p>Five stops on one track. Join at the stop that matches where you are today, or take the whole route in the <a href="/courses/full-stack-testing">Full Stack Testing course</a>.</p>
+  </div>
+  <div class="pl" data-pipeline>
+    <svg viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="pl-g" x1="0" x2="1"><stop offset="0" style="stop-color:var(--a1)" /><stop offset="1" style="stop-color:var(--a2)" /></linearGradient></defs>
+      <path class="pl-bed" d={D} /><path class="pl-flow" d={D} stroke="url(#pl-g)" />
+    </svg>
+    <i class="pl-pk" aria-hidden="true"></i><i class="pl-pk" aria-hidden="true"></i><i class="pl-pk" aria-hidden="true"></i>
+    <div class="pl-stops" role="tablist" aria-label="Stops on the route">
+      {stops.map((s, i) => <button type="button" class="pl-stop" role="tab" id={`pl-t${i}`} aria-controls={`pl-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><i aria-hidden="true">{i + 1}</i><span>{s.s}</span></button>)}
+    </div>
+  </div>
+  <div class="pl-panels">
+    {stops.map((s, i) => (
+      <div class="pl-panel" role="tabpanel" id={`pl-p${i}`} aria-labelledby={`pl-t${i}`} hidden={i !== 0}>
+        <div>
+          <p class="pl-k">Stop {i + 1} of {stops.length}. You become</p>
+          <h3>{s.role}</h3>
+          <p class="pl-b">{s.b}</p>
+        </div>
+        <div class="pl-side">
+          <p class="pl-k">You make</p>
+          <p class="pl-make">{s.make}</p>
+          <ul>{s.links.map(([t, slug]) => <li><a href={`/courses/${slug}`}><span>{t}</span>{wk(slug) > 0 && <em>{wk(slug)} weeks</em>}<b aria-hidden="true">→</b></a></li>)}</ul>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+<style>
+  .pl-sec { padding-top: clamp(48px, 7vw, 96px); padding-bottom: clamp(40px, 6vw, 80px); }
+  .pl-head { display: grid; gap: 14px; max-width: 46rem; }
+  .pl-head p { font-size: 1.05rem; color: var(--color-muted-strong); }
+  .pl-head a { color: var(--a1l); text-decoration: underline; text-underline-offset: 3px; }
+  .pl { position: relative; height: clamp(190px, 22vw, 260px); margin-top: 18px; }
+  .pl svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pl-bed { fill: none; stroke: color-mix(in srgb, var(--fg) 9%, transparent); stroke-width: 12; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .pl-flow { fill: none; stroke-width: 2.5; stroke-dasharray: 6 12; vector-effect: non-scaling-stroke; animation: pl-dash 1.2s linear infinite; opacity: .85; }
+  @keyframes pl-dash { to { stroke-dashoffset: -18; } }
+  .pl-pk { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: #eafff5; box-shadow: 0 0 16px 5px var(--a1), 0 0 46px 14px color-mix(in srgb, var(--a2) 55%, transparent); opacity: 0; pointer-events: none; }
+  .pl-stop { position: absolute; left: 0; top: 0; translate: -50% -17px; display: grid; justify-items: center; gap: 10px; padding: 0; background: none; border: 0; cursor: pointer; font-size: 14px; font-weight: 550; color: var(--color-muted); white-space: nowrap; transition: color .3s; }
+  .pl-stop i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 650; color: var(--color-muted-strong); background: #0b0b0c; border: 2px solid color-mix(in srgb, var(--fg) 24%, transparent); transition: background .3s, border-color .3s, color .3s, box-shadow .3s, scale .3s; }
+  .pl-stop:hover, .pl-stop.lit, .pl-stop[aria-selected='true'] { color: var(--color-ink); }
+  .pl-stop.lit i { border-color: var(--a1); box-shadow: 0 0 0 7px color-mix(in srgb, var(--a1) 16%, transparent), 0 0 26px var(--a1); }
+  .pl-stop[aria-selected='true'] i { scale: 1.18; color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--a2) 18%, transparent), 0 0 34px color-mix(in srgb, var(--a1) 70%, transparent); }
+  .pl-stop:focus-visible i { outline: 2px solid var(--a1l); outline-offset: 4px; }
+  .pl-panels { margin-top: 10px; }
+  .pl-panel { display: grid; gap: 28px; padding: clamp(20px, 3vw, 36px); border-radius: 24px; border: 1px solid color-mix(in srgb, var(--fg) 11%, transparent); background: linear-gradient(120deg, color-mix(in srgb, var(--a1) 6%, transparent), transparent 40%, color-mix(in srgb, var(--a2) 7%, transparent)), var(--color-surface-2); }
+  .pl-panel:not([hidden]) { animation: pl-in .55s cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes pl-in { from { opacity: 0; transform: translateY(14px); } }
+  .pl-k { font-size: 13px; color: var(--color-muted); }
+  .pl-panel h3 { margin-top: 4px; font-family: var(--font-sans); font-weight: 650 !important; font-size: clamp(1.7rem, 3.4vw, 2.8rem); letter-spacing: -.045em; line-height: 1; color: var(--color-ink); }
+  .pl-b { margin-top: 14px; max-width: 36rem; font-size: 1.02rem; line-height: 1.6; color: var(--color-muted-strong); }
+  .pl-make { margin-top: 4px; font-size: 1.08rem; line-height: 1.4; color: var(--color-ink); }
+  .pl-side ul { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; }
+  .pl-side a { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; font-size: 15px; font-weight: 550; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); background: color-mix(in srgb, var(--fg) 3%, transparent); transition: border-color .25s, background .25s; }
+  .pl-side a span { flex: 1; min-width: 0; }
+  .pl-side a em { font-style: normal; font-size: 13px; font-weight: 400; color: var(--color-muted); }
+  .pl-side a b { color: var(--a1l); transition: translate .25s; }
+  .pl-side a:hover { border-color: color-mix(in srgb, var(--a1) 55%, transparent); background: color-mix(in srgb, var(--a1) 8%, transparent); }
+  .pl-side a:hover b { translate: 4px 0; }
+  @media (min-width: 900px) { .pl-panel { grid-template-columns: 1.15fr 1fr; align-items: start; min-height: 250px; } }
+  @media (max-width: 899px) { .pl-stop span { display: none; } .pl { height: 150px; } .pl-panel { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pl-flow, .pl-panel { animation: none !important; } .pl-pk { display: none; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((el) => {
+    const path = el.querySelector<SVGPathElement>('.pl-bed')!, stops = [...el.querySelectorAll<HTMLButtonElement>('.pl-stop')], pk = [...el.querySelectorAll<HTMLElement>('.pl-pk')];
+    const len = path.getTotalLength(), at = [.1, .3, .5, .7, .9];
+    const pos = (f: number) => { const p = path.getPointAtLength(len * f); return [p.x / 1200 * el.clientWidth, p.y / 240 * el.clientHeight]; };
+    const place = () => stops.forEach((s, i) => { const p = pos(at[i]); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; });
+    place(); addEventListener('resize', place);
+    let cur = 0, auto = true;
+    const pick = (i: number, focus = false) => {
+      cur = (i + stops.length) % stops.length;
+      stops.forEach((s, k) => { const on = k === cur; s.setAttribute('aria-selected', String(on)); s.tabIndex = on ? 0 : -1; const p = document.getElementById(s.getAttribute('aria-controls')!); if (p) p.hidden = !on; });
+      if (focus) stops[cur].focus();
+    };
+    stops.forEach((s, i) => {
+      s.addEventListener('click', () => { auto = false; pick(i); });
+      s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { auto = false; pick(i); } });
+      s.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { auto = false; pick(i + 1, true); } if (e.key === 'ArrowLeft') { auto = false; pick(i - 1, true); } });
+    });
+    const sec = el.closest('section')!;
+    sec.addEventListener('focusin', () => { auto = false; });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let live = false; new IntersectionObserver((es) => { live = es[0].isIntersecting; }, { threshold: .2 }).observe(el);
+    const lit = new Array(stops.length).fill(-9);
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!live || document.hidden) return;
+      const T = now / 1000;
+      pk.forEach((u, i) => {
+        const f = ((T * .1 + i / pk.length) % 1.1) - .05, p = pos(Math.max(0, Math.min(1, f)));
+        u.style.transform = `translate(${p[0]}px,${p[1]}px)`; u.style.opacity = f < 0 || f > 1 ? '0' : '1';
+        at.forEach((a, k) => { if (Math.abs(f - a) < .012) { lit[k] = T; if (auto && i === 0) pick(k); } });
+      });
+      stops.forEach((s, k) => s.classList.toggle('lit', T - lit[k] < 1.4));
+    };
+    requestAnimationFrame(frame);
+  });
+</script>

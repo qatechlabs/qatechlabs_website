@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import Hero3 from '../components/Hero3.astro';
 import LiveCode from '../components/LiveCode.astro';
-import LearningPath from '../components/LearningPath.astro';
+import Pipeline from '../components/Pipeline.astro';
 import FAQ from '../components/FAQ.astro';
 import WhyDemo from '../components/WhyDemo.astro';
 import BugHunt from '../components/BugHunt.astro';
@@ -40,6 +40,8 @@ const _topics = [
 ---
 <Base title={site.name} seoTitle="QA Tech Labs | Software Testing Courses and Free QA Library" description="Live software testing courses in Manual, Selenium with Java, Playwright + TypeScript with AI, API testing and Cucumber BDD, plus a free QA library. 3000+ testers trained.">
   <Hero3 />
+
+  <Pipeline />
 
   <!-- One stage, four things to try, instead of four long sections -->
   <section class="container-x py-14 sm:py-20" data-say="Pick a tab: watch a live class, break a form yourself, see the real problems we teach from, or see what we do for companies.">
@@ -98,8 +100,6 @@ const _topics = [
     </div>
     <div class="mt-8"><CourseShow courses={carousel} /></div>
   </section>
-
-  <LearningPath />
 
   <!-- Meet your trainer -->
   <section data-say="This is Karthik, your trainer. He has spent 9+ years building test automation for large enterprises." data-say-cta="Read his story|/about" class="ink-band tr3 overflow-hidden py-12 sm:py-16">
