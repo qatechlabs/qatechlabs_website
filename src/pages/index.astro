@@ -60,9 +60,9 @@ const _topics = [
         <h2 class="tr3-name">{site.founder}</h2>
         <p class="tr3-lead mt-5">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
         <dl class="tr3-facts mt-7">
-          <div><dt>testers trained</dt><dd data-roll>3,000+</dd></div>
-          <div><dt>enterprise automation</dt><dd data-roll>9+ yrs</dd></div>
-          <div><dt>live courses</dt><dd data-roll>{courses.length}</dd></div>
+          <div><dt>testers trained</dt><dd data-count="3000" data-suf="+">3,000+</dd></div>
+          <div><dt>enterprise automation</dt><dd data-count="9" data-suf="+ yrs">9+ yrs</dd></div>
+          <div><dt>courses</dt><dd data-count={courses.length}>{courses.length}</dd></div>
           <div><dt>learners beyond India</dt><dd>UK, US, AU</dd></div>
         </dl>
         <div class="mt-7 flex flex-col gap-3 sm:flex-row">
@@ -77,6 +77,15 @@ const _topics = [
 </Base>
 
 <script>
+  document.querySelectorAll<HTMLElement>('[data-count]').forEach((d) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    new IntersectionObserver(([e], io) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const to = +d.dataset.count!, suf = d.dataset.suf || '', t0 = performance.now();
+      const f = (t: number) => { const p = Math.min(1, (t - t0) / 1400), k = 1 - Math.pow(1 - p, 3); d.textContent = Math.round(to * k).toLocaleString('en-IN') + suf; if (p < 1) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+    }, { threshold: .6 }).observe(d);
+  });
   const wrap = document.querySelector<HTMLElement>('[data-stage]');
   if (wrap) {
     const tabs = [...wrap.querySelectorAll<HTMLButtonElement>('[role=tab]')];
@@ -124,6 +133,7 @@ const _topics = [
   .stage-p :global(.reveal) { opacity: 1 !important; transform: none !important; clip-path: none !important; translate: 0 !important; filter: none !important; }
   .why-c { padding: 20px 22px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); background: color-mix(in srgb, var(--color-surface-2) 80%, transparent); }
   /* Trainer: the name set very large, photo in a tall frame */
+  .tr3 { background: #000; }
   .tr3-name { margin-top: 6px; font-size: clamp(2.6rem, 7vw, 6rem); line-height: .9; letter-spacing: -.065em; color: var(--color-ink); }
   .tr3-photo { position: relative; max-width: 200px; }
   @media (min-width: 1024px) { .tr3-photo { max-width: none; } }
@@ -131,7 +141,7 @@ const _topics = [
   .tr3-lead { font-size: clamp(1.05rem, 1.5vw, 1.25rem); line-height: 1.5; color: var(--color-muted-strong); max-width: 62ch; letter-spacing: -.02em; }
   .tr3-facts { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
   .tr3-facts div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
-  .tr3-facts dd { font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1; letter-spacing: var(--h-track); color: var(--color-ink); }
+  .tr3-facts dd { font-variant-numeric: tabular-nums; font-weight: 700; font-family: var(--font-display); font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1; letter-spacing: var(--h-track); color: var(--color-ink); }
   .tr3-facts dt { font-size: 14px; color: var(--color-muted); }
   @media (min-width: 700px) { .tr3-facts { grid-template-columns: repeat(4, 1fr); } .tr3-facts div { border-bottom: 0; padding-right: 20px; } .tr3-facts div + div { padding-left: 24px; border-left: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); } }
 </style>

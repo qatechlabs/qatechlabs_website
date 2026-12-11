@@ -16,8 +16,8 @@ const faqs = [
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 })} />
-<section data-say="These are the questions people ask before joining. Point at one to read its answer." class="container-x py-14 sm:py-16">
-  <div class="reveal"><SectionHeading eyebrow="FAQ" title="Questions people ask before joining" /></div>
+<section data-say="These are the questions people ask before joining. They read themselves out. Point at one to hold it." class="container-x py-14 sm:py-16">
+  <div class="reveal"><SectionHeading title="Questions people ask before joining" /></div>
   <!-- Wide screens: questions on the left, one answer on the right, stepping by itself until the visitor picks one -->
   <div class="fq mt-8 hidden gap-5 lg:grid" data-faq>
     <div class="fq-list" role="tablist" aria-label="Questions" aria-orientation="vertical">
@@ -29,7 +29,6 @@ const faqs = [
       ))}
     </div>
     <div class="card fq-panel" id="fq-panel" role="tabpanel" aria-labelledby="fq-t0" data-noreveal>
-      <span class="fq-mark" aria-hidden="true">“</span>
       <h3 class="fq-title">{faqs[0].q}</h3>
       <p class="fq-a">{faqs[0].a}</p>
       <a href="/contact" class="fq-more">Ask something else <span aria-hidden="true">→</span></a>
@@ -61,7 +60,7 @@ const faqs = [
   .fq.auto .fq-q[aria-selected='true'] .fq-bar { animation: fq-fill var(--fq-t, 7s) linear forwards; }
   .fq.auto.hold .fq-q[aria-selected='true'] .fq-bar { animation-play-state: paused; }
   @keyframes fq-fill { to { transform: scaleX(1); } }
-  .fq-panel { display: flex; flex-direction: column; padding: 34px 36px; }
+  .fq-panel { background: #000; display: flex; flex-direction: column; padding: 34px 36px; }
   .fq-mark { font-family: var(--font-serif); font-style: italic; font-size: 5rem; line-height: .6; color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; }
   .fq-title { margin-top: 6px; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; color: var(--color-ink); text-wrap: balance; }
   .fq-a { margin-top: 14px; flex: 1; font-size: 1.02rem; line-height: 1.65; color: var(--color-muted-strong, #c9cfe0); }
@@ -85,7 +84,7 @@ const faqs = [
       root.style.setProperty('--fq-t', `${Math.max(6, Math.min(16, tabs[i].dataset.a!.length / 22))}s`);
       panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap');
     };
-    const stop = () => root.classList.remove('auto');
+    const stop = () => {};
     tabs.forEach((t, k) => {
       t.addEventListener('click', () => { stop(); show(k); });
       // Pointing at a question is enough: no click needed.
@@ -94,7 +93,7 @@ const faqs = [
       // The bar under the current question finishing is what moves it on.
       t.querySelector('.fq-bar')!.addEventListener('animationend', () => { if (root.classList.contains('auto')) show(i + 1); });
     });
-    // It only plays while on screen, waits while the pointer or keyboard is inside, and stops for good once a question is picked.
+    // It loops for as long as it is on the page and waits while the pointer or keyboard is inside.
     root.addEventListener('pointerenter', () => root.classList.add('hold'));
     root.addEventListener('pointerleave', () => root.classList.remove('hold'));
     root.addEventListener('focusin', () => root.classList.add('hold'));
