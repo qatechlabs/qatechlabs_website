@@ -2,8 +2,8 @@
 
 @theme {
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   /* Two typefaces only: labels that used to be monospace now use the sans. Real code keeps a code font (see pre, code below). */
   --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
 
@@ -55,7 +55,7 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #3cc596; --a1d: #2aa97f; --a1l: #a6ecc9; --a2: #8f76f2; --a2l: #bcaef8; --a2d: #5b3fc4; --bd1: #0a4233; --bd3: #2a1a66; --color-pit: #0a0a0b; --on-accent: #031210; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a1: #3cc596; --a1d: #2aa97f; --a1l: #a6ecc9; --a2: #8f76f2; --a2l: #bcaef8; --a2d: #5b3fc4; --bd1: #0a4233; --bd3: #2a1a66; --color-pit: #0a0a0b; --on-accent: #031210; --fg: #ffffff; --em-style: normal; --em-weight: 700; --h-weight: 700; --h-track: -0.04em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
@@ -65,7 +65,7 @@ html[data-theme='paper'] {
   --fg: #15131d; --color-white: #15131d; --on-accent: #ffffff;
   --bd1: #c4b5fd; --bd3: #a5f3fc;
   --a1: #6d28d9; --a1d: #7c3aed; --a1l: #6d28d9; --a2: #0e7490; --a2l: #0e7490; --a2d: #0891b2;
-  --font-display: "Fraunces Variable", Georgia, serif; --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif; --font-serif: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --em-weight: 400; --h-weight: 500; --h-track: -0.035em;
 }
 html[data-theme='midnight'] {
@@ -73,7 +73,7 @@ html[data-theme='midnight'] {
   --color-ink: #f7f2e8; --color-muted-strong: #d8d2e0; --color-muted: #a49fb8; --color-dim: #76718d;
   --on-accent: #17110a; --bd1: #4c1d95; --bd3: #6b4a1e;
   --a1: #b9a2ff; --a1d: #8b5cf6; --a1l: #d5c8ff; --a2: #e8c488; --a2l: #f3dcb2; --a2d: #a87a3c;
-  --font-display: "Fraunces Variable", Georgia, serif; --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-display: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif; --font-serif: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --h-weight: 400; --h-track: -0.035em; --em-weight: 400;
 }
 html[data-theme='midnight'] .btn-primary, html[data-theme='midnight'] .btn-primary:hover { background: linear-gradient(135deg, #f6e3bd, #dfb36c); color: #17110a; }
@@ -86,7 +86,7 @@ html[data-theme='cobalt'] {
   --color-ink: #ffffff; --color-muted-strong: #dde4ff; --color-muted: #aebaec; --color-dim: #8392cf;
   --on-accent: #0a1c66; --bd1: #2563eb; --bd3: #4f46e5;
   --a1: #ffd60a; --a1d: #ffb703; --a1l: #ffe566; --a2: #fb8500; --a2l: #ffb86b; --a2d: #e85d04;
-  --font-sans: "Sora Variable", ui-sans-serif, system-ui, sans-serif; --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif; --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-sans: "Sora Variable", ui-sans-serif, system-ui, sans-serif; --font-display: "Sora Variable", ui-sans-serif, system-ui, sans-serif; --font-serif: "Bricolage Grotesque Variable", "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --h-weight: 600; --h-track: -0.05em;
 }
 html[data-theme='forest'] {
