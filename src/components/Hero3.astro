@@ -1,9 +1,9 @@
 ---
 /**
- * Homepage opening screen. A very large headline whose words rise into place, with a
- * loose stack of live cards beside it (a test run ticking through its checks, the next
- * batch counting down, a featured course) that floats and leans towards the pointer.
- * Every figure comes from site data. Reduced motion: everything is simply in place.
+ * Homepage opening screen. One ribbon of light in the logo's green and violet flows
+ * through the screen in 3D, then draws itself into the QA mark (the sweep, the Q, its
+ * tail, the A), holds, and lets go again. The words sit beside it.
+ * Every figure comes from site data. Reduced motion: the finished mark, standing still.
  */
 import { getCollection } from 'astro:content';
 import Logo from './Logo.astro';
@@ -16,200 +16,140 @@ const words = ['Become', 'a', '*job-ready*', 'QA', 'engineer.'];
 const checks = ['signs in with a valid user', 'adds an item to the cart', 'applies a coupon once', 'pays and sees the order'];
 ---
 <section class="h3" data-hero3 aria-label="Introduction">
-  <div class="h3-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="h3-stage" aria-hidden="true">
-      <canvas class="h3-cv"></canvas>
-      <p class="h3-say"><i></i><span data-h3-say>Every app ships with bugs</span></p>
-    </div>
+  <div class="h3-mesh" aria-hidden="true"><i></i><i></i></div>
+  <canvas class="h3-cv" aria-hidden="true"></canvas>
   <div class="container-x h3-grid">
     <div class="h3-copy">
       {next ? <a href="/batches" class="eyebrow h3-in" style="--d:0" data-starts={next.starts}>Next live batch starts {day(next.starts)}</a> : <span class="eyebrow h3-in" style="--d:0">Live QA and SDET training</span>}
-      <h1 class="h3-title" aria-label="Become a job-ready QA engineer.">
-        <span class="h3-l" style="--dir:-1" aria-hidden="true">{['Become', 'a', 'job-ready'].map((w, i) => <span class="h3-w"><span style={`--d:${i + 1}`}>{w}</span></span>)}</span>
-        <span class="h3-l" style="--dir:1" aria-hidden="true"><span class="h3-w h3-mk"><span style="--d:4"><Logo size={100} wordmark={false} class="h3-qa" /></span></span><span class="h3-w"><span style="--d:5">engineer.</span></span></span>
+      <h1 class="h3-title" aria-label="Become the QA engineer who works with AI.">
+        {['Become', 'the', 'QA', 'engineer', 'who', 'works', 'with', 'AI.'].map((w, i) => <span class="h3-w" aria-hidden="true"><span style={`--d:${i + 1}`}>{w}</span></span>)}
       </h1>
-      <p class="h3-sub h3-in" style="--d:7">Finish with a working automation framework on your GitHub, interview practice behind you, and the confidence to explain every line of it. Taught live by a Quality Engineering Architect with 9+ years in enterprise automation.</p>
-      <div class="h3-in mt-8 flex flex-col gap-3 sm:flex-row" style="--d:8">
+      <p class="h3-sub h3-in" style="--d:9">Live classes that take you from manual testing to Playwright automation and AI agents. You build a real framework on your own GitHub, and you learn to explain every line of it in an interview.</p>
+      <div class="h3-in h3-btns" style="--d:10">
         <a href="/courses" class="btn-primary">Explore live courses</a>
         <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Book a free demo class</a>
       </div>
-      <ul class="h3-facts h3-in" style="--d:9">
+      <ul class="h3-facts h3-in" style="--d:11">
         <li><b data-roll>3,000+</b><span>testers trained</span></li>
         <li><b data-roll>{courses.length}</b><span>live courses</span></li>
-        <li><b data-roll>9+ yrs</b><span>enterprise automation</span></li>
+        <li><b data-roll>9+ yrs</b><span>in enterprise automation</span></li>
       </ul>
     </div>
-
-
   </div>
   <a href="#after-hero" class="h3-cue" aria-label="Scroll to the next section"><i></i></a>
 </section>
 <span id="after-hero"></span>
 <style>
-  .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; --tx: 0; --ty: 0; }
-  @media (max-width: 640px) { .h3-l { white-space: normal; } .h3-title { font-size: 15.5vw; } }
-  .h3-grid { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; }
-  .h3-copy { display: grid; justify-items: center; opacity: calc(1 - var(--sc, 0) * 1.4); }
-  /* Slow colour mesh behind the headline */
-  .h3-mesh { position: absolute; inset: -10% -10% 0; filter: blur(90px); opacity: .1; pointer-events: none; }
-  .h3-mesh i { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
-  .h3-mesh i:nth-child(1) { width: 44vw; height: 44vw; left: 2%; top: -12%; background: var(--a1d); animation: h3-drift 18s ease-in-out infinite alternate; }
-  .h3-mesh i:nth-child(2) { width: 36vw; height: 36vw; right: 4%; top: 18%; background: var(--a2); opacity: .7; animation: h3-drift 22s ease-in-out infinite alternate-reverse; }
-  .h3-mesh i:nth-child(3) { width: 30vw; height: 30vw; left: 38%; bottom: -18%; background: var(--a1); opacity: .5; animation: h3-drift 26s ease-in-out infinite alternate; }
-  @keyframes h3-drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
-  .h3-title { margin-top: 22px; font-family: var(--font-sans); font-weight: 650; font-size: clamp(2.6rem, 9.6vw, 10rem); line-height: .9; letter-spacing: -.065em; color: var(--color-ink); }
-  .h3-l { display: block; white-space: nowrap; transform: translateX(calc(var(--sc, 0) * var(--dir) * 16vw)); will-change: transform; }
-  .h3-mk { perspective: 600px; overflow: visible; }
-  .h3-mk > span { transform-style: preserve-3d; }
-  .h3 :global(.h3-qa) { font-size: 1em !important; display: inline-block; pointer-events: none; animation: h3-rock 7s ease-in-out infinite; transform: rotateY(calc(var(--tx, 0) * 26deg + var(--sc, 0) * 180deg)) rotateX(calc(var(--ty, 0) * -16deg)); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
-  .h3 :global(.h3-qa svg) { height: .8em; width: auto; margin: 0 .08em -.02em 0 !important; display: block; }
-  @keyframes h3-rock { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -.04em; rotate: 2deg; } }
-  .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .16em .2em 0; margin: 0 -.02em -.1em 0; }
-  .h3-w > span { display: inline-block; transform: translateY(110%) rotate(6deg); transform-origin: 0 100%; animation: h3-rise .95s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 90ms + 120ms); }
-  .h3-w .serif-em { font-size: 1.06em; padding-right: .22em; margin-right: -.12em; }
+  .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; }
+  .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: scale(calc(1 + var(--sc, 0) * .35)); opacity: calc(1 - var(--sc, 0) * .8); }
+  .h3-mesh { position: absolute; inset: 0; filter: blur(100px); opacity: .16; pointer-events: none; }
+  .h3-mesh i { position: absolute; border-radius: 50%; width: 34vw; height: 34vw; top: 18%; }
+  .h3-mesh i:nth-child(1) { left: 44%; background: var(--a1); animation: h3-drift 16s ease-in-out infinite alternate; }
+  .h3-mesh i:nth-child(2) { left: 66%; background: var(--a2); animation: h3-drift 20s ease-in-out infinite alternate-reverse; }
+  @keyframes h3-drift { to { transform: translate(5vw, 6vh) scale(1.15); } }
+  .h3-grid { position: relative; z-index: 1; }
+  .h3-copy { display: grid; justify-items: start; max-width: min(44%, 580px); opacity: calc(1 - var(--sc, 0) * 1.4); }
+  .h3-title { margin-top: 22px; font-family: var(--font-sans); font-weight: 650 !important; font-size: clamp(2.5rem, 4.9vw, 4.9rem); line-height: .98; letter-spacing: -.055em; color: var(--color-ink); }
+  .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .22em .16em 0; margin: 0 0 -.12em 0; }
+  .h3-w > span { display: inline-block; transform: translateY(110%) rotate(5deg); transform-origin: 0 100%; animation: h3-rise .95s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }
   @keyframes h3-rise { to { transform: none; } }
-  .h3-in { opacity: 0; transform: translateY(18px); animation: h3-in .8s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 90ms + 120ms); }
+  .h3-in { opacity: 0; transform: translateY(18px); animation: h3-in .8s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }
   @keyframes h3-in { to { opacity: 1; transform: none; } }
-  .h3-sub { margin-top: 28px; max-width: 38rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.6; color: var(--color-muted-strong); }
-  .h3-facts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 22px 0 0; justify-content: center; }
-  .h3-facts b { display: block; font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; letter-spacing: -.04em; color: var(--color-ink); }
+  .h3-sub { margin-top: 24px; max-width: 33rem; font-size: clamp(1rem, 1.25vw, 1.15rem); line-height: 1.6; color: var(--color-muted-strong); }
+  .h3-btns { margin-top: 30px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .h3-facts { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 0; }
+  .h3-facts b { display: block; font-family: var(--font-display); font-size: 1.6rem; font-weight: 600; letter-spacing: -.04em; color: var(--color-ink); }
   .h3-facts span { font-size: 13px; color: var(--color-muted); }
-  /* The stage: cards in 3D that lean with the pointer */
-  .h3-stage { position: absolute; inset: 0; opacity: .5; transform: scale(calc(1 + var(--sc, 0) * .9)); pointer-events: none; }
-  .h3-card { position: absolute; padding: 18px 20px; border-radius: 22px; color: var(--color-ink); background: linear-gradient(160deg, color-mix(in srgb, var(--fg) 9%, transparent), color-mix(in srgb, var(--fg) 2%, transparent)), color-mix(in srgb, var(--color-surface) 86%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--a1d) 70%, transparent), 0 18px 40px -24px rgb(0 0 0 / .5);
-    transform: translate3d(calc(var(--tx) * var(--fx) * 22px), calc(var(--ty) * 16px), var(--z)) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 9deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); animation: h3-pop 1s cubic-bezier(.16, 1, .3, 1) both, h3-float 6s ease-in-out infinite; }
-  .h3-run { left: -9%; bottom: 26px; width: min(290px, 70%); animation-delay: .5s, 0s; }
-  .h3-batch { right: -5%; top: 6px; width: 196px; animation-delay: .7s, -2.2s; animation-duration: 1s, 7.5s; }
-  .h3-course { left: 4%; bottom: 44px; width: 240px; animation-delay: .9s, -4.1s; animation-duration: 1s, 8.5s; }
-  @keyframes h3-pop { from { opacity: 0; scale: .8; } }
-  @keyframes h3-float { 0%, 100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -26px; rotate: 1.4deg; } }
-  .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .h3-say { display: none !important; position: absolute; left: 50%; bottom: -6px; translate: -50% 0; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--color-muted-strong); background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transform: translateZ(80px); }
-  .h3-say i { width: 7px; height: 7px; border-radius: 50%; background: var(--a2); box-shadow: 0 0 12px var(--a2); }
-  .h3-say span { transition: opacity .4s, filter .4s; }
-  .h3-say.sw span { opacity: 0; filter: blur(6px); }
-  .h3-cap { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-muted); }
-  .h3-cap span { margin-left: auto; color: var(--a2l); }
-  .h3-live { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); animation: h3-ping 1.6s ease-out infinite; }
-  @keyframes h3-ping { to { box-shadow: 0 0 0 10px rgb(52 211 153 / 0); } }
-  .h3-run ul { margin-top: 14px; display: grid; gap: 9px; list-style: none; padding: 0; font-size: 14px; }
-  .h3-run li { display: flex; align-items: center; gap: 10px; opacity: .35; animation: h3-check 8s infinite both; animation-delay: calc(var(--i) * 1.4s + 1.4s); }
-  .h3-run li i { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--fg) 30%, transparent); animation: h3-tick 8s infinite both; animation-delay: inherit; }
-  @keyframes h3-check { 0% { opacity: .35; } 6%, 100% { opacity: 1; } }
-  @keyframes h3-tick { 0% { background: transparent; border-color: #fbbf24; } 12%, 100% { background: #34d399; border-color: #34d399; box-shadow: 0 0 12px rgb(52 211 153 / .7); } }
-  .h3-bar { margin-top: 16px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--fg) 10%, transparent); overflow: hidden; }
-  .h3-bar i { display: block; height: 100%; width: 100%; transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); animation: h3-fill 8s linear infinite; }
-  @keyframes h3-fill { 0% { transform: scaleX(0); } 85%, 100% { transform: scaleX(1); } }
-  .h3-res { margin-top: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
-  .h3-res b { color: #34d399; }
-  .h3-big { margin-top: 8px; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; letter-spacing: -.03em; }
-  .h3-cd { margin-top: 10px; display: flex; gap: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--color-muted); }
-  .h3-cd b { display: block; font-size: 17px; font-weight: 500; color: var(--color-ink); font-variant-numeric: tabular-nums; }
-  .h3-ct { margin-top: 8px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1.15; }
-  .h3-price { margin-top: 10px; display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--on-accent); background: linear-gradient(135deg, var(--a1), var(--a2)); }
-  .h3-ring { position: absolute; left: 50%; top: 50%; width: 380px; height: 380px; margin: -190px 0 0 -190px; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--fg) 18%, transparent); animation: h3-spin 40s linear infinite; transform: translateZ(-40px); }
-  .h3-ring::before { content: ''; position: absolute; left: 50%; top: -6px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--a2); box-shadow: 0 0 18px var(--a2); }
-  @keyframes h3-spin { to { rotate: 360deg; } }
   .h3-cue { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 26px; height: 42px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); }
   .h3-cue i { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--a2); animation: h3-cue 1.8s ease-in-out infinite; }
   @keyframes h3-cue { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 16px; } }
-  @media (max-width: 1023px) { .h3 { padding-top: 28px; }  .h3-run { left: 0; bottom: 34px; width: 250px; } .h3-batch { right: 0; width: 176px; } .h3-cue { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-l, .h3-stage { transform: none; } .h3-run li { opacity: 1; } .h3-run li i { background: #34d399; border-color: #34d399; } }
+  /* Below 900px the mark sits under the words instead of beside them. */
+  @media (max-width: 899px) { .h3 { align-items: start; padding: calc(58vw + 12px) 0 40px; } .h3-copy { max-width: 36rem; } .h3-cue { display: none; } .h3-mesh i { top: 0; width: 60vw; height: 60vw; } .h3-mesh i:nth-child(1) { left: 0; } .h3-mesh i:nth-child(2) { left: 40%; } }
+  @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-cv { transform: none; } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-hero3]').forEach((hero) => {
-    const stage = hero.querySelector<HTMLElement>('.h3-stage');
-    if (!stage) return;
+    const cv = hero.querySelector<HTMLCanvasElement>('.h3-cv');
+    const x = cv?.getContext('2d');
+    if (!cv || !x) return;
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let tmx = 0, tmy = 0;
-    // Scroll drives the opening: the two lines slide apart, the mark turns, the particles swell.
     if (!RM) { const sc = () => hero.style.setProperty('--sc', Math.max(0, Math.min(1, scrollY / (hero.offsetHeight * .8))).toFixed(3)); addEventListener('scroll', sc, { passive: true }); sc(); }
-    if (matchMedia('(pointer: fine)').matches && !RM) {
-      hero.addEventListener('pointermove', (e) => {
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-        hero.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
-        const c = cv.getBoundingClientRect();
-        tmx = ((e.clientX - c.left) / c.width) * 2 - 1; tmy = -(((e.clientY - c.top) / c.height) * 2 - 1);
-      }, { passive: true });
-      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--tx', '0'); hero.style.setProperty('--ty', '0'); tmx = 9; tmy = 9; });
-    }
 
-    // Particles: thousands of points that reshape themselves (globe, bug, code, tick, ring)
-    // every few seconds, glow where they overlap and scatter away from the pointer.
-    const cv = stage.querySelector<HTMLCanvasElement>('.h3-cv')!;
-    const say = stage.querySelector<HTMLElement>('.h3-say')!, sayT = say.querySelector<HTMLElement>('[data-h3-say]')!;
-    const gl = cv.getContext('webgl', { antialias: true, premultipliedAlpha: false });
-    if (!gl) { cv.remove(); return; }
-    const N = innerWidth < 700 ? 5000 : 11000;
-    const fromCanvas = (draw: (x: CanvasRenderingContext2D) => void) => {
-      const W = 400, H = 400, c = document.createElement('canvas'); c.width = W; c.height = H;
-      const x = c.getContext('2d')!; x.fillStyle = '#000'; x.strokeStyle = '#000'; draw(x);
-      const d = x.getImageData(0, 0, W, H).data, pts: number[][] = [];
-      for (let y = 0; y < H; y += 2) for (let i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 128) pts.push([(i / W - .5) * 2, -(y / H - .5) * 2]);
-      const o = new Float32Array(N * 3);
-      for (let k = 0; k < N; k++) { const p = pts[(Math.random() * pts.length) | 0] || [0, 0]; o[k * 3] = p[0] + (Math.random() - .5) * .012; o[k * 3 + 1] = p[1] + (Math.random() - .5) * .012; o[k * 3 + 2] = (Math.random() - .5) * .22; }
-      return o;
-    };
-    const sphere = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, r = .8 * (k % 9 === 0 ? 1.12 + Math.random() * .1 : .96 + Math.random() * .04), q = Math.sqrt(1 - u * u); o[k * 3] = r * q * Math.cos(t); o[k * 3 + 1] = r * u; o[k * 3 + 2] = r * q * Math.sin(t); } return o; };
-    const torus = () => { const o = new Float32Array(N * 3); for (let k = 0; k < N; k++) { const a = Math.random() * Math.PI * 2, b = Math.random() * Math.PI * 2, R = .64, r = .17 * Math.sqrt(Math.random()); o[k * 3] = (R + r * Math.cos(b)) * Math.cos(a); o[k * 3 + 1] = (R + r * Math.cos(b)) * Math.sin(a) * .95; o[k * 3 + 2] = r * Math.sin(b); } return o; };
-    const bug = fromCanvas((x) => { x.lineWidth = 14; x.lineCap = 'round'; x.beginPath(); x.ellipse(200, 225, 78, 110, 0, 0, 7); x.fill(); x.beginPath(); x.arc(200, 110, 48, 0, 7); x.fill();
-      [[140, 180, 60, 140], [130, 230, 48, 230], [140, 280, 60, 330], [260, 180, 340, 140], [270, 230, 352, 230], [260, 280, 340, 330], [180, 75, 150, 25], [220, 75, 250, 25]].forEach((l) => { x.beginPath(); x.moveTo(l[0], l[1]); x.lineTo(l[2], l[3]); x.stroke(); }); });
-    const code = fromCanvas((x) => { x.font = '700 230px Arial'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('</>', 200, 210); });
-    const check = fromCanvas((x) => { x.lineWidth = 58; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(80, 210); x.lineTo(165, 295); x.lineTo(325, 110); x.stroke(); });
-    const SH = [sphere(), bug, code, check, torus()];
-    const SAY = ['Software runs the world', 'Every app ships with bugs', 'We teach you to automate the hunt', 'Your tests pass, and you can explain why', 'Then the offer comes around'];
-    const acc = new Float32Array(N), rnd = new Float32Array(N);
-    for (let k = 0; k < N; k++) { acc[k] = Math.random() < .3 ? 1 : 0; rnd[k] = Math.random(); }
-    const vs = `attribute vec3 a;attribute vec3 b;attribute float c;attribute float r;uniform float u;uniform float t;uniform vec2 m;uniform vec2 rot;uniform float asp;uniform float ps;varying float vc;varying float va;varying float vk;
-void main(){vk=step(.5,fract(r*7.));float d=clamp((u-r*.35)/.65,0.,1.);d=d*d*(3.-2.*d);vec3 p=mix(a,b,d);float s=sin(d*3.14159);float an=s*2.4*(r-.5);p.xy=mat2(cos(an),-sin(an),sin(an),cos(an))*p.xy;p+=s*.28*vec3(sin(r*40.),cos(r*31.),sin(r*17.));p+=.016*vec3(sin(t*.8+r*50.),cos(t*.7+r*40.),sin(t*.6+r*30.));
-float cy=cos(rot.x),sy=sin(rot.x);p=vec3(p.x*cy+p.z*sy,p.y,-p.x*sy+p.z*cy);float cx=cos(rot.y),sx=sin(rot.y);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
-float z=2.6-p.z;vec2 sp=p.xy/z*2.5;if(asp>1.){sp.x/=asp;}else{sp.y*=asp;}vec2 q=sp-m;float dl=length(q);sp+=normalize(q+1e-4)*.16*exp(-dl*dl*26.);
-gl_Position=vec4(sp,0.,1.);float tw=.75+.25*sin(t*2.+r*90.);gl_PointSize=ps*(1.2+c*1.5)*(2.6/z)*tw;vc=c;va=(.5+.5*(1.-(z-1.8)))*tw;}`;
-    const fs = `precision mediump float;uniform vec3 c0;uniform vec3 c1;uniform vec3 c2;uniform float glow;varying float vc;varying float va;varying float vk;void main(){vec2 q=gl_PointCoord-.5;float d=dot(q,q);if(d>.25)discard;float soft=mix(1.,(1.-smoothstep(0.,.25,d)),glow);vec3 col=mix(c0,mix(c1,c2,vk),vc);gl_FragColor=vec4(col,va*soft*mix(1.,.9,glow));}`;
-    const sh = (ty: number, src: string) => { const o = gl.createShader(ty)!; gl.shaderSource(o, src); gl.compileShader(o); return o; };
-    const pr = gl.createProgram()!; gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
-    const buf = (name: string, data: Float32Array, n: number) => { const bb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bb); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); const l = gl.getAttribLocation(pr, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); return bb; };
-    const bA = buf('a', SH[0], 3), bB = buf('b', SH[1], 3); buf('c', acc, 1); buf('r', rnd, 1);
-    const U = (n: string) => gl.getUniformLocation(pr, n);
-    gl.enable(gl.BLEND);
-    const paint = () => {
-      const cs = getComputedStyle(document.documentElement);
-      const hex = (v: string, d: string) => { let h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] as const; };
-      const ink = hex('--color-ink', '#f3f5fb'); const dark = ink[0] + ink[1] + ink[2] > 1.5;
-      gl.uniform3f(U('c0'), ...ink); gl.uniform3f(U('c1'), ...hex('--a1', '#a78bfa')); gl.uniform3f(U('c2'), ...hex('--a2', '#22d3ee'));
-      gl.uniform1f(U('glow'), dark ? 1 : 0);
-      // additive light on dark pages, normal ink on light ones
-      gl.blendFunc(gl.SRC_ALPHA, dark ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
-    };
-    paint(); document.addEventListener('themechange', paint);
-    const uu = U('u'), ut = U('t'), um = U('m'), ur = U('rot'), ua = U('asp'), ups = U('ps');
-    const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; gl.viewport(0, 0, cv.width, cv.height); };
-    size(); addEventListener('resize', size);
-    let vis = true; new IntersectionObserver((e) => (vis = e[0].isIntersecting)).observe(cv);
-    const HOLD = 3400, MORPH = 1900;
-    let i = 0, t0 = performance.now() + 1200, mx = 9, my = 9, ry = 0;
-    const frame = (now: number) => {
-      if (vis && !document.hidden) {
-        let el = now - t0;
-        if (el > HOLD + MORPH) { // the morph finished: the target becomes the resting shape
-          i = (i + 1) % SH.length; t0 = now; el = 0;
-          gl.bindBuffer(gl.ARRAY_BUFFER, bA); gl.bufferData(gl.ARRAY_BUFFER, SH[i], gl.DYNAMIC_DRAW);
-          gl.bindBuffer(gl.ARRAY_BUFFER, bB); gl.bufferData(gl.ARRAY_BUFFER, SH[(i + 1) % SH.length], gl.DYNAMIC_DRAW);
-        }
-        const f = RM ? 0 : Math.max(0, Math.min(1, (el - HOLD) / MORPH));
-        if (f > .45 && say.dataset.i !== String((i + 1) % SH.length)) { say.dataset.i = String((i + 1) % SH.length); say.classList.add('sw'); setTimeout(() => { sayT.textContent = SAY[(i + 1) % SH.length] ?? SAY[0]; say.classList.remove('sw'); }, 380); }
-        mx += (tmx - mx) * .09; my += (tmy - my) * .09; ry += RM ? 0 : .003;
-        const flat = i === 1 || i === 2 || i === 3; // drawn shapes face the viewer, solids keep turning
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform1f(uu, f); gl.uniform1f(ut, now / 1000); gl.uniform2f(um, mx, my);
-        gl.uniform2f(ur, (flat ? Math.sin(now / 2600) * .28 : ry) + (Math.abs(mx) < 2 ? mx * .4 : 0), Math.abs(my) < 2 ? -my * .3 : 0);
-        gl.uniform1f(ua, cv.width / cv.height); gl.uniform1f(ups, (devicePixelRatio || 1) * (innerWidth < 700 ? 1.8 : 2.6));
-        gl.drawArrays(gl.POINTS, 0, N);
+    type V = [number, number, number];
+    const cs = getComputedStyle(document.documentElement);
+    const hex = (v: string, d: string) => { let h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const A1 = hex('--a1', '#3cc596'), A2 = hex('--a2', '#8f76f2');
+
+    // The mark as ONE stroke, in the logo's 1040 x 600 space: the sweep that crosses the A,
+    // into the bottom of the Q, round the Q, out through its tail, up the A and down again.
+    const K: V[] = [[919, 432, .16], [860, 374, .16], [790, 342, .16], [700, 334, .16], [600, 350, .16], [500, 392, .14], [400, 452, .08]];
+    for (let a = 90; a <= 390; a += 30) K.push([297 + 210 * Math.cos(a * Math.PI / 180), 305 + 210 * Math.sin(a * Math.PI / 180), a > 330 ? -.06 : 0]);
+    K.push([470, 498, -.12], [506, 566, -.14], [566, 540, -.14], [612, 430, -.12], [656, 290, -.1], [694, 140, -.1], [716, 62, -.1], [742, 50, -.1], [768, 78, -.1], [808, 170, -.1], [874, 312, -.1], [940, 452, -.1], [990, 558, -.1]);
+    const N = 380;
+    const cr = (i: number, f: number): V => { const p = (k: number) => K[Math.max(0, Math.min(K.length - 1, k))]; const a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2); return [0, 1, 2].map((j) => .5 * (2 * b[j] + (c[j] - a[j]) * f + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * f * f + (3 * b[j] - 3 * c[j] + d[j] - a[j]) * f * f * f)) as V; };
+    const fine: V[] = []; for (let i = 0; i < K.length - 1; i++) for (let j = 0; j < 24; j++) fine.push(cr(i, j / 24)); fine.push(K[K.length - 1]);
+    const len = [0]; for (let i = 1; i < fine.length; i++) len.push(len[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1]));
+    const LOGO: V[] = [], HUE: number[] = [];
+    for (let i = 0, k = 0; i <= N; i++) { const d = (i / N) * len[len.length - 1]; while (k < fine.length - 2 && len[k + 1] < d) k++; const f = (d - len[k]) / (len[k + 1] - len[k] || 1), a = fine[k], b = fine[k + 1]; const lx = a[0] + (b[0] - a[0]) * f, ly = a[1] + (b[1] - a[1]) * f; LOGO.push([(lx - 520) / 416, (ly - 300) / 416, a[2] + (b[2] - a[2]) * f]); HUE.push(Math.max(0, Math.min(1, (lx - 330) / 420))); }
+    const flow = (u: number, t: number): V => [Math.sin(u + t * .25) * .9 + Math.sin(2 * u + t * .15) * .26, Math.cos(2 * u + t * .2) * .42 + Math.sin(3 * u + t * .3) * .2, Math.cos(3 * u + t * .22) * .55];
+    const ease = (v: number) => { v = Math.max(0, Math.min(1, v)); return v * v * v * (v * (v * 6 - 15) + 10); };
+
+    let W = 0, H = 0, rx = 0, ry = 0, px = 0, py = 0, over = false, live = true;
+    const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; x.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); addEventListener('resize', () => { fit(); if (RM) draw(0, 1); });
+    if (matchMedia('(pointer: fine)').matches && !RM) {
+      hero.addEventListener('pointermove', (e) => { const r = hero.getBoundingClientRect(); px = (e.clientX - r.left) / r.width - .5; py = (e.clientY - r.top) / r.height - .5; over = true; }, { passive: true });
+      hero.addEventListener('pointerleave', () => { over = false; });
+    }
+    const P: V[] = new Array(N + 2), E: { a: number[]; b: number[]; z: number; nz: number }[] = new Array(N + 1), order = Array.from({ length: N }, (_, i) => i);
+    const draw = (t: number, m: number) => {
+      const wide = W >= 900, cx = wide ? W * .715 : W * .5, cy = wide ? H * .47 : W * .3 + 6, S = wide ? Math.min(W * .19, H * .58) : W * .36;
+      // Loose it turns freely; as the mark the turn settles to a gentle sway.
+      const trx = (over ? py * .5 : 0), tryy = (over ? px * .7 : Math.sin(t * .45) * (.3 - .14 * m));
+      rx += (trx - rx) * .05; ry += (tryy - ry) * .05;
+      const cX = Math.cos(rx), sX = Math.sin(rx), cY = Math.cos(ry), sY = Math.sin(ry);
+      const rot = (p: number[]) => { const X = p[0] * cY - p[2] * sY, Z = p[0] * sY + p[2] * cY; return [X, p[1] * cX - Z * sX, p[1] * sX + Z * cX]; };
+      const pr = (p: number[]) => { const k = 1 / (1 - p[2] * .28); return [cx + p[0] * S * k, cy + p[1] * S * k]; };
+      const mu = (i: number) => ease(m * 1.7 - (i / N) * .7);
+      for (let i = 0; i <= N + 1; i++) { const j = Math.min(N, i), q = mu(j), f = flow((i / N) * 6.2832, t), l = LOGO[j]; const ex = i > N ? 1 : 0; P[i] = [f[0] + (l[0] - f[0]) * q, f[1] + (l[1] - f[1]) * q, f[2] + (l[2] - f[2]) * q + ex * 0]; if (ex) { const a = P[N - 1], b = P[N]; P[i] = [2 * b[0] - a[0], 2 * b[1] - a[1], 2 * b[2] - a[2]]; } }
+      const sweep = ((t * .28) % 1.6) * 2.9 - 1.6;
+      for (let i = 0; i <= N; i++) {
+        const p = P[i], n = P[i + 1], q = mu(i), u = (i / N) * 6.2832;
+        let T = [n[0] - p[0], n[1] - p[1], n[2] - p[2]]; let l = Math.hypot(T[0], T[1], T[2]) || 1; T = T.map((v) => v / l);
+        let Nn = [T[1], -T[0], 0]; l = Math.hypot(Nn[0], Nn[1]) || 1; Nn = Nn.map((v) => v / l);
+        const B = [T[1] * Nn[2] - T[2] * Nn[1], T[2] * Nn[0] - T[0] * Nn[2], T[0] * Nn[1] - T[1] * Nn[0]];
+        const a = (1 - q) * (u * 1.5 + t * .5) + q * .32 * Math.sin(u * 2.2 - t * 1.1), ca = Math.cos(a), sa = Math.sin(a);
+        const taper = Math.min(1, i / 14, (N - i) / 14), w = ((.17 + .05 * Math.sin(u * 2 + t)) * (1 - q) + .118 * q) * (.35 + .65 * taper);
+        const Wv = [0, 1, 2].map((j) => (Nn[j] * ca + B[j] * sa) * w);
+        const nr = rot([Wv[1] * T[2] - Wv[2] * T[1], Wv[2] * T[0] - Wv[0] * T[2], Wv[0] * T[1] - Wv[1] * T[0]]);
+        const A = rot([p[0] + Wv[0], p[1] + Wv[1], p[2] + Wv[2]]), Bp = rot([p[0] - Wv[0], p[1] - Wv[1], p[2] - Wv[2]]);
+        E[i] = { a: pr(A), b: pr(Bp), z: (A[2] + Bp[2]) / 2, nz: nr[2] / (Math.hypot(nr[0], nr[1], nr[2]) || 1) };
       }
-      if (!RM) requestAnimationFrame(frame);
+      order.sort((i, j) => E[i].z - E[j].z);
+      x.clearRect(0, 0, W, H);
+      for (const i of order) {
+        const e = E[i], f = E[i + 1], q = mu(i), g = HUE[i];
+        const front = e.nz > 0, lit = front ? .5 + .5 * e.nz : .15 + .28 * -e.nz, depth = .6 + .4 * Math.min(1, Math.max(0, (e.z + 1) / 1.6));
+        // A soft band of light crosses the finished mark from left to right.
+        const sheen = front ? q * .5 * Math.exp(-(((LOGO[i][0] - sweep) / .16) ** 2)) : 0;
+        const k = lit * depth * 1.12;
+        const col = 'rgb(' + [0, 1, 2].map((j) => Math.min(255, Math.round((A1[j] + (A2[j] - A1[j]) * g) * k + 255 * sheen))).join(',') + ')';
+        x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(e.a[0], e.a[1]); x.lineTo(f.a[0], f.a[1]); x.lineTo(f.b[0], f.b[1]); x.lineTo(e.b[0], e.b[1]); x.closePath(); x.fill(); x.stroke();
+      }
     };
-    sayT.textContent = SAY[0]; say.dataset.i = '0';
+    if (RM) { draw(0, 1); return; }
+    new IntersectionObserver((es) => { live = es[0].isIntersecting; }).observe(hero);
+    // 15 second loop: draw the mark, hold it, let it go, flow free.
+    let t0 = 0;
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      if (!live || document.hidden) return;
+      if (!t0) t0 = now;
+      const t = (now - t0) / 1000, c = t % 15;
+      const m = c < .6 ? 0 : c < 3.4 ? (c - .6) / 2.8 : c < 10 ? 1 : c < 12.4 ? 1 - (c - 10) / 2.4 : 0;
+      draw(t, m);
+    };
     requestAnimationFrame(frame);
   });
 </script>
