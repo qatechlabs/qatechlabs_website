@@ -34,16 +34,16 @@ const wa = whatsappLink('Hi Karthik, I would like to discuss training for my QA 
 <style>
   .ft { display: grid; gap: 12px; list-style: none; padding: 0; }
   .ft-row { display: grid; grid-template-columns: minmax(0, 5fr) 70px minmax(0, 6fr) auto; gap: 18px; align-items: center; padding: 18px 22px; border-radius: 20px; background: rgb(255 255 255 / .035); border: 1px solid rgb(255 255 255 / .09); transition: background .3s, border-color .3s, transform .3s; }
-  .ft-row:hover { background: rgb(255 255 255 / .06); border-color: rgb(167 139 250 / .5); transform: translateX(4px); }
+  .ft-row:hover { background: rgb(255 255 255 / .06); border-color: color-mix(in srgb, var(--a1) 50%, transparent); transform: translateX(4px); }
   .ft-pain, .ft-fix { display: flex; gap: 12px; align-items: baseline; font-size: 1.02rem; line-height: 1.45; }
   .ft-pain { color: var(--color-muted); }
   .ft-pain span { color: #fb7185; font-weight: 700; }
   .ft-fix { color: var(--color-ink); font-weight: 500; }
   .ft-fix span { color: #34d399; font-weight: 700; }
   .ft-arrow { position: relative; height: 2px; border-radius: 2px; background: rgb(255 255 255 / .12); overflow: hidden; }
-  .ft-arrow i { position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, #a78bfa, #22d3ee); animation: ft-flow 2.2s linear infinite; animation-delay: calc(var(--i) * -.5s); }
+  .ft-arrow i { position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--a1), var(--a2)); animation: ft-flow 2.2s linear infinite; animation-delay: calc(var(--i) * -.5s); }
   @keyframes ft-flow { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
-  .ft-link { white-space: nowrap; font-size: 13px; font-weight: 600; color: #67e8f9; }
+  .ft-link { white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--a2l); }
   @media (max-width: 900px) { .ft-row { grid-template-columns: 1fr; gap: 10px; } .ft-arrow { display: none; } }
   @media (prefers-reduced-motion: reduce) { .ft-arrow i { animation: none; width: 100%; } }
 </style>

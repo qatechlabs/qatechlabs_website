@@ -56,16 +56,16 @@ const faqs = [
   .fq-q { position: relative; display: flex; gap: 14px; align-items: baseline; text-align: left; padding: 11px 16px; border-radius: 14px; font-size: 15px; font-weight: 500; color: var(--color-muted); transition: color .25s, background .25s; overflow: hidden; }
   .fq-q:hover { color: var(--color-ink); background: rgb(255 255 255 / .04); }
   .fq-q[aria-selected='true'] { color: var(--color-ink); background: rgb(255 255 255 / .06); }
-  .fq-n { font-family: var(--font-mono); font-size: 11px; color: #a78bfa; }
-  .fq-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, #a78bfa, #22d3ee); }
+  .fq-n { font-family: var(--font-mono); font-size: 11px; color: var(--a1); }
+  .fq-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); }
   .fq.auto .fq-q[aria-selected='true'] .fq-bar { animation: fq-fill var(--fq-t, 7s) linear forwards; }
   .fq.auto.hold .fq-q[aria-selected='true'] .fq-bar { animation-play-state: paused; }
   @keyframes fq-fill { to { transform: scaleX(1); } }
   .fq-panel { display: flex; flex-direction: column; padding: 34px 36px; }
-  .fq-mark { font-family: var(--font-serif); font-style: italic; font-size: 5rem; line-height: .6; color: transparent; background: linear-gradient(135deg, #a78bfa, #22d3ee); -webkit-background-clip: text; background-clip: text; }
+  .fq-mark { font-family: var(--font-serif); font-style: italic; font-size: 5rem; line-height: .6; color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; }
   .fq-title { margin-top: 6px; font-size: 1.45rem; font-weight: 600; letter-spacing: -.02em; color: var(--color-ink); text-wrap: balance; }
   .fq-a { margin-top: 14px; flex: 1; font-size: 1.02rem; line-height: 1.65; color: var(--color-muted-strong, #c9cfe0); }
-  .fq-more { margin-top: 22px; font-size: 14px; font-weight: 600; color: #67e8f9; }
+  .fq-more { margin-top: 22px; font-size: 14px; font-weight: 600; color: var(--a2l); }
   .fq-panel.swap .fq-title, .fq-panel.swap .fq-a { animation: fq-in .45s cubic-bezier(.2, .8, .2, 1) both; }
   .fq-panel.swap .fq-a { animation-delay: .06s; }
   @keyframes fq-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }

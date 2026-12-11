@@ -184,16 +184,16 @@ const jsonLd = [
         </div>
         <svg class="walk-svg mx-auto w-full max-w-md" viewBox="0 0 440 600" role="img" aria-label="Diagram: six steps building up to a release owned by a person">
           <defs>
-            <linearGradient id="wg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#a78bfa" /><stop offset="1" stop-color="#a78bfa" /></linearGradient>
+            <linearGradient id="wg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--a1)" /><stop offset="1" style="stop-color:var(--a1)" /></linearGradient>
           </defs>
           {scenes.map((sc, i) => {
             const y = 512 - i * 82;
             return (
               <g>
-                <line class="walk-line" data-i={i} x1="220" y1={y} x2="220" y2={y - 26} stroke="#a78bfa" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                <line class="walk-line" data-i={i} x1="220" y1={y} x2="220" y2={y - 26} style="stroke:var(--a1)" stroke-width="2" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
                 <g class="walk-box" data-i={i}>
-                  <rect x="50" y={y} width="340" height="56" rx="12" fill="#0f1320" stroke="#1c2235" stroke-width="1.5" />
-                  <text x="72" y={y + 24} fill="#a78bfa" font-family="JetBrains Mono, monospace" font-size="11">{String(i + 1).padStart(2, '0')}</text>
+                  <rect x="50" y={y} width="340" height="56" rx="12" style="fill:var(--color-surface)" stroke="#1c2235" stroke-width="1.5" />
+                  <text x="72" y={y + 24} style="fill:var(--a1)" font-family="JetBrains Mono, monospace" font-size="11">{String(i + 1).padStart(2, '0')}</text>
                   <text x="102" y={y + 25} fill="#f3f5fb" font-family="Geist Variable, sans-serif" font-weight="600" font-size="16">{sc.node}</text>
                   <text x="102" y={y + 43} fill="#9a9aaa" font-family="Inter, sans-serif" font-size="12">{sc.sub}</text>
                 </g>
@@ -201,7 +201,7 @@ const jsonLd = [
             );
           })}
           <g id="walk-release">
-            <circle cx="220" cy="42" r="30" fill="#0f1320" stroke="#34d399" stroke-width="2" />
+            <circle cx="220" cy="42" r="30" style="fill:var(--color-surface)" stroke="#34d399" stroke-width="2" />
             <path d="M207 42l9 9 17-18" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
             <text x="262" y="38" fill="#f3f5fb" font-family="Geist Variable, sans-serif" font-weight="600" font-size="15">Release</text>
             <text x="262" y="56" fill="#9a9aaa" font-family="Inter, sans-serif" font-size="12">owned by a person</text>
@@ -360,7 +360,7 @@ const jsonLd = [
   }
   .about .spot-hero::before {
     content: ''; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(42rem circle at var(--spot-x, 70%) var(--spot-y, 30%), rgb(167 139 250 / .16), transparent 55%);
+    background: radial-gradient(42rem circle at var(--spot-x, 70%) var(--spot-y, 30%), color-mix(in srgb, var(--a1) 16%, transparent), transparent 55%);
   }
 
   /* Tilt + magnetic */
@@ -370,14 +370,14 @@ const jsonLd = [
   .about [data-magnetic] { transition: translate .35s var(--calm), background-color .2s, border-color .2s, box-shadow .2s; }
 
   /* Confidence stack */
-  .about .stack-rail::before { content: ''; position: absolute; left: .5rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: linear-gradient(to top, #a78bfa, rgb(167 139 250 / .5), rgb(0 0 0 / .1)); }
+  .about .stack-rail::before { content: ''; position: absolute; left: .5rem; top: .5rem; bottom: .5rem; width: 2px; border-radius: 2px; background: linear-gradient(to top, var(--a1), color-mix(in srgb, var(--a1) 50%, transparent), rgb(0 0 0 / .1)); }
   .about .stack-row { opacity: 0; transform: translateY(10px); transition: opacity .9s var(--calm), transform .9s var(--calm); transition-delay: var(--d); }
   .about #stack.in .stack-row { opacity: 1; transform: none; }
   .about .stack-node { position: absolute; left: -1.625rem; top: 1.1rem; width: .75rem; height: .75rem; border-radius: 9999px; border: 2px solid var(--color-line); background: var(--color-surface); transition: border-color .3s, background-color .3s, box-shadow .3s; }
   .about .stack-card { transition: border-color .3s, background-color .3s; }
   .about .stack-row.done .stack-node { border-color: #34d399; background: rgb(52 211 153 / .25); }
-  .about .stack-row.active .stack-node { border-color: #a78bfa; background: #a78bfa; box-shadow: 0 0 0 5px rgb(167 139 250 / .18); }
-  .about .stack-row.active .stack-card { border-color: rgb(167 139 250 / .8); background: rgb(167 139 250 / .12); }
+  .about .stack-row.active .stack-node { border-color: var(--a1); background: var(--a1); box-shadow: 0 0 0 5px color-mix(in srgb, var(--a1) 18%, transparent); }
+  .about .stack-row.active .stack-card { border-color: color-mix(in srgb, var(--a1) 80%, transparent); background: color-mix(in srgb, var(--a1) 12%, transparent); }
   .about .chip-in { animation: about-rise .5s var(--calm) both; animation-delay: var(--d, 0ms); }
 
   /* Scroll walkthrough */
@@ -390,7 +390,7 @@ const jsonLd = [
   .about .walk-svg { max-height: calc(100dvh - 8rem); }
   .about .walk-box { opacity: 0; transition: opacity .15s linear; }
   .about .walk-box rect { transition: stroke .4s; }
-  .about .walk-box.active rect { stroke: #a78bfa; }
+  .about .walk-box.active rect { stroke: var(--a1); }
   .about #walk-release { opacity: 0; transform-origin: 220px 42px; }
   @media (max-width: 1023px) {
     .about .walk-texts { min-height: 12.5rem; }
@@ -400,9 +400,9 @@ const jsonLd = [
 
   /* Career timeline */
   .about .timeline-track { position: absolute; left: .4rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--color-line); border-radius: 2px; overflow: hidden; }
-  .about .timeline-fill { display: block; width: 100%; height: 100%; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, #a78bfa, #a78bfa); }
+  .about .timeline-fill { display: block; width: 100%; height: 100%; transform-origin: top; transform: scaleY(0); background: linear-gradient(to bottom, var(--a1), var(--a1)); }
   .about .timeline-dot { position: absolute; left: -2rem; top: .45rem; width: .8rem; height: .8rem; border-radius: 9999px; border: 2px solid var(--color-line); background: var(--color-surface-2); transition: border-color .5s, background-color .5s, box-shadow .5s; margin-left: .05rem; }
-  .about .timeline li.in .timeline-dot { border-color: #a78bfa; background: #a78bfa; box-shadow: 0 0 0 5px rgb(167 139 250 / .15); transition-delay: .3s; }
+  .about .timeline li.in .timeline-dot { border-color: var(--a1); background: var(--a1); box-shadow: 0 0 0 5px color-mix(in srgb, var(--a1) 15%, transparent); transition-delay: .3s; }
 
   /* Skill chips pop in when their card appears */
   .about .chip-pop { opacity: 0; transform: scale(.9); transition: opacity .5s var(--calm), transform .5s var(--calm); transition-delay: calc(.25s + var(--d, 0ms)); }

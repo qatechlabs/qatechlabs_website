@@ -1,0 +1,37 @@
+---
+/** Preview only: lets the owner flip between the colour and font directions under review. */
+const themes = [
+  { k: '', n: 'Current', a: '#a78bfa', b: '#22d3ee' },
+  { k: 'lime', n: 'Carbon + Lime', a: '#c6f135', b: '#5eead4' },
+  { k: 'sunset', n: 'Plum + Sunset', a: '#f472b6', b: '#fb923c' },
+  { k: 'mono', n: 'Black + Violet', a: '#f4f4f5', b: '#a78bfa' },
+];
+---
+<script is:inline>
+  (function () { try { var t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('qtl-theme') || 'lime'; if (t && t !== 'current') document.documentElement.dataset.theme = t; } catch (e) { document.documentElement.dataset.theme = 'lime'; } })();
+</script>
+<div class="ts" role="group" aria-label="Design direction (preview only)">
+  <span class="ts-l">Design</span>
+  {themes.map((t) => <button type="button" class="ts-b" data-t={t.k}><i style={`background:linear-gradient(135deg, ${t.a}, ${t.b})`}></i>{t.n}</button>)}
+</div>
+<style>
+  .ts { position: fixed; left: 50%; bottom: 14px; translate: -50% 0; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; background: rgb(10 10 12 / .88); border: 1px solid rgb(255 255 255 / .18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 20px 50px -20px #000; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+  .ts-l { padding: 0 8px 0 12px; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .12em; color: #a1a1aa; }
+  .ts-b { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; padding: 7px 12px 7px 8px; border-radius: 999px; font: 500 12.5px/1 ui-sans-serif, system-ui, sans-serif; color: #d4d4d8; transition: background .2s, color .2s; }
+  .ts-b i { width: 16px; height: 16px; border-radius: 50%; }
+  .ts-b:hover { background: rgb(255 255 255 / .08); }
+  .ts-b[aria-pressed='true'] { background: #fafafa; color: #09090b; }
+  @media (max-width: 640px) { .ts { left: 8px; translate: none; bottom: 70px; } .ts-l { display: none; } .ts-b { padding: 6px 10px 6px 6px; font-size: 11.5px; } }
+  @media print { .ts { display: none; } }
+</style>
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.ts-b')];
+  const mark = () => { const cur = document.documentElement.dataset.theme || ''; btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === cur))); };
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.t!;
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem('qtl-theme', t || 'current'); } catch { /* preview frame without storage */ }
+    mark(); document.dispatchEvent(new Event('themechange'));
+  }));
+  mark();
+</script>

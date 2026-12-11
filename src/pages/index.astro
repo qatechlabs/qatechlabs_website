@@ -225,26 +225,26 @@ const topics = [
 </Base>
 
 <style>
-  .bento-ico, .bento-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; color: #c4b5fd; background: linear-gradient(135deg, rgb(139 92 246 / .28), rgb(34 211 238 / .14)); border: 1px solid rgb(255 255 255 / .1); }
-  .bento-play { border-radius: 50%; color: #fff; background: linear-gradient(135deg, #8b5cf6, #22d3ee); animation: bento-pulse 2.4s ease-out infinite; }
-  @keyframes bento-pulse { 0% { box-shadow: 0 0 0 0 rgb(139 92 246 / .55); } 100% { box-shadow: 0 0 0 22px rgb(139 92 246 / 0); } }
+  .bento-ico, .bento-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; color: var(--a1l); background: linear-gradient(135deg, color-mix(in srgb, var(--a1d) 28%, transparent), color-mix(in srgb, var(--a2) 14%, transparent)); border: 1px solid rgb(255 255 255 / .1); }
+  .bento-play { border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--a1d), var(--a2)); animation: bento-pulse 2.4s ease-out infinite; }
+  @keyframes bento-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--a1d) 55%, transparent); } 100% { box-shadow: 0 0 0 22px color-mix(in srgb, var(--a1d) 0%, transparent); } }
   .bento-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .1); }
-  .bento-cta { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #67e8f9; transition: gap .2s; }
+  .bento-cta { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--a2l); transition: gap .2s; }
   .group:hover .bento-cta { gap: 12px; }
-  .bento-big { font-family: var(--font-display); font-weight: 600; font-size: clamp(4rem, 9vw, 7rem); line-height: .85; letter-spacing: -.06em; color: #fff; filter: drop-shadow(0 0 26px rgb(167 139 250 / .55)); }
+  .bento-big { font-family: var(--font-display); font-weight: 600; font-size: clamp(4rem, 9vw, 7rem); line-height: .85; letter-spacing: -.06em; color: #fff; filter: drop-shadow(0 0 26px color-mix(in srgb, var(--a1) 55%, transparent)); }
   .bento-wave { display: inline-flex; align-items: center; gap: 4px; height: 48px; }
-  .bento-wave i { width: 4px; border-radius: 4px; background: linear-gradient(#a78bfa, #22d3ee); height: 30%; animation: bento-wave 1.2s ease-in-out infinite; }
+  .bento-wave i { width: 4px; border-radius: 4px; background: linear-gradient(var(--a1), var(--a2)); height: 30%; animation: bento-wave 1.2s ease-in-out infinite; }
   .bento-wave i:nth-child(2) { animation-delay: -.2s; } .bento-wave i:nth-child(3) { animation-delay: -.5s; } .bento-wave i:nth-child(4) { animation-delay: -.8s; }
   .bento-wave i:nth-child(5) { animation-delay: -.35s; } .bento-wave i:nth-child(6) { animation-delay: -.65s; } .bento-wave i:nth-child(7) { animation-delay: -.1s; }
   @keyframes bento-wave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
   /* Why section: cards pin and stack on top of each other while scrolling */
   .stack { display: grid; gap: 20px; list-style: none; padding: 0; }
-  .stack-card { padding: 22px 28px 24px; min-height: 250px; background: linear-gradient(160deg, rgb(139 92 246 / .16), rgb(34 211 238 / .05) 60%), rgb(13 16 28 / .96) !important; }
+  .stack-card { padding: 22px 28px 24px; min-height: 250px; background: linear-gradient(160deg, color-mix(in srgb, var(--a1d) 16%, transparent), color-mix(in srgb, var(--a2) 5%, transparent) 60%), color-mix(in srgb, var(--color-surface-2) 96%, transparent) !important; }
   .stack-n { position: absolute !important; right: 24px; top: 14px; font-family: var(--font-serif); font-style: italic; font-size: 2.4rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .22); }
   @media (min-width: 1024px) { .stack { gap: 28px; padding-bottom: 60px; } .stack-card { position: sticky !important; top: calc(104px + var(--i) * 58px); transform: none !important; } }
   /* Trainer photo: slowly turning ring in the logo colours */
-  .halo { position: relative; border-radius: 1.6rem; padding: 3px; overflow: hidden; box-shadow: 0 40px 90px -40px rgb(139 92 246 / .8); }
-  .halo::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, #a78bfa, #22d3ee, transparent 40%, transparent 60%, #a78bfa); animation: halo-spin 7s linear infinite; }
+  .halo { position: relative; border-radius: 1.6rem; padding: 3px; overflow: hidden; box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--a1d) 80%, transparent); }
+  .halo::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, var(--a1), var(--a2), transparent 40%, transparent 60%, var(--a1)); animation: halo-spin 7s linear infinite; }
   .halo :global(img) { position: relative; border-radius: 1.45rem; display: block; }
   @keyframes halo-spin { to { transform: rotate(360deg); } }
 </style>
