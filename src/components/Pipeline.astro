@@ -2,9 +2,9 @@
 /**
  * The learner's route, drawn as a pipeline (the thing a test engineer watches all day).
  * A glowing track crosses the section with five stops. Packets of light travel along it
- * and each stop lights up as one passes. The panel below shows the chosen stop: who you
+ * and each stop lights up as one arrives. The panel below shows the chosen stop: who you
  * become there, what you make, and which live course teaches it. It steps along by
- * itself until the visitor picks a stop. Weeks come from the course pages.
+ * itself in a loop, about eight seconds a stop, and waits while the visitor reads. Weeks come from the course pages.
  * With reduced motion nothing moves; the stops still work as tabs.
  */
 import { getCollection } from 'astro:content';
@@ -85,7 +85,9 @@ const D = 'M-20 170 C 130 60, 230 60, 340 130 S 540 215, 650 120 S 860 30, 960 1
   .pl-stop i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-style: normal; font-size: 13px; font-weight: 650; color: var(--color-muted-strong); background: #0b0b0c; border: 2px solid color-mix(in srgb, var(--fg) 24%, transparent); transition: background .3s, border-color .3s, color .3s, box-shadow .3s, scale .3s; }
   .pl-stop:hover, .pl-stop.lit, .pl-stop[aria-selected='true'] { color: var(--color-ink); }
   .pl-stop.lit i { border-color: var(--a1); box-shadow: 0 0 0 7px color-mix(in srgb, var(--a1) 16%, transparent), 0 0 26px var(--a1); }
-  .pl-stop[aria-selected='true'] i { scale: 1.18; color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 0 8px color-mix(in srgb, var(--a2) 18%, transparent), 0 0 34px color-mix(in srgb, var(--a1) 70%, transparent); }
+  .pl-stop[aria-selected='true'] i { scale: 1.18; color: var(--on-accent); border-color: transparent; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 0 34px color-mix(in srgb, var(--a1) 70%, transparent); }
+  .pl-stop i { position: relative; }
+  .pl-stop[aria-selected='true'] i::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; background: conic-gradient(var(--a1l) calc(var(--t, 0) * 1turn), color-mix(in srgb, var(--fg) 14%, transparent) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
   .pl-stop:focus-visible i { outline: 2px solid var(--a1l); outline-offset: 4px; }
   .pl-beam { position: absolute; left: 0; top: 0; width: 2px; margin-left: -1px; border-radius: 2px; background: linear-gradient(var(--a1), color-mix(in srgb, var(--a2) 80%, transparent)); box-shadow: 0 0 18px 2px color-mix(in srgb, var(--a1) 60%, transparent); transition: left .7s cubic-bezier(.3, .8, .2, 1), top .7s cubic-bezier(.3, .8, .2, 1), height .7s cubic-bezier(.3, .8, .2, 1); pointer-events: none; }
   .pl-beam::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--a2l); box-shadow: 0 0 20px 6px color-mix(in srgb, var(--a2) 70%, transparent); }
@@ -137,49 +139,58 @@ const D = 'M-20 170 C 130 60, 230 60, 340 130 S 540 215, 650 120 S 860 30, 960 1
   @media (prefers-reduced-motion: reduce) { .pl-flow, .pl-panels, .pl-panel * { animation: none !important; } .pl-pk { display: none; } .pl-beam { transition: none; } }
 </style>
 <script>
+  // The route plays by itself in a loop: a light runs to the next stop, the stop's number lights up with a
+  // ring that fills while its panel is on screen, then the light moves on. Hovering or focusing holds it
+  // so the visitor can read; clicking a stop jumps there and the loop carries on from that stop.
   document.querySelectorAll<HTMLElement>('[data-pipeline]').forEach((el) => {
     const path = el.querySelector<SVGPathElement>('.pl-bed')!, stops = [...el.querySelectorAll<HTMLButtonElement>('.pl-stop')], pk = [...el.querySelectorAll<HTMLElement>('.pl-pk')];
-    const len = path.getTotalLength(), at = [.1, .3, .5, .7, .9];
-    const pos = (f: number) => { const p = path.getPointAtLength(len * f); return [p.x / 1200 * el.clientWidth, p.y / 240 * el.clientHeight]; };
-    const place = () => stops.forEach((s, i) => { const p = pos(at[i]); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; });
-    place(); addEventListener('resize', place);
-    let cur = 0, auto = true;
-    const bm = el.querySelector<HTMLElement>('.pl-beam')!, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sec = el.closest('section')!, panels = sec.querySelector<HTMLElement>('.pl-panels')!;
+    const len = path.getTotalLength(), at = [.1, .3, .5, .7, .9], DWELL = 8000, RUN = 1100;
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pos = (f: number) => { const p = path.getPointAtLength(len * Math.max(0, Math.min(1, f))); return [p.x / 1200 * el.clientWidth, p.y / 240 * el.clientHeight]; };
+    const bm = el.querySelector<HTMLElement>('.pl-beam')!;
+    let cur = 0, from = at[0], t0 = performance.now(), held = 0, hold = false, live = false, sc = 0;
+    const place = () => { stops.forEach((s, i) => { const p = pos(at[i]); s.style.left = p[0] + 'px'; s.style.top = p[1] + 'px'; }); beam(); };
     const beam = () => { const p = pos(at[cur]); bm.style.left = p[0] + 'px'; bm.style.top = p[1] + 44 + 'px'; bm.style.height = Math.max(0, el.clientHeight + 26 - p[1] - 44) + 'px'; };
-    let sc = 0;
     const scramble = (i: number) => { // the role name decodes itself, left to right
       const h = document.querySelector<HTMLElement>(`#pl-p${i} h3`); if (!h || RM) return;
-      const t = h.dataset.role!, id = ++sc, t0 = performance.now(), G = 'ABCDEFGHJKLMNPRSTUVWXYZ';
-      const f = (now: number) => { if (id !== sc) { h.textContent = t; return; } const k = (now - t0) / 650, n = Math.floor(k * t.length); h.textContent = k >= 1 ? t : t.slice(0, n) + [...t.slice(n)].map((c) => (c === ' ' || c === '-' ? c : G[(Math.random() * G.length) | 0])).join(''); if (k < 1) requestAnimationFrame(f); };
+      const t = h.dataset.role!, id = ++sc, s0 = performance.now(), G = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+      const f = (now: number) => { if (id !== sc) { h.textContent = t; return; } const k = (now - s0) / 650, n = Math.floor(k * t.length); h.textContent = k >= 1 ? t : t.slice(0, n) + [...t.slice(n)].map((c) => (c === ' ' || c === '-' ? c : G[(Math.random() * G.length) | 0])).join(''); if (k < 1) requestAnimationFrame(f); };
       requestAnimationFrame(f);
     };
     const pick = (i: number, focus = false) => {
-      cur = (i + stops.length) % stops.length;
-      stops.forEach((s, k) => { const on = k === cur; s.setAttribute('aria-selected', String(on)); s.tabIndex = on ? 0 : -1; const p = document.getElementById(s.getAttribute('aria-controls')!); if (p) p.hidden = !on; });
+      from = at[cur]; cur = (i + stops.length) % stops.length; t0 = performance.now(); held = 0;
+      stops.forEach((s, k) => { const on = k === cur; s.setAttribute('aria-selected', String(on)); s.tabIndex = on ? 0 : -1; s.style.setProperty('--t', '0'); const p = document.getElementById(s.getAttribute('aria-controls')!); if (p) p.hidden = !on; });
       if (focus) stops[cur].focus();
       beam(); scramble(cur);
     };
+    place(); addEventListener('resize', place);
     stops.forEach((s, i) => {
-      s.addEventListener('click', () => { auto = false; pick(i); });
-      s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { auto = false; pick(i); } });
-      s.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { auto = false; pick(i + 1, true); } if (e.key === 'ArrowLeft') { auto = false; pick(i - 1, true); } });
+      s.addEventListener('click', () => pick(i));
+      s.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') pick(i + 1, true); if (e.key === 'ArrowLeft') pick(i - 1, true); });
     });
-    beam(); addEventListener('resize', beam);
-    const sec = el.closest('section')!;
-    sec.addEventListener('focusin', () => { auto = false; });
+    // Reading time: the loop waits while the pointer is on the panel or a stop, or while something in it has focus.
+    const on = () => { hold = true; }, off = () => { hold = sec.matches(':focus-within') && !!sec.querySelector(':focus-visible'); };
+    panels.addEventListener('pointerenter', on); panels.addEventListener('pointerleave', off);
+    stops.forEach((s) => { s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(); }); s.addEventListener('pointerleave', off); });
+    sec.addEventListener('focusin', () => { if (sec.querySelector(':focus-visible')) on(); }); sec.addEventListener('focusout', () => setTimeout(off, 0));
     if (RM) return;
-    let live = false; new IntersectionObserver((es) => { live = es[0].isIntersecting; }, { threshold: .2 }).observe(el);
-    const lit = new Array(stops.length).fill(-9);
+    new IntersectionObserver((es) => { live = es[0].isIntersecting; }, { threshold: .15, rootMargin: '0px 0px 30% 0px' }).observe(sec);
+    let last = performance.now();
     const frame = (now: number) => {
       requestAnimationFrame(frame);
-      if (!live || document.hidden) return;
-      const T = now / 1000;
-      pk.forEach((u, i) => {
-        const f = ((T * .1 + i / pk.length) % 1.1) - .05, p = pos(Math.max(0, Math.min(1, f)));
-        u.style.transform = `translate(${p[0]}px,${p[1]}px)`; u.style.opacity = f < 0 || f > 1 ? '0' : '1';
-        at.forEach((a, k) => { if (Math.abs(f - a) < .012) { lit[k] = T; if (auto && i === 0) pick(k); } });
-      });
-      stops.forEach((s, k) => s.classList.toggle('lit', T - lit[k] < 1.4));
+      const dt = now - last; last = now;
+      if (!live || document.hidden) { t0 += dt; return; }
+      if (hold) { t0 += dt; held += dt; }
+      const e = now - t0, k = Math.min(1, e / RUN), z = 1 - Math.pow(1 - k, 3), to = at[cur];
+      // lead light: runs from the last stop to this one (off the end and back in when the loop restarts)
+      let f = from + (to - from) * z, vis = 1;
+      if (to < from) { f = k < .5 ? from + (1.04 - from) * (k * 2) : -.04 + (to + .04) * ((k - .5) * 2); vis = f < 0 || f > 1 ? 0 : 1; }
+      const p = pos(f); pk[0].style.transform = `translate(${p[0]}px,${p[1]}px)`; pk[0].style.opacity = String(vis);
+      for (let i = 1; i < pk.length; i++) { const g = ((now / 1000 * .06 + i / pk.length) % 1.1) - .05, q = pos(g); pk[i].style.transform = `translate(${q[0]}px,${q[1]}px) scale(.6)`; pk[i].style.opacity = g < 0 || g > 1 ? '0' : '.45'; }
+      stops.forEach((s, n) => s.classList.toggle('lit', n === cur && k >= 1));
+      stops[cur].style.setProperty('--t', String(Math.max(0, Math.min(1, (e - RUN) / (DWELL - RUN)))));
+      if (e >= DWELL) pick(cur + 1);
     };
     requestAnimationFrame(frame);
   });
