@@ -53,15 +53,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   /* Liquid glass pill that glides and stretches between the menu tabs */
   .glass-pill {
     position: absolute; top: 50%; left: 0; right: 100%; height: 2.25rem; translate: 0 -50%; border-radius: 9999px; opacity: 0; pointer-events: none;
-    background: rgb(255 255 255 / .08);
+    background: color-mix(in srgb, var(--fg) 8%, transparent);
     -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgb(255 255 255 / .14);
+    border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent);
     box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--a1) 90%, transparent);
     transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s, scale .3s;
   }
   .glass-pill::before { /* moving specular highlight */
     content: ''; position: absolute; inset: 1px; border-radius: inherit;
-    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, rgb(255 255 255 / .25), transparent 60%);
+    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, color-mix(in srgb, var(--fg) 25%, transparent), transparent 60%);
     transition: background .2s linear;
   }
   .glass-pill.on { opacity: 1; }

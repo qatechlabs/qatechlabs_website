@@ -57,24 +57,24 @@ const bugs = [
 <style>
   .bh-list { display: grid; gap: 10px; list-style: none; padding: 0; }
   .bh-item { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--color-muted); }
-  .bh-tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-mono); font-size: 12px; border: 1px dashed rgb(255 255 255 / .25); transition: all .35s; }
+  .bh-tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-mono); font-size: 12px; border: 1px dashed color-mix(in srgb, var(--fg) 25%, transparent); transition: all .35s; }
   .bh-found, .bh-hint { display: none; }
   [data-bughunt].hints .bh-item:not(.on) .bh-hint { display: inline; color: var(--a1l); }
   [data-bughunt].hints .bh-item:not(.on) .bh-blank { display: none; }
   .bh-item.on .bh-found { display: inline; color: var(--color-ink); font-weight: 500; }
   .bh-item.on .bh-blank, .bh-item.on .bh-hint { display: none !important; }
-  .bh-item.on .bh-tick { border: 0; color: #07090f; background: linear-gradient(135deg, #34d399, var(--a2)); box-shadow: 0 0 18px rgb(52 211 153 / .6); animation: bh-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+  .bh-item.on .bh-tick { border: 0; color: var(--on-accent); background: linear-gradient(135deg, #34d399, var(--a2)); box-shadow: 0 0 18px rgb(52 211 153 / .6); animation: bh-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
   @keyframes bh-pop { from { transform: scale(.4); } }
   .bh-hintbtn { font-size: 13px; font-weight: 600; color: var(--a2l); }
   .bh-app { padding: 0 !important; overflow: hidden; }
-  .bh-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid rgb(255 255 255 / .08); background: rgb(255 255 255 / .03); }
-  .bh-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / .16); }
+  .bh-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); background: color-mix(in srgb, var(--fg) 3%, transparent); }
+  .bh-bar i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 16%, transparent); }
   .bh-bar span { margin-left: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--color-muted); }
   .bh-form { padding: 24px 26px 26px; }
   .bh-score { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-muted); }
   .bh-score b { color: #34d399; font-size: 14px; }
   .bh-label { display: block; margin-top: 16px; font-size: 13px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); }
-  .bh-input { margin-top: 6px; width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; color: var(--color-ink); background: color-mix(in srgb, var(--color-pit) 60%, transparent); border: 1px solid rgb(255 255 255 / .12); outline: none; transition: border-color .2s, box-shadow .2s; }
+  .bh-input { margin-top: 6px; width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; color: var(--color-ink); background: color-mix(in srgb, var(--color-pit) 60%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); outline: none; transition: border-color .2s, box-shadow .2s; }
   .bh-input:focus { border-color: var(--a1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a1d) 20%, transparent); }
   .bh-forgot { font-size: 13px; color: var(--a2l); }
   .bh-msg { margin-top: 14px; min-height: 2.9em; font-size: 14px; line-height: 1.45; color: var(--color-muted); }

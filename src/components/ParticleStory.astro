@@ -133,7 +133,7 @@ gl_Position=vec4(sp,0.,1.);gl_PointSize=ps*(1.4+c*1.2)*(2.6/z);vc=c;va=clamp(1.3
     const paint = () => {
       const cs = getComputedStyle(document.documentElement);
       const hex = (v: string, d: string) => { let h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); if (h.length === 3) h = [...h].map((c) => c + c).join(''); const n = parseInt(h, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] as const; };
-      gl.uniform3f(U('c0'), ...hex('--color-ink', '#f3f5fb')); gl.uniform3f(U('c1'), ...hex('--a1', '#a78bfa')); gl.uniform3f(U('c2'), ...hex('--a2', '#22d3ee'));
+      gl.uniform3f(U('c0'), ...hex('--color-ink', 'var(--color-ink)')); gl.uniform3f(U('c1'), ...hex('--a1', '#a78bfa')); gl.uniform3f(U('c2'), ...hex('--a2', '#22d3ee'));
     };
     paint(); document.addEventListener('themechange', paint);
     const uu = U('u'), ut = U('t'), um = U('m'), ur = U('rot'), ua = U('asp'), ups = U('ps');

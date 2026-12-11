@@ -54,8 +54,8 @@ const faqs = [
   .fq { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: stretch; }
   .fq-list { display: grid; gap: 2px; }
   .fq-q { position: relative; display: flex; gap: 14px; align-items: baseline; text-align: left; padding: 11px 16px; border-radius: 14px; font-size: 15px; font-weight: 500; color: var(--color-muted); transition: color .25s, background .25s; overflow: hidden; }
-  .fq-q:hover { color: var(--color-ink); background: rgb(255 255 255 / .04); }
-  .fq-q[aria-selected='true'] { color: var(--color-ink); background: rgb(255 255 255 / .06); }
+  .fq-q:hover { color: var(--color-ink); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .fq-q[aria-selected='true'] { color: var(--color-ink); background: color-mix(in srgb, var(--fg) 6%, transparent); }
   .fq-n { font-family: var(--font-mono); font-size: 11px; color: var(--a1); }
   .fq-bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); }
   .fq.auto .fq-q[aria-selected='true'] .fq-bar { animation: fq-fill var(--fq-t, 7s) linear forwards; }

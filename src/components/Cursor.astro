@@ -12,7 +12,7 @@
 <style is:global>
   .cur { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0; will-change: transform; }
   #cur-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: var(--color-accent-500); }
-  #cur-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px; border: 1.5px solid rgb(255 255 255 / .5); transition: width .25s, height .25s, margin .25s, border-color .25s, background-color .25s; }
+  #cur-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px; border: 1.5px solid color-mix(in srgb, var(--fg) 50%, transparent); transition: width .25s, height .25s, margin .25s, border-color .25s, background-color .25s; }
   html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role=button], html.has-cursor input, html.has-cursor select, html.has-cursor textarea, html.has-cursor label { cursor: none !important; }
   html.has-cursor .cur { opacity: 1; }
   /* Modal dialogs sit in the browser's top layer, above the custom cursor: use the normal pointer there. */

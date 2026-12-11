@@ -82,24 +82,24 @@ const total = steps.reduce((a, s) => a + s.w, 0);
 </section>
 <style>
   .jr-starts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .jr-start { padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: rgb(255 255 255 / .04); border: 1px solid rgb(255 255 255 / .12); transition: all .25s; }
-  .jr-start:hover { border-color: var(--a1); color: #fff; }
-  .jr-start[aria-pressed='true'] { color: #07090f; font-weight: 600; background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--a2) 70%, transparent); }
+  .jr-start { padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); background: color-mix(in srgb, var(--fg) 4%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transition: all .25s; }
+  .jr-start:hover { border-color: var(--a1); color: var(--fg); }
+  .jr-start[aria-pressed='true'] { color: var(--on-accent); font-weight: 600; background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; box-shadow: 0 10px 30px -10px color-mix(in srgb, var(--a2) 70%, transparent); }
   /* Without the script the stage is hidden and every stop is listed. */
   .jr-stage { display: none; }
-  .jr.live .jr-stage { display: block; position: relative; height: 300px; border-radius: 28px; background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--a1d) 14%, transparent), transparent 70%), rgb(255 255 255 / .02); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; }
+  .jr.live .jr-stage { display: block; position: relative; height: 300px; border-radius: 28px; background: radial-gradient(60% 90% at 50% 100%, color-mix(in srgb, var(--a1d) 14%, transparent), transparent 70%), color-mix(in srgb, var(--fg) 2%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; }
   .jr-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .jr-svg path { fill: none; stroke-linecap: round; }
-  .jr-road { stroke: rgb(255 255 255 / .07); stroke-width: 26; }
-  .jr-dash { stroke: rgb(255 255 255 / .28); stroke-width: 2; stroke-dasharray: 2 12; }
+  .jr-road { stroke: color-mix(in srgb, var(--fg) 7%, transparent); stroke-width: 26; }
+  .jr-dash { stroke: color-mix(in srgb, var(--fg) 28%, transparent); stroke-width: 2; stroke-dasharray: 2 12; }
   .jr-done { stroke-width: 5; filter: drop-shadow(0 0 8px var(--a2)); }
   .jr-node { position: absolute; left: 0; top: 0; width: 0; height: 0; }
-  .jr-node i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); border: 2px solid rgb(255 255 255 / .3); transition: all .4s; }
+  .jr-node i { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); border: 2px solid color-mix(in srgb, var(--fg) 30%, transparent); transition: all .4s; }
   .jr-node b { position: absolute; top: 22px; left: 0; transform: translateX(-50%); width: max-content; max-width: 110px; text-align: center; font-size: 13px; font-weight: 500; line-height: 1.2; color: var(--color-muted); transition: color .3s; }
   button.jr-node { cursor: pointer; }
   button.jr-node:hover i { border-color: var(--a1); transform: scale(1.2); }
   .jr-node.had i { background: #34d399; border-color: #34d399; }
-  .jr-node.had b { text-decoration: line-through; text-decoration-color: rgb(255 255 255 / .3); }
+  .jr-node.had b { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent); }
   .jr-node.done i { background: var(--a2); border-color: var(--a2); box-shadow: 0 0 0 5px color-mix(in srgb, var(--a2) 16%, transparent), 0 0 20px var(--a2); }
   .jr-node.done b, .jr-node.at b { color: var(--color-ink); }
   .jr-node.at i { transform: scale(1.25); }
@@ -107,8 +107,8 @@ const total = steps.reduce((a, s) => a + s.w, 0);
   .jr-walker { position: absolute; left: 0; top: 0; width: 40px; height: 64px; will-change: transform; pointer-events: none; }
   .jr-walker svg { display: block; overflow: visible; transition: transform .2s; }
   .jr-walker.back svg { transform: scaleX(-1); }
-  .jr-walker path { fill: none; stroke: #f3f5fb; stroke-width: 3.6; stroke-linecap: round; }
-  .jr-head { fill: #f3f5fb; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--a1) 90%, transparent)); }
+  .jr-walker path { fill: none; stroke: var(--color-ink); stroke-width: 3.6; stroke-linecap: round; }
+  .jr-head { fill: var(--color-ink); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--a1) 90%, transparent)); }
   .jr-shadow { fill: rgb(0 0 0 / .45); }
   .jr-leg, .jr-arm { transform-box: fill-box; transform-origin: 50% 0; }
   .jr-walker.walking .jr-leg.l, .jr-walker.walking .jr-arm.r { animation: jr-swing .56s ease-in-out infinite alternate; }
@@ -120,7 +120,7 @@ const total = steps.reduce((a, s) => a + s.w, 0);
   .jr-arm { transition: transform .35s cubic-bezier(.2, 1.6, .4, 1); }
   @keyframes jr-swing { from { transform: rotate(-30deg); } to { transform: rotate(30deg); } }
   @keyframes jr-bob { to { translate: 0 -2px; } }
-  .jr-role { position: absolute; bottom: 70px; left: 20px; translate: calc(-50% + var(--shift, 0px)) 0; white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #07090f; background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--a2) 80%, transparent); }
+  .jr-role { position: absolute; bottom: 70px; left: 20px; translate: calc(-50% + var(--shift, 0px)) 0; white-space: nowrap; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--on-accent); background: linear-gradient(135deg, var(--a1), var(--a2)); box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--a2) 80%, transparent); }
   .jr-role.pop { animation: jr-pop .5s cubic-bezier(.2, 1.7, .4, 1); }
   @keyframes jr-pop { from { scale: .5; opacity: 0; } }
   .jr-sum { margin-top: 18px; text-align: center; font-size: 15px; color: var(--color-muted); }
@@ -136,12 +136,12 @@ const total = steps.reduce((a, s) => a + s.w, 0);
   .jr-become span { color: var(--color-ink); font-weight: 600; }
   .jr-make { font-size: 14px; color: var(--color-muted); }
   .jr-make span { color: var(--a2l); font-weight: 600; }
-  .jr-code { margin-top: 10px; padding: 14px 16px; border-radius: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: #cfd5e6; background: color-mix(in srgb, var(--color-pit) 70%, transparent); border: 1px solid rgb(255 255 255 / .08); overflow: hidden; white-space: pre; }
+  .jr-code { margin-top: 10px; padding: 14px 16px; border-radius: 14px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: #cfd5e6; background: color-mix(in srgb, var(--color-pit) 70%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); overflow: hidden; white-space: pre; }
   .jr-code span { display: block; overflow: hidden; text-overflow: ellipsis; }
   .jr.live .jr-panel.on .jr-code span { animation: jr-line .45s ease both; animation-delay: calc(var(--l) * .18s + .2s); }
   @keyframes jr-line { from { opacity: 0; transform: translateX(-8px); } }
   .jr-code span:last-child { color: #6ee7b7; }
-  .jr-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .12); transition: border-color .2s, background .2s; }
+  .jr-link { display: inline-flex; gap: 6px; align-items: center; padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transition: border-color .2s, background .2s; }
   .jr-link:hover { border-color: var(--a1); background: color-mix(in srgb, var(--a1d) 16%, transparent); }
   @media (max-width: 640px) { .jr.live .jr-stage { height: 236px; border-radius: 22px; } .jr-node b { font-size: 10.5px; max-width: 56px; top: 16px; } .jr-node i { left: -7px; top: -7px; width: 14px; height: 14px; } .jr-role { font-size: 11.5px; padding: 4px 10px; } .jr-panel { padding: 22px 20px; } .jr-road { stroke-width: 18; } }
 </style>
