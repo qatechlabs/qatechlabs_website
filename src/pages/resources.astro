@@ -121,6 +121,8 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
     const stack = root.querySelector<HTMLElement>('[data-rk-stack]')!, found = root.querySelector<HTMLElement>('[data-rk-found]')!;
     const q = root.querySelector<HTMLInputElement>('[data-rk-q]')!, count = root.querySelector<HTMLElement>('[data-rk-n]')!;
     const all = [...root.querySelectorAll<HTMLAnchorElement>('[data-rk-g] a')];
+    const touch = !matchMedia('(hover: hover)').matches;
+    let hold = false, seen = false, quiet = 0, picked = 0, last = performance.now();
     let ti = 0, i = 0, links: HTMLAnchorElement[] = [], sheets: HTMLAnchorElement[] = [], steps = 0, el = 0;
     const place = () => {
       const n = links.length;
@@ -134,7 +136,9 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
       const bar = chips[t].parentElement!; bar.scrollTo({ left: chips[t].offsetLeft - (bar.clientWidth - chips[t].offsetWidth) / 2, behavior: 'smooth' });
       links = [...groups[t].querySelectorAll('a')]; stack.textContent = '';
       sheets = links.map((a) => { const s = document.createElement('a'); s.href = a.href; s.className = 'rk-sheet'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<small></small><b></b><span></span><em>Read or download PDF</em>'; s.children[0].textContent = a.dataset.type || ''; s.children[1].textContent = a.textContent; s.children[2].textContent = a.dataset.desc || ''; stack.append(s); return s; });
-      links.forEach((a, k) => { if (a.dataset.bound) return; a.dataset.bound = '1'; const pick = () => { if (i !== k) { i = k; el = 0; place(); } }; a.addEventListener('mouseenter', pick); a.addEventListener('focus', pick); });
+      links.forEach((a, k) => { if (a.dataset.bound) return; a.dataset.bound = '1'; const pick = () => { if (i !== k) { i = k; el = 0; picked = performance.now(); place(); } }; a.addEventListener('mouseenter', pick); a.addEventListener('focus', pick);
+        // Phones have no hover: the first tap on a title brings its sheet to the top, and the sheet's button (or a second tap) opens it.
+        a.addEventListener('click', (e) => { if (touch && (i !== k || performance.now() - picked < 700)) { e.preventDefault(); pick(); quiet = performance.now() + 12000; const r = stack.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight) { const y0 = scrollY, y1 = Math.max(0, y0 + r.top - (innerHeight - r.height) / 2), t0 = performance.now(); const go = (n: number) => { const p = Math.min(1, (n - t0) / 420), q = 1 - Math.pow(1 - p, 3); scrollTo(0, y0 + (y1 - y0) * q); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); } } }); });
       place();
     };
     const next = () => {
@@ -163,7 +167,6 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
       for (let k = 0; ; k++) { const w = hints[k % hints.length]; for (let n = 1; n <= w.length; n++) { q.placeholder = `Search: ${w.slice(0, n)}`; await sleep(90); } await sleep(2200); }
     })();
 
-    let hold = false, seen = false, quiet = 0, last = performance.now();
     root.querySelector('[data-rk-chips]')!.removeAttribute('hidden'); root.classList.add('ready'); build(0);
     const body = root.querySelector<HTMLElement>('.rk-b')!;
     body.addEventListener('mouseenter', () => { hold = true; }); body.addEventListener('mouseleave', () => { hold = false; });
