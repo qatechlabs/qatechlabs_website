@@ -1,36 +1,61 @@
 ---
 import Logo from './Logo.astro';
-import { nav } from '../config/site';
+import { nav, site } from '../config/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+type Item = { label: string; href: string; external?: boolean; note?: string };
+// Wide screens show five entries; two of them open a small panel on hover or keyboard focus.
+// Nothing is removed: every page in `nav` is one hover away, and the narrow layout still lists them all.
+const top: (Item & { items?: Item[] })[] = [
+  { label: 'Courses', href: '/courses' },
+  { label: 'Batches', href: '/batches' },
+  { label: 'Free resources', href: '/library', items: [
+    { label: 'Library', href: '/library', note: 'Guides and notes for every testing topic' },
+    { label: 'Resources', href: '/resources', note: 'Cheat sheets, templates and downloads' },
+    { label: 'Tools', href: '/tools', note: 'Free test data generators' },
+    { label: 'Challenges', href: '/challenges', note: 'Practice finding real bugs' },
+    { label: 'Interview Prep', href: site.interviewUrl, external: true, note: 'Questions and mock rounds' },
+  ] },
+  { label: 'Blog', href: '/blog', items: [
+    { label: 'Blog', href: '/blog', note: 'Articles on testing careers and tools' },
+    { label: "What's new", href: '/radar', note: 'Releases and news for testers' },
+  ] },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
+];
+const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.href + '/'));
 ---
-<header class="sticky top-0 z-50 border-b border-line/80 bg-base/75 backdrop-blur-xl">
-  <div class="container-x flex h-16 items-center justify-between gap-4 2xl:gap-6">
-    <Logo />
-    <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
+<header class="hdr sticky top-0 z-50">
+  <canvas class="hdr-pt" aria-hidden="true"></canvas>
+  <div class="hdr-cap flex h-14 items-center justify-between gap-4 min-[900px]:h-16 2xl:gap-6">
+    <Logo size={30} />
+    <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 min-[900px]:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
-      {nav.map((item) => {
-        const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
-        return (
-          <a
-            href={item.href}
-            target={item.external ? '_blank' : undefined}
-            rel={item.external ? 'noopener' : undefined}
-            data-active={active ? '' : undefined}
-            aria-current={active ? 'page' : undefined}
-            class={`glass-tab relative z-10 whitespace-nowrap rounded-full px-2.5 py-2 text-sm 2xl:px-3 font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}
-          >{item.label}{item.external && <span class="ml-1 text-muted" aria-hidden="true">↗</span>}</a>
-        );
+      {top.map((item) => {
+        const active = item.items ? item.items.some(on) : on(item);
+        const tab = <a href={item.href} data-active={active ? '' : undefined} aria-current={on(item) ? 'page' : undefined} aria-haspopup={item.items ? 'true' : undefined}
+          class={`glass-tab relative z-10 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${active ? 'text-ink' : 'text-muted hover:text-ink'}`}>{item.label}{item.items && <svg class="nav-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>}</a>;
+        return item.items ? (
+          <div class="nav-g">{tab}
+            <div class="nav-dd" role="group" aria-label={item.label}>
+              {item.items.map((sub, i) => <a href={sub.href} target={sub.external ? '_blank' : undefined} rel={sub.external ? 'noopener' : undefined} aria-current={on(sub) ? 'page' : undefined} style={`--i:${i}`}><b>{sub.label}{sub.external && <span aria-hidden="true"> ↗</span>}</b><span>{sub.note}</span></a>)}
+            </div>
+          </div>
+        ) : tab;
       })}
     </nav>
-    <div class="hidden items-center gap-3 xl:flex">
-      <a href="/contact" class="whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
+    <div class="hidden items-center gap-3 min-[900px]:flex">
+      <button type="button" class="srch" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+        <span class="srch-t" aria-hidden="true"><span data-srch>Search Playwright</span></span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
-    <div class="xl:hidden"><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
+    <div class="flex items-center gap-2 min-[900px]:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
   </div>
   <!-- Below the wide layout every link stays visible in one row that scrolls sideways: no hamburger. -->
-  <nav id="strip-nav" class="strip-nav border-t border-line/70 xl:hidden" aria-label="Main">
-    <div class="strip-row container-x flex h-11 items-center gap-1 overflow-x-auto">
+  <nav id="strip-nav" class="strip-nav hdr-strip min-[900px]:hidden" aria-label="Main">
+    <div class="strip-row flex h-11 items-center gap-1 overflow-x-auto px-2">
       {[...nav, { label: 'Contact', href: '/contact', external: false }].map((item) => {
         const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
         return (
@@ -42,29 +67,64 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 </header>
 <style is:global>
-  :root { --header-h: 108px; }
-  @media (min-width: 1280px) { :root { --header-h: 64px; } }
+  :root { --header-h: 100px; }
+  @media (min-width: 900px) { :root { --header-h: 64px; } }
+  /* Flat header: clear over the first screen, black glass once the page moves. It slides away
+     while you read down and returns the moment you scroll up. */
+  .hdr { transition: transform .45s cubic-bezier(.2, .8, .2, 1), background .3s, border-color .3s; border-bottom: 1px solid transparent; }
+  .hdr.scrolled { background: rgb(0 0 0 / .72); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); border-bottom-color: color-mix(in srgb, var(--fg) 9%, transparent); }
+  /* The bar stays put on every screen. On phones only the row of links folds away while reading down. */
+  .hdr-strip { max-height: 60px; transition: max-height .4s cubic-bezier(.2, .8, .2, 1), border-color .3s; }
+  .hdr.away .hdr-strip { max-height: 0; border-top-color: transparent; }
+  /* Particle stream: glowing dust flows along the bar and gathers under the link you point at */
+  .hdr-pt { position: absolute; left: 0; top: 0; width: 100%; height: 56px; pointer-events: none; }
+  @media (min-width: 900px) { .hdr-pt { height: 64px; } }
+  @media (max-width: 1139px) { .hdr-cap .glass-tab { padding-inline: 8px; } }
+  /* Search: a lens inside a ring of travelling light. It opens into a field that keeps suggesting
+     things to look for; pressing it (or Ctrl/Cmd K) opens the full search. */
+  @property --sa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .srch { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; border-radius: 999px; color: var(--color-muted-strong); background: #060607; font-size: 13px; cursor: pointer; transition: color .3s, box-shadow .4s; }
+  .srch::before, .srch::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.3px; background: conic-gradient(from var(--sa), var(--a1), var(--a2), transparent 40%, transparent 60%, var(--a1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: srch-a 5s linear infinite; pointer-events: none; }
+  .srch::after { inset: -5px; padding: 5px; filter: blur(10px); opacity: 0; transition: opacity .4s; }
+  @keyframes srch-a { to { --sa: 360deg; } }
+  .srch svg { flex: none; transition: scale .4s cubic-bezier(.3, 1.6, .5, 1), color .3s; }
+  .srch-t { display: block; overflow: hidden; height: 1.4em; line-height: 1.4; max-width: 0; opacity: 0; white-space: nowrap; text-align: left; transition: max-width .6s cubic-bezier(.7, 0, .2, 1), opacity .4s; }
+  .srch-t span { display: block; transition: translate .45s cubic-bezier(.7, 0, .2, 1), opacity .3s; }
+  .srch-t span.out { translate: 0 -100%; opacity: 0; }
+  .srch-t span.in { translate: 0 100%; opacity: 0; transition: none; }
+  .srch kbd { display: none; font-family: var(--font-sans); font-size: 10.5px; padding: 2px 6px; border-radius: 6px; color: var(--color-muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .srch:hover, .srch:focus-visible { color: var(--color-ink); }
+  .srch:hover::after, .srch:focus-visible::after { opacity: .75; }
+  .srch:hover svg { scale: 1.18; color: var(--a1); }
+  .srch:hover .srch-t, .srch:focus-visible .srch-t { max-width: 190px; opacity: 1; }
+  @media (min-width: 1240px) { .srch .srch-t { max-width: 190px; opacity: 1; } .srch kbd { display: inline-block; } }
+  @media (prefers-reduced-motion: reduce) { .srch::before, .srch::after { animation: none; } }
+  .hdr-cap { position: relative; margin-inline: auto; max-width: 1400px; padding: 0 clamp(14px, 2.4vw, 32px); }
+  .hdr-strip { border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
+  .hdr-cap .btn-primary { border-radius: 999px; }
+  .nav-chev { display: inline-block; margin-left: 6px; opacity: .6; transition: rotate .3s; }
+  .nav-g:hover .nav-chev, .nav-g:focus-within .nav-chev { rotate: 180deg; }
+  .nav-dd { position: absolute; z-index: 20; margin: 10px 0 0 -8px; width: 300px; padding: 8px; border-radius: 18px; background: rgb(8 8 9 / .96); border: 1px solid color-mix(in srgb, var(--fg) 11%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 30px 70px -30px #000; opacity: 0; visibility: hidden; translate: 0 -8px; transition: opacity .25s, translate .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .25s; }
+  .nav-dd::before { content: ''; position: absolute; inset: -12px 0 auto; height: 12px; }
+  .nav-g:hover .nav-dd, .nav-g:focus-within .nav-dd { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+  .nav-dd a { display: block; padding: 10px 12px; border-radius: 12px; opacity: 0; translate: 0 6px; transition: background .2s, opacity .3s, translate .4s cubic-bezier(.2, .8, .2, 1); }
+  .nav-g:hover .nav-dd a, .nav-g:focus-within .nav-dd a { opacity: 1; translate: 0 0; transition-delay: 0s, calc(var(--i) * 45ms + 60ms), calc(var(--i) * 45ms + 60ms); }
+  .nav-dd a:hover, .nav-dd a:focus-visible { background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .nav-dd b { display: block; font-size: 14px; font-weight: 550; color: var(--color-ink); }
+  .nav-dd a[aria-current] b { background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav-dd span { font-size: 12.5px; color: var(--color-muted); }
+  @media (prefers-reduced-motion: reduce) { .nav-dd, .nav-dd a { transition: none; translate: none; } }
+  .strip-nav::after { background: linear-gradient(90deg, transparent, #000) !important; }
   .strip-row { scrollbar-width: none; scroll-snap-type: x proximity; }
   .strip-row::-webkit-scrollbar { display: none; }
   .strip-nav { position: relative; }
   .strip-nav::after { content: ''; position: absolute; inset: 0 0 0 auto; width: 36px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--color-base)); }
   .strip-link { scroll-snap-align: start; }
   /* Liquid glass pill that glides and stretches between the menu tabs */
-  .glass-pill {
-    position: absolute; top: 50%; left: 0; right: 100%; height: 2.25rem; translate: 0 -50%; border-radius: 9999px; opacity: 0; pointer-events: none;
-    background: rgb(255 255 255 / .08);
-    -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%);
-    border: 1px solid rgb(255 255 255 / .14);
-    box-shadow: inset 0 -2px 0 rgb(167 139 250 / .9);
-    transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s, scale .3s;
-  }
-  .glass-pill::before { /* moving specular highlight */
-    content: ''; position: absolute; inset: 1px; border-radius: inherit;
-    background: radial-gradient(60% 90% at var(--gx, 30%) 0%, rgb(255 255 255 / .25), transparent 60%);
-    transition: background .2s linear;
-  }
+  /* A thin line of the two brand colours that glides and stretches between the links */
+  .glass-pill { display: none; position: absolute; bottom: 2px; left: 0; right: 100%; height: 2px; border-radius: 2px; opacity: 0; pointer-events: none; background: linear-gradient(90deg, var(--a1), var(--a2));
+    transition: left var(--l, .45s) cubic-bezier(.3, 1.35, .5, 1), right var(--r, .45s) cubic-bezier(.3, 1.35, .5, 1), opacity .25s; }
   .glass-pill.on { opacity: 1; }
-  .glass-pill.squish { scale: 1.04 .92; }
   .glass-pill.instant { transition: none; }
   @media (prefers-reduced-motion: reduce) { .glass-pill { transition: opacity .2s; } .glass-pill.squish { scale: 1; } }
 </style>
@@ -112,6 +172,56 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     addEventListener('pagehide', () => { try { if (active && navEl.offsetWidth) sessionStorage.setItem(KEY, JSON.stringify(edges(active))); else sessionStorage.removeItem(KEY); } catch {} });
     addEventListener('resize', () => { if (active && navEl.offsetWidth) place(edges(active), true); });
   }
+
+  // Particle stream in the header. Colours come from the theme; it rests when the tab or the bar is hidden.
+  const pc = document.querySelector<HTMLCanvasElement>('.hdr-pt');
+  const px = pc?.getContext('2d');
+  if (pc && px && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const host = pc.parentElement as HTMLElement;
+    const cs = getComputedStyle(document.documentElement);
+    const rgb = (v: string, d: string) => { const h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const c1 = rgb('--a1', '#3cc596'), c2 = rgb('--a2', '#8f76f2');
+    let W = 0, H = 0;
+    const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); W = pc.clientWidth; H = pc.clientHeight; pc.width = W * d; pc.height = H * d; px.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); addEventListener('resize', fit);
+    const N = innerWidth < 700 ? 60 : 190;
+    const P = Array.from({ length: N }, () => ({ x: Math.random() * innerWidth, y: Math.random() * 60, v: .35 + Math.random() * 1.1, r: .6 + Math.random() * 1.5, p: Math.random() * 6.3, t: Math.random() }));
+    let tr: { l: number; w: number; y: number } | null = null;
+    const aim = (a: HTMLElement | null) => { if (!a) { tr = null; return; } const r = a.getBoundingClientRect(), b = pc.getBoundingClientRect(); tr = { l: r.left - b.left + 10, w: r.width - 20, y: r.bottom - b.top - 3 }; };
+    const tabs = [...host.querySelectorAll<HTMLElement>('#main-nav .glass-tab')];
+    const home = tabs.find((t) => t.hasAttribute('data-active')) ?? null; // the current page keeps a quiet underline of dust
+    tabs.forEach((t) => { t.addEventListener('pointerenter', () => aim(t)); t.addEventListener('focus', () => aim(t)); });
+    host.querySelector('#main-nav')?.addEventListener('pointerleave', () => aim(null));
+    const frame = (t: number) => {
+      if (!document.hidden) {
+        px.clearRect(0, 0, W, H); px.globalCompositeOperation = 'lighter';
+        let hr: typeof tr = null;
+        if (!tr && home && home.offsetWidth) { const r = home.getBoundingClientRect(), b = pc.getBoundingClientRect(); hr = { l: r.left - b.left + 10, w: r.width - 20, y: r.bottom - b.top - 3 }; }
+        P.forEach((p, i) => {
+          const to = tr ?? (hr && i % 4 === 0 ? hr : null);
+          if (to) { p.x += (to.l + p.t * to.w - p.x) * .09; p.y += (to.y + Math.sin(t / 200 + p.p) * 1.4 - p.y) * .09; }
+          else { p.x += p.v; p.y += (H * .5 + Math.sin(t / 900 + p.p + p.x / 120) * H * .36 - p.y) * .03; if (p.x > W + 5) p.x = -5; }
+          const g = p.t;
+          px.fillStyle = `rgba(${Math.round(c1[0] + (c2[0] - c1[0]) * g)},${Math.round(c1[1] + (c2[1] - c1[1]) * g)},${Math.round(c1[2] + (c2[2] - c1[2]) * g)},${to ? .95 : .5})`;
+          px.beginPath(); px.arc(p.x, p.y, p.r, 0, 7); px.fill();
+        });
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  // The search field keeps suggesting real things people look for.
+  const hint = document.querySelector<HTMLElement>('[data-srch]');
+  if (hint && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const W = ['Search Playwright', 'Search SQL queries', 'Search interview questions', 'Search free tools', 'Search AI for testers', 'Search Selenium'];
+    let i = 0;
+    setInterval(() => { if (document.hidden) return; hint.classList.add('out'); setTimeout(() => { i = (i + 1) % W.length; hint.textContent = W[i]; hint.classList.remove('out'); hint.classList.add('in'); void hint.offsetWidth; hint.classList.remove('in'); }, 420); }, 2600);
+  }
+
+  // Slide the header away while reading down; bring it back on any upward scroll.
+  const hd = document.querySelector<HTMLElement>('.hdr');
+  if (hd) { let ly = scrollY; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - ly) < 6) return; hd.classList.toggle('away', y > ly && y > 320); ly = y; }, { passive: true }); hd.addEventListener('focusin', () => hd.classList.remove('away')); }
 
   // Narrow layout: bring the current page's link into view in the scrolling link row.
   const row = document.querySelector<HTMLElement>('#strip-nav .strip-row');

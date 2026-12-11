@@ -12,7 +12,7 @@ const premiumFiles = existsSync(privateDir) ? readdirSync(privateDir).map((f) =>
 export default defineConfig({
   site: 'https://www.qatechlabs.com',
   integrations: [sitemap({
-    filter: (page) => !page.includes('/print/') && !page.includes('/payment/') && !page.includes('/404'),
+    filter: (page) => !page.includes('/print/') && !page.includes('/payment/') && !page.includes('/404') && !page.includes('/enrolment-agreement'),
     changefreq: 'weekly',
     lastmod: new Date(),
     serialize: (item) => ({ ...item, url: item.url.replace(/(.)\/$/, '$1') }),

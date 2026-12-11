@@ -1,9 +1,9 @@
 ---
 import Base from './Base.astro';
-interface Props { title: string; description: string; updated: string }
-const { title, description, updated } = Astro.props;
+interface Props { title: string; description: string; updated: string; noindex?: boolean }
+const { title, description, updated, noindex = false } = Astro.props;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={noindex}>
   <section class="bg-surface-2 py-14">
     <div class="container-x max-w-3xl">
       <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Policies</p>

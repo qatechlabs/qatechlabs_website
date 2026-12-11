@@ -1,0 +1,115 @@
+---
+/**
+ * "Spot the bug": a tiny sign-in form with four planted bugs. Visitors test it the way a
+ * tester would and the page tells them each time they find one. Nothing is sent anywhere.
+ */
+import { whatsappLink, site } from '../config/site';
+const bugs = [
+  { k: 'empty', t: 'It signs in with an empty password', h: 'Leave the password blank and sign in.' },
+  { k: 'email', t: 'The email format is never checked', h: 'Try an email with no @ in it.' },
+  { k: 'cut', t: 'Long passwords are silently cut at 12 characters', h: 'Type a long password and count what stays.' },
+  { k: 'link', t: '"Forgot password?" goes nowhere', h: 'Click every link, not only the button.' },
+];
+---
+<section class="container-x py-16 sm:py-24" data-say="Try this: the sign-in form here has four bugs. Test it like a tester and see how many you find." data-bughunt>
+  <div class="grid items-center gap-10 lg:grid-cols-12">
+    <div class="reveal lg:col-span-6">
+      <span class="eyebrow">Try it yourself</span>
+      <h2 class="title-xl mt-4">Can you <span class="serif-em">break</span> this form?</h2>
+      <p class="mt-4 max-w-md text-lg text-muted">This sign-in form has four bugs. Do not just read about testing: test it. Nothing you type is sent or saved.</p>
+      <ul class="bh-list mt-7">
+        {bugs.map((b, i) => (
+          <li class="bh-item" data-bug={b.k}>
+            <span class="bh-tick" aria-hidden="true">{i + 1}</span>
+            <span class="bh-t"><span class="bh-found">{b.t}</span><span class="bh-hint">Hint: {b.h}</span><span class="bh-blank">Bug {i + 1}: not found yet</span></span>
+          </li>
+        ))}
+      </ul>
+      <button type="button" class="bh-hintbtn mt-4" data-bh-hints>Show hints</button>
+    </div>
+    <div class="reveal lg:col-span-6">
+      <div class="card bh-app" data-noreveal>
+        <div class="bh-bar" aria-hidden="true"><i></i><i></i><i></i><span>app.example.test/login</span></div>
+        <form class="bh-form" novalidate autocomplete="off">
+          <p class="bh-score" aria-live="polite"><b data-bh-n>0</b> of {bugs.length} bugs found</p>
+          <label class="bh-label" for="bh-email">Email</label>
+          <input id="bh-email" class="bh-input" type="text" inputmode="email" placeholder="you@example.com" autocomplete="off" />
+          <label class="bh-label" for="bh-pass">Password</label>
+          <input id="bh-pass" class="bh-input" type="password" placeholder="Password" autocomplete="new-password" />
+          <div class="mt-4 flex items-center justify-between gap-3">
+            <button type="submit" class="btn-primary">Sign in</button>
+            <a href="#" class="bh-forgot">Forgot password?</a>
+          </div>
+          <p class="bh-msg" role="status"></p>
+        </form>
+        <div class="bh-win" hidden>
+          <p class="bh-win-t">All four found. You think like a <span class="serif-em">tester</span>.</p>
+          <p class="mt-2 text-sm text-muted">Finding them is step one. Writing them up so a developer fixes them the same day is what we train.</p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a href="/courses/manual-testing-foundations" class="btn-primary">See Manual Testing</a>
+            <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Book a free demo</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+  .bh-list { display: grid; gap: 10px; list-style: none; padding: 0; }
+  .bh-item { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; color: var(--color-muted); }
+  .bh-tick { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-mono); font-size: 12px; border: 1px dashed color-mix(in srgb, var(--fg) 25%, transparent); transition: all .35s; }
+  .bh-found, .bh-hint { display: none; }
+  [data-bughunt].hints .bh-item:not(.on) .bh-hint { display: inline; color: var(--a1l); }
+  [data-bughunt].hints .bh-item:not(.on) .bh-blank { display: none; }
+  .bh-item.on .bh-found { display: inline; color: var(--color-ink); font-weight: 500; }
+  .bh-item.on .bh-blank, .bh-item.on .bh-hint { display: none !important; }
+  .bh-item.on .bh-tick { border: 0; color: var(--on-accent); background: linear-gradient(135deg, #34d399, var(--a2)); box-shadow: 0 0 18px rgb(52 211 153 / .6); animation: bh-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+  @keyframes bh-pop { from { transform: scale(.4); } }
+  .bh-hintbtn { font-size: 13px; font-weight: 600; color: var(--a2l); }
+  .bh-app { padding: 0 !important; overflow: hidden; }
+  .bh-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 8%, transparent); background: color-mix(in srgb, var(--fg) 3%, transparent); }
+  .bh-bar i { width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 16%, transparent); }
+  .bh-bar span { margin-left: 10px; font-family: var(--font-mono); font-size: 11.5px; color: var(--color-muted); }
+  .bh-form { padding: 24px 26px 26px; }
+  .bh-score { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--color-muted); }
+  .bh-score b { color: #34d399; font-size: 14px; }
+  .bh-label { display: block; margin-top: 16px; font-size: 13px; font-weight: 500; color: var(--color-muted-strong, #c9cfe0); }
+  .bh-input { margin-top: 6px; width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; color: var(--color-ink); background: color-mix(in srgb, var(--color-pit) 60%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); outline: none; transition: border-color .2s, box-shadow .2s; }
+  .bh-input:focus { border-color: var(--a1); box-shadow: 0 0 0 4px color-mix(in srgb, var(--a1d) 20%, transparent); }
+  .bh-forgot { font-size: 13px; color: var(--a2l); }
+  .bh-msg { margin-top: 14px; min-height: 2.9em; font-size: 14px; line-height: 1.45; color: var(--color-muted); }
+  .bh-msg.bug { color: #6ee7b7; } .bh-msg.bug::before { content: 'Bug found. '; font-weight: 700; }
+  .bh-msg.flash { animation: bh-flash .5s ease; }
+  @keyframes bh-flash { from { opacity: 0; transform: translateY(6px); } }
+  .bh-win { padding: 22px 26px 26px; border-top: 1px solid rgb(52 211 153 / .35); background: linear-gradient(160deg, rgb(52 211 153 / .12), transparent 70%); animation: bh-flash .6s ease; }
+  .bh-win-t { font-size: 1.3rem; font-weight: 600; color: var(--color-ink); }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-bughunt]').forEach((root) => {
+    const form = root.querySelector<HTMLFormElement>('.bh-form')!, email = root.querySelector<HTMLInputElement>('#bh-email')!, pass = root.querySelector<HTMLInputElement>('#bh-pass')!;
+    const msg = root.querySelector<HTMLElement>('.bh-msg')!, n = root.querySelector<HTMLElement>('[data-bh-n]')!, win = root.querySelector<HTMLElement>('.bh-win')!;
+    const found = new Set<string>();
+    const total = root.querySelectorAll('.bh-item').length;
+    const tell = (t: string, bug = false) => { msg.textContent = t; msg.classList.toggle('bug', bug); msg.classList.remove('flash'); void msg.offsetWidth; msg.classList.add('flash'); };
+    const hit = (k: string, t: string) => {
+      const fresh = !found.has(k); found.add(k);
+      root.querySelector(`[data-bug="${k}"]`)!.classList.add('on');
+      n.textContent = String(found.size);
+      tell(fresh ? t : `${t} (You already found this one.)`, true);
+      if (found.size === total) win.hidden = false;
+    };
+    // Bug 3: the field quietly drops everything after 12 characters.
+    pass.addEventListener('input', () => { if (pass.value.length > 12) { pass.value = pass.value.slice(0, 12); hit('cut', 'The password field silently keeps only the first 12 characters. A user with a longer password can never sign in.'); } });
+    // Bug 4: a link that does nothing.
+    root.querySelector('.bh-forgot')!.addEventListener('click', (e) => { e.preventDefault(); hit('link', 'The "Forgot password?" link does nothing. A locked-out user is stuck.'); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const em = email.value.trim(), pw = pass.value;
+      if (!em) return tell('Please enter your email. (That check works. Keep testing.)');
+      if (!pw) return hit('empty', 'It signed you in with an empty password. Anyone who knows an email can get in.');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return hit('email', `It signed in "${em}", which is not an email address. The format is never checked.`);
+      tell('Signed in. Nothing wrong with that one. Now try what a real user would never do.');
+    });
+    root.querySelector('[data-bh-hints]')!.addEventListener('click', (e) => { const on = root.classList.toggle('hints'); (e.currentTarget as HTMLElement).textContent = on ? 'Hide hints' : 'Show hints'; });
+  });
+</script>

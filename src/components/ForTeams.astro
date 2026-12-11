@@ -1,0 +1,49 @@
+---
+/** For companies: the problems QA teams bring to us, each matched with what we actually offer. */
+import { whatsappLink } from '../config/site';
+const rows = [
+  { pain: 'A manual team is told to automate by next quarter', fix: 'Private live batches that take testers from zero coding to their own framework', href: '/courses/playwright-typescript-automation', cta: 'Playwright + TypeScript' },
+  { pain: 'The suite fails every night and nobody trusts it', fix: 'Framework training with weekly code review, built around fixing flaky tests properly', href: '/courses/full-stack-testing', cta: 'Full Stack Testing' },
+  { pain: 'Real customer data is sitting in test databases', fix: 'A masking tool that swaps it for valid fake data and gives you a privacy report', href: '/tools/test-data-masking', cta: 'Test data masking' },
+  { pain: 'Bugs reach production through the API and under load', fix: 'API, database and performance testing taught on problems like yours', href: '/courses', cta: 'All courses' },
+];
+const wa = whatsappLink('Hi Karthik, I would like to discuss training for my QA team. Company: \nTeam size: \nWhat we need: ');
+---
+<section class="band py-16 sm:py-24" data-say="This part is for companies. If your QA team has one of these problems, this is how we help.">
+  <div class="container-x">
+    <div class="reveal flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div>
+        <span class="eyebrow">For companies</span>
+        <h2 class="title-xl mt-4">Your QA team's pain points, <span class="serif-em">solved</span></h2>
+        <p class="mt-4 max-w-2xl text-lg text-muted">The same training, shaped for a team. Tell us where it hurts and we will propose a plan.</p>
+      </div>
+      <a href={wa} target="_blank" rel="noopener" class="btn-primary shrink-0">Talk to us about your team</a>
+    </div>
+    <ul class="ft mt-12">
+      {rows.map((r, i) => (
+        <li class="ft-row reveal" style={`--i:${i}`}>
+          <p class="ft-pain"><span aria-hidden="true">✗</span>{r.pain}</p>
+          <span class="ft-arrow" aria-hidden="true"><i></i></span>
+          <p class="ft-fix"><span aria-hidden="true">✓</span>{r.fix}</p>
+          <a href={r.href} class="ft-link">{r.cta} <span aria-hidden="true">→</span></a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .ft { display: grid; gap: 12px; list-style: none; padding: 0; }
+  .ft-row { display: grid; grid-template-columns: minmax(0, 5fr) 70px minmax(0, 6fr) auto; gap: 18px; align-items: center; padding: 18px 22px; border-radius: 20px; background: color-mix(in srgb, var(--fg) 3.5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 9%, transparent); transition: background .3s, border-color .3s, transform .3s; }
+  .ft-row:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); border-color: color-mix(in srgb, var(--a1) 50%, transparent); transform: translateX(4px); }
+  .ft-pain, .ft-fix { display: flex; gap: 12px; align-items: baseline; font-size: 1.02rem; line-height: 1.45; }
+  .ft-pain { color: var(--color-muted); }
+  .ft-pain span { color: #fb7185; font-weight: 700; }
+  .ft-fix { color: var(--color-ink); font-weight: 500; }
+  .ft-fix span { color: #34d399; font-weight: 700; }
+  .ft-arrow { position: relative; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+  .ft-arrow i { position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--a1), var(--a2)); animation: ft-flow 2.2s linear infinite; animation-delay: calc(var(--i) * -.5s); }
+  @keyframes ft-flow { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+  .ft-link { white-space: nowrap; font-size: 13px; font-weight: 600; color: var(--a2l); }
+  @media (max-width: 900px) { .ft-row { grid-template-columns: 1fr; gap: 10px; } .ft-arrow { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .ft-arrow i { animation: none; width: 100%; } }
+</style>

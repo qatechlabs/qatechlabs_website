@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
+import TabWin from '../components/TabWin.astro';
 import { getCollection } from 'astro:content';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -59,12 +60,16 @@ const tracks = [
   </section>
 
   <section class="container-x py-14">
-    <div class="grid gap-6 md:grid-cols-2">
+    <div class="tw" data-tw>
+     <div class="tw-tabs" role="tablist" aria-label="Library tracks" hidden>
+      {tracks.map((t) => <button type="button" role="tab">{t.tag}</button>)}
+     </div>
+     <div class="tw-body">
       {tracks.map((t) => {
         const tPosts = posts.filter((p) => p.data.topic === t.tag);
         const tRes = resources.filter((r) => r.data.topic === t.tag);
         return (
-          <article id={t.slug} class="card scroll-mt-24">
+          <article id={t.slug} class="tw-pan lib scroll-mt-24" role="tabpanel">
             <div class="flex items-start gap-4">
               <span class="rounded-xl bg-surface p-3 text-lab-400"><Icon name={t.icon} /></span>
               <div>
@@ -73,7 +78,7 @@ const tracks = [
               </div>
             </div>
             <ul class="mt-5 flex flex-wrap gap-2">
-              {t.topics.map((x) => <li class="rounded-md bg-surface-2 px-2.5 py-1 text-xs font-medium text-ink">{x}</li>)}
+              {t.topics.map((x) => <li class="lib-c" style={`--d:${t.topics.indexOf(x) * 70}ms`}>{x}</li>)}
             </ul>
             {(tPosts.length > 0 || tRes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
@@ -90,7 +95,15 @@ const tracks = [
           </article>
         );
       })}
+     </div>
     </div>
   </section>
   <CTA title="Want the guided version?" body="The library is free forever. When you want a mentor, a cohort and a project with weekly code review, join a live batch." />
+  <TabWin />
 </Base>
+<style>
+  .lib-c { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+  :global(.tw.ready) .lib.on .lib-c { animation: lib-in .6s cubic-bezier(.16, 1, .3, 1) var(--d) both; }
+  @keyframes lib-in { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+  @media (prefers-reduced-motion: reduce) { :global(.tw.ready) .lib.on .lib-c { animation: none; } }
+</style>

@@ -142,7 +142,7 @@ export const batches = [
 /** Counters on the home and About pages. Only true numbers here. */
 export const stats = [
   { value: 3000, suffix: '+', label: 'Testers trained' },
-  { value: 6, suffix: '', label: 'Live courses' },
+  { value: 12, suffix: '', label: 'Live courses' },
   { value: 20, suffix: '+', label: 'Free cheat sheets and guides' },
   { value: 100, suffix: '%', label: 'Live sessions recorded for you' },
 ];

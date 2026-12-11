@@ -1,0 +1,13 @@
+---
+import Legal from '../layouts/Legal.astro';
+import AgreementTerms from '../components/AgreementTerms.astro';
+---
+<Legal title="Student enrolment agreement" description="The short agreement every QA Tech Labs student signs at enrolment: course details, fees, the 60/40 payment rule, refunds and make-up classes." updated="9 December 2026 (draft)" noindex>
+  <p class="draft">Draft for review. Fields in <span class="fill">[brackets]</span> are filled for each student and batch. Students accept it on the enrol form before paying, by ticking each key term, typing their name and entering a code sent to them.</p>
+  <AgreementTerms />
+</Legal>
+
+<style>
+  .fill { color: var(--color-accent-400); font-family: var(--font-mono); font-size: .9em; }
+  .draft { border: 1px dashed var(--color-accent-500); border-radius: .75rem; padding: .75rem 1rem; font-size: .9rem; }
+</style>

@@ -1,25 +1,41 @@
 ---
 /**
- * QA Tech Labs mark: a "Q" drawn as a continuous test loop whose tail
- * becomes a check mark (quality), with a node at the top-right (AI / tech).
- * Gradient runs violet -> cyan, the brand accent.
+ * QA Tech Labs logo (approved 11 Dec 2026). One ribbon forms the Q, sweeps out of it and crosses
+ * the A: Question to Answer, learner to engineer. The ribbon is the first two letters of the name,
+ * and "TechLabs" follows on the same baseline, so the name is never written twice.
+ * 11 Dec 2026, late: the owner found it read as "OA", so the ribbon now starts inside the hole of the Q and cuts out through the ring.
+ * Colours (chosen by the owner, 11 Dec 2026): Aurora, soft green flowing into violet, on pure black. Kept muted on purpose: bright accents strain the eyes.
  */
-interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean }
-const { class: cls = '', size = 36, wordmark = true } = Astro.props;
+interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean; bare?: boolean }
+const { class: cls = '', size = 36, wordmark = true, bare = false } = Astro.props;
+// bare: the mark alone as a plain picture, for use inside buttons.
+const Tag = bare ? 'span' : 'a';
 const id = 'qtl-' + Math.random().toString(36).slice(2, 7);
+const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 ---
-<a href="/" class={`group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap ${cls}`} aria-label="QA Tech Labs home">
-  <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-    <defs>
-      <linearGradient id={id} x1="6" y1="6" x2="42" y2="42" gradientUnits="userSpaceOnUse">
-        <stop offset="0" stop-color="#a78bfa" />
-        <stop offset="1" stop-color="#22d3ee" />
-      </linearGradient>
-    </defs>
-    <path d="M33.4 35.6A15 15 0 1 1 36.9 29.3" stroke={`url(#${id})`} stroke-width="4.5" stroke-linecap="round" />
-    <path d="M24 26l6.5 6.5L45 18" stroke={`url(#${id})`} stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
-    <circle cx="39.5" cy="8.5" r="3.2" fill="#22d3ee" />
-    <circle cx="39.5" cy="8.5" r="6" stroke="#22d3ee" stroke-opacity=".35" stroke-width="1.5" />
+<Tag href={bare ? undefined : '/'} class={`qtl-logo group ${cls}`} style={`font-size:${(h * 1.18).toFixed(1)}px`} aria-label={bare ? undefined : 'QA Tech Labs home'}>
+  <svg width={w} height={h} viewBox="0 0 1040 600" fill="none" aria-hidden="true" style={`margin-bottom:${(-34 / 600 * h).toFixed(1)}px`}>
+<defs>
+<linearGradient id={id + "q"} gradientUnits="userSpaceOnUse" x1="70" y1="110" x2="560" y2="470"><stop offset="0" stop-color="#9be8c2"/><stop offset="0.42" stop-color="#35c592"/><stop offset="0.78" stop-color="#1d8565"/><stop offset="1" stop-color="#136a52"/></linearGradient>
+<linearGradient id={id + "f"} gradientUnits="userSpaceOnUse" x1="40" y1="330" x2="300" y2="150"><stop offset="0" stop-color="#44ca99"/><stop offset="0.6" stop-color="#2da57b"/><stop offset="1" stop-color="#28966f"/></linearGradient>
+<linearGradient id={id + "l"} gradientUnits="userSpaceOnUse" x1="450" y1="420" x2="760" y2="60"><stop offset="0" stop-color="#31ba8a"/><stop offset="0.45" stop-color="#59a1b9"/><stop offset="0.8" stop-color="#7980dd"/><stop offset="1" stop-color="#9880f2"/></linearGradient>
+<linearGradient id={id + "r"} gradientUnits="userSpaceOnUse" x1="760" y1="120" x2="980" y2="560"><stop offset="0" stop-color="#3f2793"/><stop offset="0.5" stop-color="#5137ad"/><stop offset="0.72" stop-color="#7157d3"/><stop offset="1" stop-color="#8167e6"/></linearGradient>
+<linearGradient id={id + "s"} gradientUnits="userSpaceOnUse" x1="215" y1="430" x2="950" y2="400"><stop offset="0" stop-color="#91e5bd"/><stop offset="0.3" stop-color="#6dd8ac"/><stop offset="0.47" stop-color="#5b9ebc"/><stop offset="0.6" stop-color="#9880f2"/><stop offset="0.74" stop-color="#8a6ff0"/><stop offset="0.9" stop-color="#5f45be"/><stop offset="1" stop-color="#43299c"/></linearGradient>
+<linearGradient id={id + "t"} gradientUnits="userSpaceOnUse" x1="380" y1="560" x2="600" y2="440"><stop offset="0" stop-color="#136a52"/><stop offset="1" stop-color="#2b4a77"/></linearGradient>
+</defs>
+<path fill-rule="evenodd" d="M297 33a272 272 0 1 0 0 544a272 272 0 1 0 0-544ZM297 152a148 148 0 1 1 0 296a148 148 0 1 1 0-296Z" fill={`url(#${id}q)`}/>
+<path d="M26 328C40 240 150 150 297 150C210 158 150 220 149 300C149 330 156 356 168 378C120 380 60 368 26 328Z" fill={`url(#${id}f)`} opacity=".92"/>
+<path d="M360 566C450 590 520 566 548 520C570 484 590 452 606 428L556 420C500 500 440 540 360 566Z" fill={`url(#${id}t)`}/>
+<path d="M700 216C726 128 802 122 844 196L1012 552C1016 560 1012 564 1004 564L892 566C866 566 852 552 842 532L700 240Z" fill={`url(#${id}r)`}/>
+<path d="M438 424L628 96C650 54 680 38 708 38C742 38 768 56 786 92L884 288C856 214 812 152 764 150C738 150 718 176 704 208L578 444Z" fill={`url(#${id}l)`}/>
+<path d="M286 350C340 380 410 398 470 388C500 382 530 374 560 362C640 330 720 322 800 336C870 350 920 384 950 432C920 430 860 436 800 440C792 434 786 432 776 432L604 432C576 476 552 516 528 540C500 562 458 562 424 550C366 514 312 440 286 350Z" fill={`url(#${id}s)`}/>
   </svg>
-  {wordmark && <span class="font-display text-[19px] font-bold tracking-tight text-ink">QA Tech Labs</span>}
-</a>
+  {wordmark && <span class="qtl-tl" aria-hidden="true"><b>Tech</b><i>Labs</i></span>}
+</Tag>
+<style>
+  .qtl-logo { display: inline-flex; flex: none; align-items: baseline; white-space: nowrap; line-height: 1; color: var(--color-ink); font-family: var(--font-sans); letter-spacing: -.045em; }
+  .qtl-logo svg { display: block; flex: none; }
+  .qtl-tl { margin-left: .07em; }
+  .qtl-tl b { font-weight: 800; }
+  .qtl-tl i { font-style: normal; font-weight: 400; }
+</style>

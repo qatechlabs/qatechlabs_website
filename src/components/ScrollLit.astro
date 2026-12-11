@@ -1,0 +1,35 @@
+---
+/** A large statement whose words light up one by one as the visitor scrolls through it. */
+interface Props { text: string; accent?: string[] }
+const { text, accent = [] } = Astro.props;
+const words = text.split(/\s+/);
+const clean = (w: string) => w.replace(/[^\p{L}\p{N}-]/gu, '').toLowerCase();
+---
+<section class="container-x py-20 sm:py-32" data-say="This is the idea behind every course here: you learn from real projects, not slides.">
+  <p class="sl mx-auto max-w-5xl" data-scroll-lit>
+    {words.map((w) => <><span class:list={['sl-w', accent.includes(clean(w)) && 'serif-em sl-em']}>{w}</span>{' '}</>)}
+  </p>
+</section>
+<style>
+  .sl { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.9rem, 5vw, 4.2rem); line-height: 1.12; letter-spacing: -.045em; text-wrap: balance; }
+  .sl-w { color: var(--color-ink); opacity: .14; transition: opacity .35s ease; }
+  .sl-w.lit { opacity: 1; }
+  .sl-em { font-size: 1.08em; }
+  @media (prefers-reduced-motion: reduce) { .sl-w { opacity: 1; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scroll-lit]').forEach((el) => {
+    const words = [...el.querySelectorAll<HTMLElement>('.sl-w')];
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      // 0 when the text enters at 85% of the screen, 1 when its end passes 45%.
+      const p = (innerHeight * 0.85 - r.top) / (r.height + innerHeight * 0.4);
+      const n = Math.round(Math.max(0, Math.min(1, p)) * words.length);
+      words.forEach((w, i) => w.classList.toggle('lit', i < n));
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    update();
+  });
+</script>

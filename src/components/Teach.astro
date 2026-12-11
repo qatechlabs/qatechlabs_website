@@ -1,0 +1,341 @@
+---
+// "See how we teach": one stage, four moments that play by themselves (watch, do, get reviewed, interview).
+import { site, whatsappLink } from '../config/site';
+const tabs = [
+  ['Watch it built', 'The trainer writes real tests live and answers your questions as they come.'],
+  ['Do it yourself', 'You repeat it on a practice app until it runs without help.'],
+  ['Get reviewed', 'Your code is read line by line, and you fix what the review finds.'],
+  ['Face the interview', 'You practise explaining your own framework before a real interviewer asks.'],
+];
+const boxes = [
+  ['Tests', 'what the business needs checked'],
+  ['Page objects', 'one place for each screen'],
+  ['Fixtures', 'sign-in and data, set up once'],
+  ['CI', 'runs on every pull request'],
+  ['Report', 'what failed, with a trace'],
+];
+---
+<section class="container-x py-14 sm:py-20 tc" data-say="Four moments from the course: watch a class, do the work yourself, get your code reviewed, and face the interview.">
+  <h2 class="title-xl max-w-3xl">See how we teach</h2>
+  <p class="mt-4 max-w-2xl text-lg text-muted">Not slides and theory. You watch real tests being written, write them yourself, and get your work checked.</p>
+
+  <div class="tc-stage" data-teach>
+    <div class="tc-tabs" role="tablist" aria-label="How a course works">
+      {tabs.map(([t, d], i) => (
+        <button type="button" role="tab" id={`tc-t${i}`} aria-controls={`tc-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+          <em aria-hidden="true">{i + 1}</em>
+          <span><strong>{t}</strong><small>{d}</small></span>
+          <i aria-hidden="true"></i>
+        </button>
+      ))}
+      <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost tc-cta">Book a free demo class</a>
+    </div>
+
+    <div class="tc-screen">
+      <!-- 1 Watch it built -->
+      <div class="tc-p" role="tabpanel" id="tc-p0" aria-labelledby="tc-t0">
+        <div class="tc-call">
+          <div class="tc-win">
+            <div class="tc-wb"><u></u><u></u><u></u><span>Shared screen: checkout.spec.ts</span><b class="tc-rec"><i></i>Recording</b></div>
+            <ol class="tc-code" data-lines='["test(&apos;pays by card&apos;, async ({ page }) => {","  await page.goto(&apos;/checkout&apos;);","  await page.getByLabel(&apos;Card number&apos;).fill(card);","  await expect(page.getByText(&apos;Order placed&apos;)).toBeVisible();","});"]'></ol>
+          </div>
+          <div class="tc-ppl">
+            <div class="tc-tile"><span class="tc-av"></span>Trainer<i class="tc-eq"><b></b><b></b><b></b><b></b></i></div>
+            <p class="tc-msg" data-k="q"><small>A student asks</small><span data-type="Why getByLabel and not an id?"></span></p>
+            <p class="tc-msg tc-a" data-k="a"><small>Answered live</small><span data-type="Because the label is what the user sees. Ids change, labels rarely do."></span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 Do it yourself -->
+      <div class="tc-p" role="tabpanel" id="tc-p1" aria-labelledby="tc-t1" hidden>
+        <div class="tc-split">
+          <div class="tc-win">
+            <div class="tc-wb"><u></u><u></u><u></u><span>checkout.spec.ts</span></div>
+            <ol class="tc-code tc-static">
+              <li><b>✓</b><span data-hl="await page.goto('/shop');"></span></li>
+              <li><b>✓</b><span data-hl="await page.getByRole('button', { name: 'Add to cart' }).click();"></span></li>
+              <li><b>✓</b><span data-hl="await page.getByRole('button', { name: 'Pay' }).click();"></span></li>
+              <li><b>✓</b><span data-hl="await expect(page.getByText('Order placed')).toBeVisible();"></span></li>
+            </ol>
+            <p class="tc-res" data-k="pass">✓ 1 passed <em>(2.1s)</em></p>
+          </div>
+          <div class="tc-win tc-br">
+            <div class="tc-wb"><u></u><u></u><u></u><span class="tc-url">about:blank</span></div>
+            <div class="tc-pg">
+              <div class="tc-view" data-k="shop">
+                <div class="tc-prod"><div class="tc-ph"></div><div><strong>Wireless headphones</strong><small>₹2,499</small><span class="tc-b" data-k="add">Add to cart</span></div></div>
+                <div class="tc-cart">Cart <b data-k="badge">1</b><span class="tc-b" data-k="pay">Pay</span></div>
+              </div>
+              <div class="tc-view tc-done" data-k="done">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" /><path d="M20 33l8 8 16-18" /></svg>
+                <strong>Order placed</strong><small>A receipt is on its way to your email.</small>
+              </div>
+              <i class="tc-ptr" aria-hidden="true"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Get reviewed -->
+      <div class="tc-p" role="tabpanel" id="tc-p2" aria-labelledby="tc-t2" hidden>
+        <div class="tc-win">
+          <div class="tc-wb"><u></u><u></u><u></u><span>your-repo / checkout.spec.ts</span><b class="tc-stamp" data-k="ok">✓ Approved</b></div>
+          <ol class="tc-code tc-static tc-rv">
+            <li><span data-hl="await page.getByRole('button', { name: 'Pay' }).click();"></span></li>
+            <li class="tc-bad" data-k="bad"><span data-hl="await page.waitForTimeout(5000);"></span></li>
+            <li class="tc-cm" data-k="cm"><strong>Trainer</strong><span data-type="A fixed wait hides the real problem and slows every run. Wait for the thing you actually need."></span></li>
+            <li class="tc-good" data-k="good"><span data-code="await expect(page.getByText('Order placed')).toBeVisible();"></span></li>
+            <li><span data-hl="await expect(page).toHaveURL('/orders');"></span></li>
+            <i class="tc-scan" aria-hidden="true"></i>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 4 Face the interview -->
+      <div class="tc-p" role="tabpanel" id="tc-p3" aria-labelledby="tc-t3" hidden>
+        <div class="tc-iv">
+          <p class="tc-q"><small>Interviewer</small><span data-type="Walk me through your framework."></span></p>
+          <div class="tc-flow">
+            <svg class="tc-wire" aria-hidden="true"><path /><circle r="5" /></svg>
+            {boxes.map(([t, d]) => <div class="tc-bx"><strong>{t}</strong><span>{d}</span></div>)}
+          </div>
+          <p class="tc-res" data-k="end">You built every box yourself, so you can explain every box.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .tc-stage { margin-top: 2.25rem; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .tc-tabs { display: grid; gap: 8px; }
+  .tc-tabs button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 14px; align-items: flex-start; padding: 15px 16px; border-radius: 18px; border: 1px solid rgb(255 255 255 / .09); position: relative; overflow: hidden; opacity: .62; transition: opacity .35s, background .35s, border-color .35s; }
+  .tc-tabs button:hover { opacity: .9; }
+  .tc-tabs button:focus-visible { outline: 2px solid var(--a2); outline-offset: 2px; }
+  .tc-tabs em { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 650; border: 1px solid rgb(255 255 255 / .2); transition: all .35s; }
+  .tc-tabs strong { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; color: var(--color-ink); }
+  .tc-tabs small { display: grid; grid-template-rows: 0fr; font-size: .9rem; line-height: 1.45; color: var(--color-muted); transition: grid-template-rows .45s cubic-bezier(.16, 1, .3, 1), margin .45s; }
+  .tc-tabs small::before { content: none; }
+  .tc-tabs small { overflow: hidden; max-height: 0; transition: max-height .5s cubic-bezier(.16, 1, .3, 1), margin .4s; }
+  .tc-tabs [aria-selected='true'] { opacity: 1; background: #0a0a0c; border-color: rgb(255 255 255 / .2); }
+  .tc-tabs [aria-selected='true'] small { max-height: 6em; margin-top: 4px; }
+  .tc-tabs [aria-selected='true'] em { background: linear-gradient(135deg, var(--a1), var(--a2)); border-color: transparent; color: #04110d; }
+  .tc-tabs button > i { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(var(--p, 0)); transform-origin: 0 50%; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .tc-cta { margin-top: 10px; justify-self: start; }
+
+  .tc-screen { display: grid; min-width: 0; perspective: 1400px; align-content: start; }
+  @media (min-width: 1024px) { .tc-screen { min-height: 350px; } }
+  .tc-p { grid-area: 1 / 1; min-width: 0; }
+  .tc-p[hidden] { display: none; }
+  .tc-p.tc-in { animation: tc-in .7s cubic-bezier(.16, 1, .3, 1); }
+  @keyframes tc-in { from { opacity: 0; transform: translateY(18px) rotateX(6deg) scale(.985); filter: blur(6px); } }
+
+  .tc-win { border: 1px solid rgb(255 255 255 / .12); border-radius: 18px; background: #000; overflow: hidden; min-width: 0; position: relative; box-shadow: 0 30px 80px -40px color-mix(in srgb, var(--a2) 55%, transparent); }
+  .tc-wb { display: flex; align-items: center; gap: 6px; padding: 12px 15px; border-bottom: 1px solid rgb(255 255 255 / .08); font: 12px var(--font-code); color: var(--color-dim); }
+  .tc-wb u { width: 9px; height: 9px; border-radius: 50%; background: #2a2a2d; }
+  .tc-wb span { margin-left: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-rec { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; font: 500 12px var(--font-sans); color: var(--color-muted); white-space: nowrap; }
+  .tc-rec i { width: 8px; height: 8px; border-radius: 50%; background: #e0796f; animation: tc-bl 1.4s infinite; }
+  @keyframes tc-bl { 50% { opacity: .25; } }
+
+  .tc-code { list-style: none; margin: 0; padding: 16px 10px; font: 13.5px/1.55 var(--font-code); color: #c9ccc6; display: grid; gap: 2px; min-height: 212px; align-content: start; position: relative; }
+  .tc-code li { padding: 6px 10px 6px 14px; border-radius: 8px; overflow-wrap: anywhere; white-space: pre-wrap; position: relative; transition: background .35s; }
+  .tc-code.tc-static li { padding-left: 32px; }
+  .tc-code li > b { position: absolute; left: 10px; color: var(--a1); opacity: 0; transform: scale(.4); transition: opacity .3s, transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+  .tc-code li.tc-ok > b { opacity: 1; transform: none; }
+  .tc-code li.tc-cur { background: color-mix(in srgb, var(--a2) 17%, transparent); }
+  .tc-code li.tc-hl { background: color-mix(in srgb, var(--a1) 16%, transparent); }
+  .tc-code .k { font-style: normal; color: var(--a2l); }
+  .tc-code .s { font-style: normal; color: var(--a1l); }
+  .tc-caret::after { content: ''; display: inline-block; width: 2px; height: 1.05em; margin-left: 1px; vertical-align: -.16em; background: var(--a1l); animation: tc-bl .9s steps(2) infinite; }
+  .tc-res { margin: 0 18px 18px; font: 600 14.5px var(--font-sans); color: var(--a1l); opacity: 0; transform: translateY(6px); transition: opacity .45s, transform .45s; }
+  .tc-res em { font-style: normal; font-weight: 400; color: var(--color-dim); }
+  .tc-res.tc-on { opacity: 1; transform: none; }
+
+  .tc-call { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 14px; }
+  .tc-ppl { display: grid; gap: 10px; align-content: start; }
+  .tc-tile { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--a1) 45%, transparent); background: #000; font-size: 14px; font-weight: 600; color: var(--color-ink); }
+  .tc-av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2)); }
+  .tc-eq { margin-left: auto; display: flex; gap: 3px; align-items: center; height: 18px; }
+  .tc-eq b { width: 3px; height: 4px; border-radius: 2px; background: var(--a1); }
+  .tc-talk .tc-eq b { animation: tc-eq .5s ease-in-out infinite alternate; }
+  .tc-eq b:nth-child(2) { animation-delay: -.2s; } .tc-eq b:nth-child(3) { animation-delay: -.35s; } .tc-eq b:nth-child(4) { animation-delay: -.1s; }
+  @keyframes tc-eq { to { height: 17px; } }
+  .tc-msg { padding: 11px 13px; border-radius: 14px; background: rgb(255 255 255 / .07); font-size: 14px; color: var(--color-ink); opacity: 0; transform: translateY(10px) scale(.96); transform-origin: 0 100%; transition: opacity .4s, transform .5s cubic-bezier(.3, 1.4, .5, 1); }
+  .tc-msg.tc-on { opacity: 1; transform: none; }
+  .tc-msg.tc-a { background: color-mix(in srgb, var(--a1) 10%, transparent); border: 1px solid color-mix(in srgb, var(--a1) 35%, transparent); }
+  .tc-msg small { display: block; font-size: 11.5px; color: var(--color-dim); }
+
+  .tc-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 14px; align-items: stretch; }
+  .tc-pg { position: relative; min-height: 250px; overflow: hidden; }
+  .tc-view { position: absolute; inset: 0; padding: 20px; display: grid; gap: 14px; align-content: start; opacity: 0; transform: translateX(26px); transition: opacity .45s, transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .tc-view.tc-on { opacity: 1; transform: none; }
+  .tc-view.tc-out { opacity: 0; transform: translateX(-26px); }
+  .tc-prod { display: flex; gap: 14px; align-items: center; }
+  .tc-ph { flex: none; width: 84px; height: 84px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--a1) 40%, transparent), color-mix(in srgb, var(--a2) 40%, transparent)); }
+  .tc-prod strong { display: block; color: var(--color-ink); }
+  .tc-prod small { display: block; color: var(--color-dim); margin: 2px 0 8px; }
+  .tc-b { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .22); font-size: 13px; font-weight: 600; color: var(--color-ink); transition: transform .15s, background .25s, color .25s, border-color .25s; position: relative; }
+  .tc-b.tc-press { transform: scale(.92); background: linear-gradient(90deg, var(--a1), var(--a2)); color: #04110d; border-color: transparent; }
+  .tc-b.tc-press::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; border: 2px solid var(--a1l); animation: tc-rip .6s ease-out forwards; }
+  @keyframes tc-rip { to { inset: -18px; opacity: 0; } }
+  .tc-cart { display: flex; align-items: center; gap: 10px; padding-top: 14px; border-top: 1px solid rgb(255 255 255 / .08); font-size: 14px; color: var(--color-ink); }
+  .tc-cart b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--a2); color: #000; font-size: 12px; transform: scale(0); transition: transform .45s cubic-bezier(.3, 1.8, .5, 1); }
+  .tc-cart b.tc-on { transform: none; }
+  .tc-cart .tc-b { margin-left: auto; }
+  .tc-done { place-items: center; align-content: center; text-align: center; gap: 6px; }
+  .tc-done svg { width: 64px; height: 64px; fill: none; stroke: var(--a1); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .tc-done circle { stroke-dasharray: 170; stroke-dashoffset: 170; }
+  .tc-done path { stroke-dasharray: 40; stroke-dashoffset: 40; }
+  .tc-done.tc-on circle { transition: stroke-dashoffset .7s ease .2s; stroke-dashoffset: 0; }
+  .tc-done.tc-on path { transition: stroke-dashoffset .4s ease .8s; stroke-dashoffset: 0; }
+  .tc-done strong { font-family: var(--font-display); font-size: 1.3rem; color: var(--color-ink); }
+  .tc-done small { color: var(--color-muted); }
+  .tc-ptr { position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px rgb(255 255 255 / .18); transform: translate(var(--x, 220px), var(--y, 30px)); transition: transform .8s cubic-bezier(.3, .8, .2, 1), opacity .3s; opacity: 0; }
+  .tc-ptr.tc-on { opacity: .92; }
+
+  .tc-rv { min-height: 250px; }
+  .tc-stamp { margin-left: auto; font: 700 12.5px var(--font-sans); color: var(--a1l); padding: 3px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--a1) 55%, transparent); opacity: 0; transform: scale(1.6) rotate(-8deg); transition: opacity .3s, transform .5s cubic-bezier(.3, 1.6, .5, 1); white-space: nowrap; }
+  .tc-stamp.tc-on { opacity: 1; transform: none; }
+  .tc-code li.tc-bad.tc-on { background: rgb(224 121 111 / .14); }
+  .tc-code li.tc-bad.tc-del { opacity: .45; text-decoration: line-through; text-decoration-color: #e0796f; }
+  .tc-code li.tc-cm, .tc-code li.tc-good { display: grid; grid-template-rows: 0fr; padding-top: 0; padding-bottom: 0; opacity: 0; transition: grid-template-rows .5s cubic-bezier(.16, 1, .3, 1), padding .5s, opacity .4s, margin .5s; }
+  .tc-code li.tc-cm > *, .tc-code li.tc-good > * { min-height: 0; overflow: hidden; }
+  .tc-code li.tc-cm { font: 14px/1.5 var(--font-sans); color: #d9dcd6; background: color-mix(in srgb, var(--a2) 13%, transparent); border-left: 3px solid var(--a2); border-radius: 4px 10px 10px 4px; margin-left: 32px; padding-left: 14px; grid-template-columns: 1fr; }
+  .tc-code li.tc-cm strong { font-size: 12px; color: var(--a2l); grid-row: 1; }
+  .tc-code li.tc-cm { grid-template-rows: 0fr 0fr; }
+  .tc-code li.tc-cm.tc-on { grid-template-rows: auto 1fr; padding-top: 10px; padding-bottom: 10px; opacity: 1; margin-top: 4px; margin-bottom: 4px; }
+  .tc-code li.tc-good { background: color-mix(in srgb, var(--a1) 13%, transparent); }
+  .tc-code li.tc-good.tc-on { grid-template-rows: 1fr; padding-top: 6px; padding-bottom: 6px; opacity: 1; }
+  .tc-scan { position: absolute; left: 10px; right: 10px; top: 16px; height: 34px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--a2) 60%, transparent); background: color-mix(in srgb, var(--a2) 8%, transparent); opacity: 0; transform: translateY(var(--sy, 0)); transition: transform .6s cubic-bezier(.3, .8, .2, 1), opacity .3s; pointer-events: none; }
+  .tc-scan.tc-on { opacity: 1; }
+
+  .tc-iv { border: 1px solid rgb(255 255 255 / .12); border-radius: 18px; background: #000; padding: clamp(18px, 3vw, 30px); }
+  .tc-q { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.35rem, 2.5vw, 2rem); letter-spacing: -.03em; color: var(--color-ink); min-height: 2.6em; }
+  .tc-q small { display: block; font: 500 12.5px var(--font-sans); letter-spacing: 0; color: var(--a2l); margin-bottom: 4px; }
+  .tc-flow { position: relative; margin: 22px 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+  .tc-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .tc-wire path { fill: none; stroke: url(#none); stroke: color-mix(in srgb, var(--a1) 70%, var(--a2)); stroke-width: 2; stroke-dasharray: var(--len, 1000); stroke-dashoffset: var(--off, 1000); transition: stroke-dashoffset .9s cubic-bezier(.3, .8, .2, 1); opacity: .75; }
+  .tc-wire circle { fill: var(--a1l); opacity: 0; filter: drop-shadow(0 0 8px var(--a1)); }
+  .tc-wire.tc-go circle { opacity: 1; }
+  .tc-bx { position: relative; padding: 15px 13px; border-radius: 16px; border: 1px solid rgb(255 255 255 / .14); background: #000; opacity: 0; transform: translateY(16px) scale(.94); transition: opacity .4s, transform .55s cubic-bezier(.3, 1.4, .5, 1), border-color .4s, box-shadow .4s; }
+  .tc-bx.tc-on { opacity: 1; transform: none; border-color: color-mix(in srgb, var(--a1) 50%, transparent); }
+  .tc-bx.tc-lit { box-shadow: 0 0 0 1px var(--a1l), 0 0 34px -6px var(--a1); }
+  .tc-bx strong { display: block; font-family: var(--font-display); font-size: 1.08rem; color: var(--color-ink); }
+  .tc-bx span { font-size: 13px; line-height: 1.4; display: block; color: var(--color-muted); }
+  .tc-iv .tc-res { margin: 0; font-size: 1rem; }
+
+  @media (max-width: 1023px) {
+    .tc-stage { grid-template-columns: 1fr; }
+    .tc-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tc-tabs button { flex-direction: column; gap: 8px; padding: 12px; }
+    .tc-tabs small { display: none; }
+    .tc-tabs strong { font-size: 1rem; }
+    .tc-cta { display: none; }
+  }
+  @media (max-width: 767px) {
+    .tc-tabs { grid-template-columns: 1fr 1fr; }
+    .tc-call, .tc-split { grid-template-columns: 1fr; }
+    .tc-flow { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .tc-wire { display: none; }
+    .tc-code { font-size: 12.5px; min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .tc-stage *, .tc-stage *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<script>
+  const hl = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/('[^']*')/g, '<i class="s">$1</i>').replace(/\b(await|const|test|expect|async)\b/g, '<i class="k">$1</i>');
+  document.querySelectorAll<HTMLElement>('[data-teach]').forEach((root) => {
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...root.querySelectorAll<HTMLElement>('[role=tab]')], pans = [...root.querySelectorAll<HTMLElement>('.tc-p')];
+    let cur = 0, run = 0, auto = true, vis = false;
+    const $ = (p: HTMLElement, k: string) => p.querySelector<HTMLElement>(`[data-k="${k}"]`)!;
+    const on = (e: Element | null, c = 'tc-on') => e?.classList.add(c), off = (e: Element | null, c = 'tc-on') => e?.classList.remove(c);
+
+    // Static code and first-paint state
+    root.querySelectorAll<HTMLElement>('[data-hl]').forEach((e) => (e.innerHTML = hl(e.dataset.hl!)));
+    const reset = (p: HTMLElement) => {
+      p.querySelectorAll('.tc-on,.tc-ok,.tc-cur,.tc-hl,.tc-del,.tc-press,.tc-out,.tc-lit,.tc-go,.tc-talk,.tc-caret').forEach((e) => e.classList.remove('tc-on', 'tc-ok', 'tc-cur', 'tc-hl', 'tc-del', 'tc-press', 'tc-out', 'tc-lit', 'tc-go', 'tc-talk', 'tc-caret'));
+      p.querySelectorAll<HTMLElement>('[data-type],[data-code]').forEach((e) => (e.textContent = ''));
+      const ol = p.querySelector<HTMLElement>('[data-lines]'); if (ol) ol.innerHTML = '';
+      const u = p.querySelector('.tc-url'); if (u) u.textContent = 'about:blank';
+      const w = p.querySelector<SVGElement>('.tc-wire'); if (w) w.style.setProperty('--off', w.style.getPropertyValue('--len') || '1000');
+    };
+    const finish = (p: HTMLElement) => { // everything shown, for reduced motion
+      reset(p);
+      p.querySelectorAll<HTMLElement>('[data-type]').forEach((e) => (e.textContent = e.dataset.type!));
+      p.querySelectorAll<HTMLElement>('[data-code]').forEach((e) => (e.innerHTML = hl(e.dataset.code!)));
+      const ol = p.querySelector<HTMLElement>('[data-lines]'); if (ol) ol.innerHTML = (JSON.parse(ol.dataset.lines!) as string[]).map((l) => `<li>${hl(l)}</li>`).join('');
+      p.querySelectorAll('.tc-msg,.tc-res,.tc-stamp,.tc-bx,.tc-cm,.tc-good,.tc-bad,[data-k=done],[data-k=badge]').forEach((e) => on(e));
+      p.querySelectorAll('.tc-static li').forEach((e) => on(e, 'tc-ok')); on(p.querySelector('.tc-bad'), 'tc-del');
+      const u = p.querySelector('.tc-url'); if (u) u.textContent = 'shop.example/orders';
+    };
+
+    const scene = async (i: number, id: number) => {
+      const p = pans[i], bar = tabs[i];
+      const w = (ms: number) => new Promise<void>((res, rej) => setTimeout(() => (run === id ? res() : rej(0)), ms));
+      const type = async (e: HTMLElement, text: string, sp = 26, code = false) => {
+        on(e, 'tc-caret'); for (let n = 1; n <= text.length; n++) { e.textContent = text.slice(0, n); await w(sp + Math.random() * sp * .8); }
+        off(e, 'tc-caret'); if (code) e.innerHTML = hl(text);
+      };
+      const prog = (v: number) => bar.style.setProperty('--p', String(v));
+      reset(p); prog(0);
+      await w(450);
+      if (i === 0) {
+        const ol = p.querySelector<HTMLElement>('[data-lines]')!, L = JSON.parse(ol.dataset.lines!) as string[], tile = p.querySelector('.tc-tile');
+        const line = async (t: string) => { const li = document.createElement('li'); ol.append(li); on(tile, 'tc-talk'); await type(li, t, 20, true); off(tile, 'tc-talk'); return li; };
+        await line(L[0]); prog(.15); await line(L[1]); prog(.3);
+        const l3 = await line(L[2]); prog(.45); await w(350);
+        on($(p, 'q')); await type($(p, 'q').querySelector('span')!, $(p, 'q').querySelector<HTMLElement>('span')!.dataset.type!, 28); prog(.6); await w(500);
+        on(l3, 'tc-hl'); on(tile, 'tc-talk'); on($(p, 'a')); await type($(p, 'a').querySelector('span')!, $(p, 'a').querySelector<HTMLElement>('span')!.dataset.type!, 22); off(tile, 'tc-talk'); prog(.8); await w(500);
+        off(l3, 'tc-hl'); await line(L[3]); await line(L[4]); prog(1); await w(1500);
+      } else if (i === 1) {
+        const li = [...p.querySelectorAll<HTMLElement>('.tc-static li')], pg = p.querySelector<HTMLElement>('.tc-pg')!, ptr = p.querySelector<HTMLElement>('.tc-ptr')!, url = p.querySelector('.tc-url')!;
+        const go = async (t: HTMLElement) => { const a = pg.getBoundingClientRect(), b = t.getBoundingClientRect(); ptr.style.setProperty('--x', `${b.left - a.left + b.width / 2}px`); ptr.style.setProperty('--y', `${b.top - a.top + b.height / 2}px`); on(ptr); await w(850); on(t, 'tc-press'); await w(420); off(t, 'tc-press'); };
+        on(li[0], 'tc-cur'); await w(500); url.textContent = 'shop.example/shop'; on($(p, 'shop')); await w(800); off(li[0], 'tc-cur'); on(li[0], 'tc-ok'); prog(.25);
+        on(li[1], 'tc-cur'); await go($(p, 'add')); on($(p, 'badge')); await w(450); off(li[1], 'tc-cur'); on(li[1], 'tc-ok'); prog(.5);
+        on(li[2], 'tc-cur'); await go($(p, 'pay')); off(li[2], 'tc-cur'); on(li[2], 'tc-ok'); prog(.7);
+        on(li[3], 'tc-cur'); off(ptr); on($(p, 'shop'), 'tc-out'); url.textContent = 'shop.example/orders'; on($(p, 'done')); await w(1500); off(li[3], 'tc-cur'); on(li[3], 'tc-ok'); prog(.9);
+        await w(300); on($(p, 'pass')); prog(1); await w(1900);
+      } else if (i === 2) {
+        const ol = p.querySelector<HTMLElement>('.tc-rv')!, scan = p.querySelector<HTMLElement>('.tc-scan')!, bad = $(p, 'bad'), lis = [...ol.querySelectorAll<HTMLElement>(':scope > li')];
+        const to = (e: HTMLElement) => { scan.style.setProperty('--sy', `${e.offsetTop - 16}px`); scan.style.height = `${e.offsetHeight}px`; };
+        to(lis[0]); on(scan); await w(700); prog(.12); to(bad); await w(750); on(bad); prog(.25); await w(500);
+        on($(p, 'cm')); await w(350); await type($(p, 'cm').querySelector<HTMLElement>('[data-type]')!, $(p, 'cm').querySelector<HTMLElement>('[data-type]')!.dataset.type!, 20); prog(.55); await w(700);
+        on(bad, 'tc-del'); off(scan); await w(400); on($(p, 'good')); await w(350);
+        const g = $(p, 'good').querySelector<HTMLElement>('[data-code]')!; await type(g, g.dataset.code!, 18, true); prog(.85); await w(600);
+        on($(p, 'ok')); prog(1); await w(2000);
+      } else {
+        const q = p.querySelector<HTMLElement>('.tc-q span')!, flow = p.querySelector<HTMLElement>('.tc-flow')!, bx = [...flow.querySelectorAll<HTMLElement>('.tc-bx')], svg = flow.querySelector<SVGSVGElement>('.tc-wire')!, path = svg.querySelector('path')!, dot = svg.querySelector('circle')!;
+        const a = flow.getBoundingClientRect(), pts = bx.map((b) => { const r = b.getBoundingClientRect(); return [r.left - a.left, r.right - a.left, r.top - a.top + r.height / 2]; });
+        const wide = pts[1][2] === pts[0][2];
+        path.setAttribute('d', wide ? pts.slice(0, -1).map((c, n) => `M${c[1]} ${c[2]} C${c[1] + 14} ${c[2] - 14}, ${pts[n + 1][0] - 14} ${c[2] + 14}, ${pts[n + 1][0]} ${pts[n + 1][2]}`).join(' ') : '');
+        const len = wide ? path.getTotalLength() : 0; svg.style.setProperty('--len', String(len)); svg.style.setProperty('--off', String(len));
+        await type(q, q.dataset.type!, 34); prog(.15); await w(500);
+        for (let n = 0; n < bx.length; n++) { on(bx[n]); if (n) svg.style.setProperty('--off', String(len * (1 - n / (bx.length - 1)))); await w(720); prog(.15 + (n + 1) * .12); }
+        if (wide) { // a light runs the whole path once, lighting each box as it passes
+          on(svg, 'tc-go'); const t0 = performance.now(), D = 2200;
+          await new Promise<void>((res, rej) => { const f = (t: number) => { if (run !== id) return rej(0); const k = Math.min(1, (t - t0) / D), x = pts[0][0] + (pts[4][1] - pts[0][0]) * k; dot.setAttribute('cx', String(x)); dot.setAttribute('cy', String(pts[0][2] + Math.sin(k * 25) * 3)); bx.forEach((b, n) => b.classList.toggle('tc-lit', x >= pts[n][0] && x <= pts[n][1])); k < 1 ? requestAnimationFrame(f) : res(); }; requestAnimationFrame(f); });
+          off(svg, 'tc-go'); bx.forEach((b) => off(b, 'tc-lit'));
+        } else await w(600);
+        prog(.9); on($(p, 'end')); prog(1); await w(2400);
+      }
+    };
+
+    const show = (i: number, user = false) => {
+      cur = i; const id = ++run; if (user) auto = false;
+      tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; if (n !== i) t.style.setProperty('--p', '0'); });
+      pans.forEach((p, n) => { p.hidden = n !== i; p.classList.toggle('tc-in', n === i); });
+      if (RM) { finish(pans[i]); tabs[i].style.setProperty('--p', '1'); return; }
+      if (!vis) { reset(pans[i]); return; }
+      scene(i, id).then(() => { if (run !== id) return; auto ? show((i + 1) % pans.length) : show(i); }).catch(() => {});
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => show(i, true));
+      t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const n = (i + d + tabs.length) % tabs.length; tabs[n].focus(); show(n, true); });
+    });
+    new IntersectionObserver((e) => { const v = e[0].isIntersecting; if (v === vis) return; vis = v; v ? show(cur) : (run++, 0); }, { threshold: .25 }).observe(root);
+    show(0);
+  });
+</script>

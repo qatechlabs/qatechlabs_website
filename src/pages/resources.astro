@@ -34,25 +34,30 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
   </section>
 
   <section class="container-x py-14">
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <h2 class="flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="download" class="h-6 w-6 text-lab-400" />Free <span class="text-base font-normal text-dim">({free.length})</span></h2>
-      <div class="flex flex-wrap gap-2" role="group" aria-label="Filter by topic">
-        <button type="button" data-filter="all" class="filter-chip is-active">All</button>
-        {topics.map((t) => <button type="button" data-filter={t} class="filter-chip">{label[t] ?? t}</button>)}
+    <h2 class="flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="download" class="h-6 w-6 text-lab-400" />Free <span class="text-base font-normal text-dim">({free.length})</span></h2>
+    <div class="rk mt-6" data-rk>
+      <label class="rk-s">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" placeholder="Search the free downloads" aria-label="Search the free downloads" autocomplete="off" data-rk-q />
+        <b data-rk-n aria-live="polite"></b>
+      </label>
+      <div class="rk-chips" role="tablist" aria-label="Free resources by topic" data-rk-chips hidden>
+        {topics.map((t) => <button type="button" role="tab">{label[t] ?? t}<sup>{free.filter((r) => r.data.topic === t).length}</sup></button>)}
       </div>
-    </div>
-    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {free.map((r) => (
-        <a href={`/resources/${r.id}`} data-topic={r.data.topic} class="resource-card card group flex flex-col">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-lab-300">{r.data.type}</span>
-            <span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-dim">{label[r.data.topic] ?? r.data.topic}</span>
-          </div>
-          <h3 class="mt-3 font-bold text-ink group-hover:text-lab-300">{r.data.title}</h3>
-          <p class="mt-2 flex-1 text-sm text-muted">{r.data.description}</p>
-          <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-lab-300">Read or download PDF <span aria-hidden="true">→</span></span>
-        </a>
-      ))}
+      <div class="rk-b">
+        <div class="rk-stack" data-rk-stack></div>
+        <div class="rk-lists">
+          {topics.map((t) => (
+            <div class="rk-g" data-rk-g>
+              <p class="rk-k">{label[t] ?? t}</p>
+              <ol>
+                {free.filter((r) => r.data.topic === t).map((r) => <li><a href={`/resources/${r.id}`} data-type={r.data.type} data-desc={r.data.description} data-topic={label[t] ?? t}>{r.data.title}</a></li>)}
+              </ol>
+            </div>
+          ))}
+        </div>
+        <ul class="rk-found" data-rk-found hidden></ul>
+      </div>
     </div>
 
     <h2 class="mt-16 flex items-center gap-2 text-2xl font-bold text-ink"><Icon name="lock" class="h-6 w-6 text-amber-500" />Premium</h2>
@@ -73,17 +78,104 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
   </section>
   <CTA />
 </Base>
-<style>
-  @reference "../styles/global.css";
-  .filter-chip { @apply rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-muted transition hover:border-accent-500 hover:text-ink; }
-  .filter-chip.is-active { @apply border-accent-500 bg-accent-500/15 text-ink; }
+<style is:global>
+  /* Free downloads as a stack of papers: the top sheet lifts away every few seconds and the list beside it follows. */
+  .rk-s { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 16px; color: var(--color-muted); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); transition: border-color .3s; }
+  .rk-s:focus-within { border-color: color-mix(in srgb, var(--a1) 70%, transparent); }
+  .rk-s input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--color-ink); font-family: var(--font-display); font-weight: 600; font-size: clamp(1.05rem, 2.2vw, 1.45rem); letter-spacing: -.02em; }
+  .rk-s input::placeholder { color: color-mix(in srgb, var(--fg) 38%, transparent); font-weight: 500; } .rk-s input::-webkit-search-cancel-button { display: none; }
+  .rk-s b { font-family: var(--font-mono); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .rk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .rk-chips button { position: relative; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; transition: color .3s, border-color .3s; }
+  .rk-chips button[aria-selected='true'] { color: var(--color-ink); border-color: color-mix(in srgb, var(--a1) 70%, transparent); }
+  .rk-chips button::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; transform: scaleX(var(--p, 0)); transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .rk-chips sup { margin-left: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--color-dim); }
+  .rk-k { margin: 26px 0 8px; font-weight: 600; color: var(--color-ink); }
+  .rk-g a { display: block; padding: 10px 14px; border-radius: 10px; color: var(--color-muted); border-left: 2px solid transparent; transition: color .35s, background .35s, border-color .35s; }
+  .rk-g a:hover, .rk-g a:focus-visible, .rk-g li.on a { color: var(--color-ink); background: color-mix(in srgb, var(--a1) 9%, transparent); border-left-color: var(--a1); }
+  .rk.ready .rk-b { display: grid; gap: 26px; align-items: center; margin-top: 22px; }
+  .rk.ready .rk-k { display: none; }
+  .rk.ready .rk-lists { display: grid; } .rk.ready .rk-g { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; } .rk.ready .rk-g.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .rk-stack { position: relative; height: 380px; display: none; } .rk.ready .rk-stack { display: block; }
+  .rk-sheet { position: absolute; left: 50%; top: 34px; width: 250px; height: 316px; margin-left: -138px; padding: 22px 20px; display: flex; flex-direction: column; border-radius: 6px 18px 6px 6px; background: #070707; border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); transition: transform .8s cubic-bezier(.16, 1, .3, 1), opacity .6s, border-color .4s; }
+  .rk-sheet::before { content: ''; position: absolute; right: -1px; top: -1px; width: 26px; height: 26px; border-radius: 0 0 0 7px; background: linear-gradient(225deg, #000 50%, color-mix(in srgb, var(--fg) 22%, transparent) 50%); }
+  .rk-sheet small { font-family: var(--font-mono); font-size: 11.5px; color: var(--a1l); }
+  .rk-sheet b { margin-top: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.18rem; line-height: 1.14; letter-spacing: -.03em; color: var(--color-ink); }
+  .rk-sheet span { margin-top: 10px; font-size: 13px; line-height: 1.45; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .rk-sheet em { margin-top: auto; align-self: flex-start; font-style: normal; font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 999px; color: var(--on-accent); background: linear-gradient(120deg, var(--a1), var(--a2)); opacity: 0; transition: opacity .4s; }
+  .rk-sheet.top { border-color: color-mix(in srgb, var(--a1) 75%, transparent); } .rk-sheet.top em { opacity: 1; } .rk-sheet:not(.top) { pointer-events: none; } .rk-sheet:not(.top) span { opacity: 0; }
+  .rk-sheet.out { transform: translate(120%, -40px) rotate(18deg) !important; opacity: 0 !important; }
+  .rk.find .rk-stack, .rk.find .rk-lists, .rk.find .rk-chips { display: none !important; }
+  .rk-found { display: grid; gap: 0 36px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  .rk-found a { display: block; padding: 13px 10px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); animation: rk-in .45s cubic-bezier(.16, 1, .3, 1) both; }
+  .rk-found small { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--a1l); } .rk-found b { font-weight: 600; color: var(--color-ink); } .rk-found mark { background: none; color: var(--a1l); }
+  .rk-found a:hover b { color: var(--a1l); } .rk-found .none { padding: 16px 10px; color: var(--color-muted); }
+  @keyframes rk-in { from { opacity: 0; transform: translateY(10px); } }
+  @media (min-width: 900px) { .rk.ready .rk-b { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); min-height: 400px; } .rk.find .rk-b { display: block; } }
+  @media (max-width: 899px) { .rk-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .rk-chips button { flex: none; } .rk-stack { height: 330px; } .rk-sheet { width: 220px; height: 280px; margin-left: -122px; top: 28px; } }
+  @media (prefers-reduced-motion: reduce) { .rk-sheet, .rk-found a { transition: none; animation: none; } }
 </style>
 <script>
-  const chips = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('.resource-card');
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    const f = chip.dataset.filter;
-    chips.forEach((c) => c.classList.toggle('is-active', c === chip));
-    cards.forEach((card) => { card.style.display = f === 'all' || card.dataset.topic === f ? '' : 'none'; });
-  }));
+  document.querySelectorAll<HTMLElement>('[data-rk]').forEach((root) => {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-rk-chips] button')], groups = [...root.querySelectorAll<HTMLElement>('[data-rk-g]')];
+    const stack = root.querySelector<HTMLElement>('[data-rk-stack]')!, found = root.querySelector<HTMLElement>('[data-rk-found]')!;
+    const q = root.querySelector<HTMLInputElement>('[data-rk-q]')!, count = root.querySelector<HTMLElement>('[data-rk-n]')!;
+    const all = [...root.querySelectorAll<HTMLAnchorElement>('[data-rk-g] a')];
+    const touch = !matchMedia('(hover: hover)').matches;
+    let hold = false, seen = false, quiet = 0, picked = 0, last = performance.now();
+    let ti = 0, i = 0, links: HTMLAnchorElement[] = [], sheets: HTMLAnchorElement[] = [], steps = 0, el = 0;
+    const place = () => {
+      const n = links.length;
+      sheets.forEach((s, k) => { const o = (k - i + n) % n; s.classList.remove('out'); s.classList.toggle('top', o === 0); s.style.zIndex = String(30 - o); s.style.opacity = o > 4 ? '0' : '1'; s.style.transform = `translate(${o * 15}px, ${-o * 7}px) rotate(${o * 3.2 - 2}deg) scale(${1 - o * .03})`; });
+      links.forEach((a, k) => a.parentElement!.classList.toggle('on', k === i));
+    };
+    const build = (t: number) => {
+      ti = t; i = 0; steps = 0; el = 0;
+      chips.forEach((c, k) => { c.setAttribute('aria-selected', String(k === t)); if (k !== t) c.style.setProperty('--p', '0'); });
+      groups.forEach((g, k) => { g.classList.toggle('on', k === t); g.inert = k !== t; });
+      const bar = chips[t].parentElement!; bar.scrollTo({ left: chips[t].offsetLeft - (bar.clientWidth - chips[t].offsetWidth) / 2, behavior: 'smooth' });
+      links = [...groups[t].querySelectorAll('a')]; stack.textContent = '';
+      sheets = links.map((a) => { const s = document.createElement('a'); s.href = a.href; s.className = 'rk-sheet'; s.tabIndex = -1; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<small></small><b></b><span></span><em>Read or download PDF</em>'; s.children[0].textContent = a.dataset.type || ''; s.children[1].textContent = a.textContent; s.children[2].textContent = a.dataset.desc || ''; stack.append(s); return s; });
+      links.forEach((a, k) => { if (a.dataset.bound) return; a.dataset.bound = '1'; const pick = () => { if (i !== k) { i = k; el = 0; picked = performance.now(); place(); } }; a.addEventListener('mouseenter', pick); a.addEventListener('focus', pick);
+        // Phones have no hover: the first tap on a title brings its sheet to the top, and the sheet's button (or a second tap) opens it.
+        a.addEventListener('click', (e) => { if (touch && (i !== k || performance.now() - picked < 700)) { e.preventDefault(); pick(); quiet = performance.now() + 12000; const r = stack.getBoundingClientRect(); if (r.top < 90 || r.bottom > innerHeight) { const y0 = scrollY, y1 = Math.max(0, y0 + r.top - (innerHeight - r.height) / 2), t0 = performance.now(); const go = (n: number) => { const p = Math.min(1, (n - t0) / 420), q = 1 - Math.pow(1 - p, 3); scrollTo(0, y0 + (y1 - y0) * q); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go); } } }); });
+      place();
+    };
+    const next = () => {
+      steps++;
+      if (links.length < 2 || steps >= Math.max(3, links.length)) { build((ti + 1) % chips.length); return; }
+      sheets[i].classList.add('out'); i = (i + 1) % links.length; setTimeout(place, 450);
+    };
+    chips.forEach((c, k) => c.addEventListener('click', () => build(k)));
+
+    // Search across every topic. While there is text in the box the stack steps aside for the matches.
+    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+    const search = () => {
+      const v = q.value.trim().toLowerCase(); root.classList.toggle('find', !!v); found.hidden = !v; count.textContent = '';
+      if (!v) return;
+      const hit = all.filter((a) => `${a.textContent} ${a.dataset.type} ${a.dataset.topic} ${a.dataset.desc}`.toLowerCase().includes(v));
+      count.textContent = `${hit.length} of ${all.length}`;
+      const re = new RegExp(`(${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'ig');
+      found.innerHTML = hit.length ? hit.map((a, k) => `<li><a href="${a.getAttribute('href')}" style="animation-delay:${Math.min(k, 8) * 40}ms"><small>${esc(a.dataset.type || '')}, ${esc(a.dataset.topic || '')}</small><b>${esc(a.textContent || '').replace(re, '<mark>$1</mark>')}</b></a></li>`).join('') : '<li class="none">Nothing matches that yet. Try a tool name such as Postman.</li>';
+    };
+    q.addEventListener('input', search);
+    // The empty box suggests searches by typing them into its hint text. It never types into the box itself.
+    const hints = ['flaky tests', 'postman', 'sql joins', 'interview questions', 'checklist', 'selenium waits'];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!calm) (async () => {
+      const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      for (let k = 0; ; k++) { const w = hints[k % hints.length]; for (let n = 1; n <= w.length; n++) { q.placeholder = `Search: ${w.slice(0, n)}`; await sleep(90); } await sleep(2200); }
+    })();
+
+    root.querySelector('[data-rk-chips]')!.removeAttribute('hidden'); root.classList.add('ready'); build(0);
+    const body = root.querySelector<HTMLElement>('.rk-b')!;
+    body.addEventListener('mouseenter', () => { hold = true; }); body.addEventListener('mouseleave', () => { hold = false; });
+    root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') quiet = performance.now() + 12000; });
+    new IntersectionObserver((e) => { seen = e[0].isIntersecting; }, { threshold: .2 }).observe(root);
+    if (!calm) {
+      const STEP = 3400;
+      const tick = (now: number) => { const dt = Math.min(100, now - last); last = now; if (seen && !hold && now > quiet && !q.value && !document.hidden) { el += dt; if (el >= STEP) { el = 0; next(); } } const total = Math.max(3, links.length); chips[ti]?.style.setProperty('--p', String(Math.min(1, (steps + el / STEP) / total))); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }
+  });
 </script>

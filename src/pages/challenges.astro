@@ -16,30 +16,41 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
 <Base title="QA challenges" seoTitle="Real-World QA and Test Automation Challenges with Solutions | QA Tech Labs" description="Practise on real testing problems: flaky Playwright tests, Selenium stale elements, API contract bugs, SQL report mismatches and testing AI features. Each with hints and a worked solution." jsonLd={breadcrumbs([['Challenges', '/challenges']])}>
   <section class="bg-surface-2 py-16">
     <div class="container-x">
-      <SectionHeading level={1} eyebrow="Problem → solution" title="Real-world QA challenges" subtitle="Problems taken from real projects. Try each one yourself, use the hints if you get stuck, then compare with the worked solution and the interview answer." />
+      <SectionHeading level={1} eyebrow="Challenges" title="Real-world QA challenges" subtitle="Problems taken from real projects. Try each one yourself, use the hints if you get stuck, then compare with the worked solution and the interview answer." />
     </div>
   </section>
 
-  <section class="container-x py-14">
-    <h2 class="text-2xl font-bold text-ink">Free challenges <span class="text-base font-normal text-dim">({free.length})</span></h2>
-    <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {free.map((c) => (
-        <a href={`/resources/${c.id}`} class="card group flex flex-col">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="font-semibold uppercase tracking-wider text-lab-300">{c.data.level}</span>
-            <span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-dim">{label[c.data.topic] ?? c.data.topic}</span>
-          </div>
-          <h3 class="mt-3 font-bold text-ink group-hover:text-lab-300">{c.data.title.replace('Challenge: ', '')}</h3>
-          <p class="mt-2 flex-1 text-sm text-muted">{c.data.description}</p>
-          <span class="mt-5 text-sm font-semibold text-lab-300">Take the challenge →</span>
-        </a>
-      ))}
+  <section class="container-x pb-14 pt-6">
+    <!-- A failing run: the eight problems listed like a test report. One opens at a time by itself; point or tap to pick. -->
+    <div class="ch" data-ch>
+      <p class="ch-k"><b>{free.length} free problems, each one broke a real project.</b> <span data-ch-count>One opens every few seconds. Pick any.</span></p>
+      <div class="ch-g">
+        <ol class="ch-l" role="tablist" aria-label="Challenges">
+          {free.map((c, i) => (
+            <li><button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-id={c.id}>
+              <i aria-hidden="true"></i><span class="ch-n">{c.data.title.replace('Challenge: ', '')}</span><em>{c.data.level}</em>
+            </button></li>
+          ))}
+        </ol>
+        <div class="ch-b">
+          {free.map((c, i) => (
+            <article class:list={['ch-p', i === 0 && 'on']}>
+              <p class="ch-m">{c.data.level}, {label[c.data.topic] ?? c.data.topic}</p>
+              <h2 class="ch-t">{c.data.title.replace('Challenge: ', '')}</h2>
+              <p class="ch-w">What went wrong</p>
+              <p class="ch-d">{c.data.description}</p>
+              <p class="ch-s">Inside: the problem, hints if you get stuck, a worked solution and the interview answer.</p>
+              <a href={`/resources/${c.id}`} class="btn-primary mt-6" data-ch-go={c.id}>Take the challenge</a>
+            </article>
+          ))}
+        </div>
+      </div>
     </div>
 
     {paid.map((p) => (
-      <a href={`/resources/${p.id}`} class="card group mt-12 grid gap-6 border-amber-500/40 md:grid-cols-3 md:items-center">
+      <a href={`/resources/${p.id}`} class="card group mt-12 grid gap-6  md:grid-cols-3 md:items-center">
         <div class="md:col-span-2">
-          <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-amber-500"><Icon name="lock" class="h-4 w-4" />Premium pack</span>
+          <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-lab-300"><Icon name="lock" class="h-4 w-4" />Premium pack</span>
           <h2 class="mt-2 text-2xl font-bold text-ink group-hover:text-lab-300">{p.data.title}</h2>
           <p class="mt-2 text-muted">{p.data.description}</p>
         </div>
@@ -52,3 +63,68 @@ const label: Record<string, string> = { Automation: 'Playwright', Selenium: 'Sel
   </section>
   <CTA />
 </Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ch]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.ch-l button')], pans = [...root.querySelectorAll<HTMLElement>('.ch-p')], list = root.querySelector<HTMLElement>('.ch-l')!;
+    const note = root.querySelector<HTMLElement>('[data-ch-count]')!;
+    let cur = 0, el = 0, need = 8000, hold = false, seen = false, quiet = 0, last = performance.now();
+    // Remember which challenges this visitor has opened, on this device only.
+    let done: string[] = []; try { done = JSON.parse(localStorage.getItem('qtl-ch') || '[]'); } catch {}
+    const marks = () => { tabs.forEach((b) => b.classList.toggle('done', done.includes(b.dataset.id!))); if (done.length) note.textContent = `You have opened ${done.length} of ${tabs.length}.`; };
+    root.querySelectorAll<HTMLAnchorElement>('[data-ch-go]').forEach((a) => a.addEventListener('click', () => { const id = a.dataset.chGo!; if (!done.includes(id)) { done.push(id); try { localStorage.setItem('qtl-ch', JSON.stringify(done)); } catch {} } }));
+    const show = (i: number, focus = false) => {
+      cur = i; el = 0; need = Math.min(14000, Math.max(6500, (pans[i].textContent || '').split(/\s+/).length * 150));
+      tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
+      pans.forEach((p, k) => { p.classList.toggle('on', k === i); p.inert = k !== i; });
+      if (list.scrollWidth > list.clientWidth) { const li = tabs[i].parentElement!; list.scrollTo({ left: li.offsetLeft - (list.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' }); }
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => show(i)); b.addEventListener('mouseenter', () => { if (cur !== i) show(i); });
+      b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } });
+    });
+    root.classList.add('ready'); marks(); show(0);
+    addEventListener('pageshow', marks);
+    root.addEventListener('mouseenter', () => { hold = true; }); root.addEventListener('mouseleave', () => { hold = false; });
+    root.addEventListener('focusin', () => { hold = true; }); root.addEventListener('focusout', () => { hold = false; });
+    root.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') quiet = performance.now() + 15000; });
+    new IntersectionObserver((e) => { seen = e[0].isIntersecting; }, { threshold: .2 }).observe(root);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const tick = (now: number) => { const dt = Math.min(100, now - last); last = now; if (seen && !hold && now > quiet && !document.hidden) { el += dt; if (el >= need) show((cur + 1) % tabs.length); } tabs.forEach((b, k) => b.style.setProperty('--p', k === cur ? String(Math.min(1, el / need)) : '0')); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+</script>
+<style is:global>
+  .ch-k { font-size: 15px; color: var(--color-muted); } .ch-k b { color: var(--color-ink); font-weight: 600; }
+  .ch-g { margin-top: 18px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); border-radius: 18px; overflow: hidden; background: #000; }
+  .ch-l { list-style: none; margin: 0; padding: 0; }
+  .ch-l button { position: relative; display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 12px; width: 100%; padding: 15px 20px; text-align: left; color: var(--color-muted); border-bottom: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); transition: color .3s, background .3s; }
+  .ch-l li:last-child button { border-bottom: 0; }
+  .ch-l button::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 2px; transform: scaleX(var(--p, 0)); transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .ch-l button[aria-selected='true'] { color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); }
+  .ch-n { font-weight: 500; font-size: 15.5px; line-height: 1.35; }
+  .ch-l em { font-style: normal; font-size: 12.5px; color: var(--color-dim); white-space: nowrap; }
+  /* Mark: a cross while the problem is unopened, a tick once this visitor has opened it. */
+  .ch-l i { position: relative; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--a2); }
+  .ch-l i::before, .ch-l i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 9px; height: 1.5px; background: var(--a2l); transform: translate(-50%, -50%) rotate(45deg); transition: transform .4s, width .4s, background .4s; }
+  .ch-l i::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  .ch-l .done i { border-color: var(--a1); }
+  .ch-l .done i::before { width: 5px; background: var(--a1l); transform: translate(-115%, 40%) rotate(45deg); }
+  .ch-l .done i::after { width: 9px; background: var(--a1l); transform: translate(-28%, -30%) rotate(-50deg); }
+  .ch-b { padding: clamp(20px, 3vw, 40px); }
+  .ch-p + .ch-p { margin-top: 48px; }
+  .ch-m { font-size: 13.5px; color: var(--a2l); }
+  .ch-t { margin-top: 10px; font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.3rem); line-height: 1.12; letter-spacing: -.02em; color: var(--color-ink); }
+  .ch-w { margin-top: 22px; font-size: 13.5px; font-weight: 600; color: var(--color-ink); }
+  .ch-d { margin-top: 6px; max-width: 56ch; font-size: 17px; line-height: 1.6; color: var(--color-muted-strong); }
+  .ch-s { margin-top: 14px; max-width: 56ch; font-size: 14.5px; color: var(--color-muted); }
+  .ch.ready .ch-b { display: grid; grid-template-columns: minmax(0, 1fr); } .ch-g > * { min-width: 0; }
+  .ch.ready .ch-p { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transform: translateY(12px); transition: opacity .45s, transform .6s cubic-bezier(.16, 1, .3, 1), visibility 0s .45s; }
+  .ch.ready .ch-p.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  @media (min-width: 900px) { .ch-g { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } .ch-l { border-right: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); } .ch-b { align-content: center; } }
+  @media (max-width: 899px) {
+    .ch.ready .ch-l { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+    .ch.ready .ch-l li { flex: none; width: 74%; } .ch.ready .ch-l button { height: 100%; border-bottom: 0; border-right: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); grid-template-columns: 22px 1fr; } .ch.ready .ch-l em { display: none; }
+  }
+</style>

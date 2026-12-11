@@ -1,10 +1,20 @@
 ---
-interface Props { eyebrow?: string; title: string; subtitle?: string; align?: 'left' | 'center'; dark?: boolean; level?: 1 | 2 }
-const { eyebrow, title, subtitle, align = 'left', dark = false, level = 2 } = Astro.props;
-const H = level === 1 ? 'h1' : 'h2';
+interface Props { eyebrow?: string; title: string; subtitle?: string; align?: 'left' | 'center'; dark?: boolean; level?: 1 | 2; accent?: string }
+const { eyebrow, title, subtitle, align = 'left', dark = false, level = 2, accent } = Astro.props;
+// `accent` is a part of the title to set in serif italic.
+const at = accent ? title.indexOf(accent) : -1;
+const words = title.split(' ');
 ---
-<div class={`max-w-2xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
-  {eyebrow && <span class={dark ? 'eyebrow-dark' : 'eyebrow'}>{eyebrow}</span>}
-  <H class={`mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl ${dark ? 'text-ink' : 'text-ink'}`}>{title}</H>
-  {subtitle && <p class={`mt-4 text-lg ${dark ? 'text-muted-strong' : 'text-muted'}`}>{subtitle}</p>}
-</div>
+{level === 1 ? (
+  <div class="ph">
+    {eyebrow && <p class="ph-k">{eyebrow}</p>}
+    <h1 class="ph-t" aria-label={title}>{words.map((w, i) => <span class="ph-w" aria-hidden="true"><i style={`--d:${i}`}>{w}</i></span>)}</h1>
+    {subtitle && <p class="ph-s">{subtitle}</p>}
+  </div>
+) : (
+  <div class={`max-w-3xl ${align === 'center' ? 'mx-auto text-center' : ''}`}>
+    {eyebrow && <span class={dark ? 'eyebrow-dark' : 'eyebrow'}>{eyebrow}</span>}
+    <h2 class="title-xl mt-4">{at < 0 ? title : <>{title.slice(0, at)}<span class="serif-em">{accent}</span>{title.slice(at + accent!.length)}</>}</h2>
+    {subtitle && <p class={`mt-4 text-lg ${dark ? 'text-muted-strong' : 'text-muted'}`}>{subtitle}</p>}
+  </div>
+)}
