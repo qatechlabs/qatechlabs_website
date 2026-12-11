@@ -127,7 +127,7 @@ const graph = [
       // Cards, marked blocks, section headings and staggered lists fade up as they scroll in.
       // Cards inside the course carousel opt out (they move sideways instead).
       document.querySelectorAll('.card:not([data-noreveal]), .reveal, main h2, .stagger > *').forEach((el, i) => {
-        if (el.matches('main h2') && el.closest('.reveal, .hero-in, .card, dialog')) return;
+        if (el.matches('main h2') && !el.classList.contains('reveal') && el.closest('.reveal, .hero-in, .card, dialog')) return;
         el.classList.add('reveal');
         (el as HTMLElement).style.transitionDelay = `${(i % 4) * 70}ms`;
         io.observe(el);
