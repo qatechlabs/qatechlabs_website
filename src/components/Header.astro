@@ -3,8 +3,8 @@ import Logo from './Logo.astro';
 import { nav } from '../config/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
-<header class="sticky top-0 z-50 border-b border-line/80 bg-base/75 backdrop-blur-xl">
-  <div class="container-x flex h-16 items-center justify-between gap-4 2xl:gap-6">
+<header class="hdr sticky top-0 z-50">
+  <div class="hdr-cap flex h-14 items-center justify-between gap-4 2xl:gap-6">
     <Logo />
     <nav id="main-nav" class="glass-nav relative hidden items-center gap-1 xl:flex" aria-label="Main">
       <span class="glass-pill" aria-hidden="true"></span>
@@ -30,8 +30,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
     <div class="flex items-center gap-2 xl:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
   </div>
   <!-- Below the wide layout every link stays visible in one row that scrolls sideways: no hamburger. -->
-  <nav id="strip-nav" class="strip-nav border-t border-line/70 xl:hidden" aria-label="Main">
-    <div class="strip-row container-x flex h-11 items-center gap-1 overflow-x-auto">
+  <nav id="strip-nav" class="strip-nav hdr-strip xl:hidden" aria-label="Main">
+    <div class="strip-row flex h-11 items-center gap-1 overflow-x-auto px-2">
       {[...nav, { label: 'Contact', href: '/contact', external: false }].map((item) => {
         const active = !item.external && (path === item.href || path.startsWith(item.href + '/'));
         return (
@@ -43,8 +43,15 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   </nav>
 </header>
 <style is:global>
-  :root { --header-h: 108px; }
-  @media (min-width: 1280px) { :root { --header-h: 64px; } }
+  :root { --header-h: 128px; }
+  @media (min-width: 1280px) { :root { --header-h: 80px; } }
+  /* Floating header: a glass capsule that sits off the top edge and tightens on scroll */
+  .hdr { padding: 12px 12px 0; pointer-events: none; }
+  .hdr-cap, .hdr-strip { pointer-events: auto; margin-inline: auto; max-width: 1260px; border-radius: 999px; background: color-mix(in srgb, var(--color-surface) 62%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 18px 50px -28px rgb(0 0 0 / .7), inset 0 1px 0 color-mix(in srgb, var(--fg) 10%, transparent); transition: max-width .5s cubic-bezier(.2, .8, .2, 1), background .3s, box-shadow .3s; }
+  .hdr-cap { padding: 0 10px 0 20px; }
+  .hdr-strip { margin-top: 8px; overflow: hidden; }
+  .hdr.scrolled .hdr-cap { background: color-mix(in srgb, var(--color-surface) 86%, transparent); box-shadow: 0 24px 60px -26px color-mix(in srgb, var(--a1d) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--fg) 10%, transparent); }
+  .strip-nav::after { border-radius: 0 999px 999px 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-surface) 90%, transparent)) !important; }
   .strip-row { scrollbar-width: none; scroll-snap-type: x proximity; }
   .strip-row::-webkit-scrollbar { display: none; }
   .strip-nav { position: relative; }

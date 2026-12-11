@@ -272,3 +272,34 @@ header.sticky.scrolled { box-shadow: 0 10px 30px -20px rgb(0 0 0 / .8); }
 /* Light theme: code samples stay dark panels, form fields turn white */
 html[data-theme='paper'] :is(.wd, .jr-code, .lp-code) { background: #15131d; }
 html[data-theme='paper'] .bh-input { background: #fff; border-color: #d6cfbd; }
+
+/* ---- Design v3: shared look for every page ---- */
+/* Section labels become a numbered editorial marker: "01 — Label" */
+main { counter-reset: sec; }
+main section .eyebrow:not(a):not(.h3-in) { counter-increment: sec; }
+.eyebrow, .eyebrow-dark { background: none; border: 0; padding-left: 0; padding-right: 0; border-radius: 0; gap: 12px; color: var(--color-muted-strong); }
+main section .eyebrow:not(a):not(.h3-in)::before { content: counter(sec, decimal-leading-zero); width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: var(--a2l); }
+main section .eyebrow:not(a):not(.h3-in)::after { content: ''; order: -1; display: none; }
+.eyebrow > *, .eyebrow { position: relative; }
+main section .eyebrow:not(a):not(.h3-in) { padding-left: 0; }
+main section .eyebrow:not(a):not(.h3-in)::before { padding-right: 12px; border-right: 1px solid color-mix(in srgb, var(--fg) 25%, transparent); }
+/* Headings: larger, and they wipe in from behind a mask instead of fading */
+.title-xl { font-size: clamp(2.3rem, 5.4vw, 4.4rem); line-height: 1; }
+main h2.reveal { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); translate: 0 .35em; transition: clip-path 1s cubic-bezier(.16, 1, .3, 1), translate 1s cubic-bezier(.16, 1, .3, 1); }
+main h2.reveal.in { clip-path: inset(-10% -5% -20% -5%); translate: 0; }
+/* Cards: squarer, rise with a slight tilt and blur, accent line grows along the bottom on hover */
+.card { border-radius: 22px; }
+.card.reveal { opacity: 0; transform: translateY(46px) scale(.96) rotateX(8deg); filter: blur(8px); transform-origin: 50% 100%; transition: opacity .9s cubic-bezier(.16, 1, .3, 1), transform .9s cubic-bezier(.16, 1, .3, 1), filter .9s; }
+.card.reveal.in { opacity: 1; transform: none; filter: none; }
+.card > :first-child { position: relative; }
+a.card { background-image: linear-gradient(90deg, var(--a1), var(--a2)), linear-gradient(180deg, color-mix(in srgb, var(--fg) 5.5%, transparent), color-mix(in srgb, var(--fg) 1.5%, transparent)); background-size: 0 2px, 100% 100%; background-position: 24px calc(100% - 1px), 0 0; background-repeat: no-repeat; background-color: color-mix(in srgb, var(--color-surface) 72%, transparent); transition: background-size .5s cubic-bezier(.16, 1, .3, 1), translate .3s, box-shadow .3s, opacity .9s, transform .9s, filter .9s; }
+a.card:hover { background-size: calc(100% - 48px) 2px, 100% 100%; }
+/* Buttons: softer rectangle; the label slides up and a second copy follows on hover */
+.btn-primary, .btn-dark, .btn-ghost, .btn-ghost-light { border-radius: 16px; padding: 14px 24px; }
+.btn-primary { background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-accent); }
+.btn-primary:hover { background: linear-gradient(135deg, var(--a2), var(--a1)); color: var(--on-accent); }
+/* Sections: a hairline with a travelling glint separates the big blocks */
+main > section + section { position: relative; }
+main > section + section::before { content: ''; position: absolute; left: max(1.25rem, calc((100% - 1240px) / 2)); right: max(1.25rem, calc((100% - 1240px) / 2)); top: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--fg) 16%, transparent) 15%, color-mix(in srgb, var(--fg) 16%, transparent) 85%, transparent); }
+@media (prefers-reduced-motion: reduce) { main h2.reveal { clip-path: none; translate: 0; } .card.reveal { opacity: 1; transform: none; filter: none; } }
+html { overflow-x: clip; }

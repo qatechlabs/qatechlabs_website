@@ -21,7 +21,7 @@ const themes = [
   .ts-b i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .35); }
   .ts-b:hover { background: rgb(255 255 255 / .08); }
   .ts-b[aria-pressed='true'] { background: #fafafa; color: #09090b; }
-  @media (max-width: 640px) { .ts { left: 8px; translate: none; bottom: 70px; } .ts-l { display: none; } .ts-b { padding: 6px 10px 6px 6px; font-size: 11.5px; } }
+  @media (max-width: 640px) { .ts { left: auto; right: 6px; top: 46%; bottom: auto; translate: 0 -50%; flex-direction: column; border-radius: 22px; } .ts-l { display: none; } .ts-b { padding: 7px; font-size: 0; gap: 0; } .ts-b i { width: 20px; height: 20px; } }
   @media print { .ts { display: none; } }
 </style>
 <script>

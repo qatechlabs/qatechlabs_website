@@ -1,0 +1,85 @@
+---
+/**
+ * The story in four panels that slide sideways while the visitor scrolls down: the section
+ * pins to the screen and the row moves with the scroll. On small screens, or with reduced
+ * motion, the panels are a normal swipeable row.
+ */
+import { site, whatsappLink } from '../config/site';
+const panels = [
+  { n: '01', k: 'The problem', t: 'Every app ships with bugs.', b: 'Testers find them before users do. It is a real career, and teams are hiring people who can automate it.' },
+  { n: '02', k: 'The skill', t: 'We teach you to automate the hunt.', b: 'Manual, SQL, Postman, Selenium, Playwright, API and performance. From "what is a variable?" to a framework you wrote yourself.' },
+  { n: '03', k: 'The outcome', t: 'Then we make you interview-ready.', b: 'Every class ends with real SDET interview questions. Live, small batches, evenings IST.' },
+  { n: '04', k: 'Your turn', t: 'So, where do you want to start?', b: 'Ask about fees, timings or which course fits you. You get a real answer, from the trainer.', cta: true },
+];
+---
+<section class="st" data-story data-say="This is the short version of the story: the problem, the skill, the outcome, and then your turn.">
+  <div class="st-pin">
+    <div class="container-x st-head">
+      <span class="eyebrow">How it goes</span>
+      <p class="st-count" aria-hidden="true"><b data-st-n>01</b> / 0{panels.length}</p>
+    </div>
+    <div class="st-view">
+      <ol class="st-row">
+        {panels.map((p) => (
+          <li class="st-panel">
+            <span class="st-n" aria-hidden="true">{p.n}</span>
+            <p class="st-k">{p.k}</p>
+            <h2 class="st-t">{p.t}</h2>
+            <p class="st-b">{p.b}</p>
+            {p.cta && <div class="mt-7 flex flex-wrap gap-3"><a href="/courses" class="btn-primary">See the courses</a><a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Ask on WhatsApp</a></div>}
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="container-x"><div class="st-prog" aria-hidden="true"><i></i></div></div>
+  </div>
+</section>
+<style>
+  .st { position: relative; }
+  .st-pin { padding: 56px 0; }
+  .st-head { display: flex; align-items: center; justify-content: space-between; }
+  .st-count { font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); }
+  .st-count b { color: var(--color-ink); font-weight: 500; }
+  .st-view { margin-top: 26px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .st-view::-webkit-scrollbar { display: none; }
+  .st-row { display: flex; gap: 20px; list-style: none; margin: 0; padding: 0 max(1.25rem, calc((100vw - 1240px) / 2)); width: max-content; will-change: transform; }
+  .st-panel { position: relative; scroll-snap-align: center; width: min(84vw, 760px); min-height: min(58vh, 460px); display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 4vw, 52px); border-radius: 34px; overflow: hidden; background: linear-gradient(150deg, color-mix(in srgb, var(--a1d) 22%, transparent), color-mix(in srgb, var(--a2) 7%, transparent) 55%, transparent), color-mix(in srgb, var(--color-surface) 90%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); }
+  .st-n { position: absolute; right: 22px; top: 2px; font-family: var(--font-display); font-weight: 700; font-size: clamp(7rem, 17vw, 14rem); line-height: 1; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px color-mix(in srgb, var(--fg) 16%, transparent); transform: translateX(calc(var(--par, 0) * 80px)); }
+  .st-k { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: var(--a2l); }
+  .st-t { margin-top: 12px; max-width: 14ch; font-size: clamp(2rem, 5vw, 4rem); line-height: 1; letter-spacing: -.05em; color: var(--color-ink); }
+  .st-b { margin-top: 16px; max-width: 30rem; font-size: 1.05rem; line-height: 1.6; color: var(--color-muted-strong); }
+  .st-prog { margin-top: 26px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+  .st-prog i { display: block; height: 100%; transform-origin: left; transform: scaleX(var(--p, 0)); background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  /* Pinned mode (set by the script on wide screens) */
+  .st.pin { height: 340vh; }
+  .st.pin .st-pin { position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); display: flex; flex-direction: column; justify-content: center; padding: 20px 0; overflow: hidden; }
+  .st.pin .st-view { overflow: visible; scroll-snap-type: none; }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-story]').forEach((st) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const row = st.querySelector<HTMLElement>('.st-row')!, view = st.querySelector<HTMLElement>('.st-view')!;
+    const nEl = st.querySelector<HTMLElement>('[data-st-n]')!, panels = [...st.querySelectorAll<HTMLElement>('.st-panel')];
+    const wide = matchMedia('(min-width: 900px)');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let p: number;
+      if (st.classList.contains('pin')) {
+        const r = st.getBoundingClientRect(), span = st.offsetHeight - innerHeight;
+        p = Math.max(0, Math.min(1, -r.top / span));
+        const max = row.scrollWidth - innerWidth;
+        row.style.transform = `translate3d(${(-p * max).toFixed(1)}px,0,0)`;
+        panels.forEach((el, i) => el.style.setProperty('--par', (p * (panels.length - 1) - i).toFixed(3)));
+      } else {
+        p = view.scrollLeft / Math.max(1, view.scrollWidth - view.clientWidth);
+      }
+      st.style.setProperty('--p', p.toFixed(4));
+      nEl.textContent = `0${Math.min(panels.length, Math.round(p * (panels.length - 1)) + 1)}`;
+    };
+    const mode = () => { st.classList.toggle('pin', wide.matches); if (!wide.matches) row.style.transform = ''; update(); };
+    const req = () => { if (!raf) raf = requestAnimationFrame(update); };
+    addEventListener('scroll', req, { passive: true }); view.addEventListener('scroll', req, { passive: true }); addEventListener('resize', req);
+    wide.addEventListener('change', mode); mode();
+  });
+</script>

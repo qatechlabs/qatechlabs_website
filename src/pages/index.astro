@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
-import ParticleStory from '../components/ParticleStory.astro';
+import Hero3 from '../components/Hero3.astro';
+import Story from '../components/Story.astro';
 import LiveCode from '../components/LiveCode.astro';
 import LearningPath from '../components/LearningPath.astro';
 import ScrollLit from '../components/ScrollLit.astro';
@@ -45,10 +46,13 @@ const topics = [
 ];
 ---
 <Base title={site.name} seoTitle="QA Tech Labs | Software Testing Courses and Free QA Library" description="Live software testing courses in Manual, Selenium with Java, Playwright + TypeScript with AI, API testing and Cucumber BDD, plus a free QA library. 3000+ testers trained.">
-  <!-- Hero: particle scroll story -->
-  <ParticleStory batchLabel={nextBatches[0] ? `Next live batch starts ${fmt(nextBatches[0].starts)}` : undefined} batchStarts={nextBatches[0]?.starts} />
+  <!-- Opening screen, then the story in four sliding panels -->
+  <Hero3 />
 
   <Marquee />
+
+  <Story />
+
 
   <!-- Live coding: a Playwright test typed and run on a loop -->
   <section data-say="This is what a class looks like: a real test is typed, run and passed in front of you. You will write these yourself." data-say-cta="See the Playwright course|/courses/playwright-typescript-automation" class="container-x py-16 sm:py-24">
