@@ -105,14 +105,23 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
 
       <section id="outcomes" class="cp-s">
         <h2 class="cp-h">What you will be able to do</h2>
-        <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-          {d.outcomes.map((o) => <li class="flex gap-3 rounded-xl border border-line p-4 text-sm text-muted-strong"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{o}</li>)}
-        </ul>
+        <!-- The outcomes as a test run: each one passes in turn, the run rests so it can be read, then starts again. -->
+        <div class="oc mt-5" data-oc>
+          <div class="oc-h"><i></i><i></i><i></i><span>after-this-course.spec.ts</span><b><em data-oc-n>{d.outcomes.length}</em> of {d.outcomes.length} passed</b></div>
+          <div class="oc-bar"><i data-oc-bar></i></div>
+          <ol class="oc-l">
+            {d.outcomes.map((o, i) => <li class="on" data-oc-i={i}><u aria-hidden="true"></u><span>{o}</span><em aria-hidden="true">passed</em></li>)}
+          </ol>
+        </div>
       </section>
 
       <section id="about" class="cp-s">
         <h2 class="cp-h">About the course</h2>
-        <article class="prose-ql mt-4"><Content /></article>
+        <!-- The course notes open like files in an editor: one tab per part. Without scripts it is plain text. -->
+        <div class="ab mt-5" data-ab>
+          <div class="ab-tabs" role="tablist" aria-label="About the course" data-ab-tabs hidden></div>
+          <article class="prose-ql ab-body" data-ab-body><Content /></article>
+        </div>
       </section>
 
       <section id="syllabus" class="cp-s">
@@ -244,7 +253,72 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     new IntersectionObserver(([e]) => { if (e.isIntersecting) tick(); else clearTimeout(t); }, { threshold: .4 }).observe(root);
   });
+
+  // What you will be able to do: a test run that passes line by line, rests, then runs again.
+  document.querySelectorAll<HTMLElement>('[data-oc]').forEach((root) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-oc-i]')], n = root.querySelector<HTMLElement>('[data-oc-n]')!, bar = root.querySelector<HTMLElement>('[data-oc-bar]')!;
+    let k = rows.length, hold = false, t: number | undefined, seen = false;
+    const paint = () => { rows.forEach((r, i) => { r.classList.toggle('on', i < k); r.classList.toggle('run', i === k); }); n.textContent = String(k); bar.style.transform = `scaleX(${k / rows.length})`; root.classList.toggle('all', k === rows.length); };
+    const step = () => { clearTimeout(t); t = window.setTimeout(() => { if (!hold && !document.hidden) { k = k >= rows.length ? 0 : k + 1; paint(); } step(); }, k >= rows.length ? 7000 : k === 0 ? 900 : 1100); };
+    root.addEventListener('pointerenter', () => { hold = true; }); root.addEventListener('pointerleave', () => { hold = false; });
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { if (!seen) { seen = true; k = 0; paint(); } step(); } else clearTimeout(t); }, { threshold: .35 }).observe(root);
+  });
+
+  // About the course: split the notes at each heading into editor tabs.
+  document.querySelectorAll<HTMLElement>('[data-ab]').forEach((root) => {
+    const body = root.querySelector<HTMLElement>('[data-ab-body]')!, bar = root.querySelector<HTMLElement>('[data-ab-tabs]')!;
+    const heads = [...body.querySelectorAll<HTMLElement>(':scope > h2')];
+    if (heads.length < 2) return;
+    const pans: HTMLElement[] = [], tabs: HTMLButtonElement[] = [];
+    heads.forEach((h, i) => {
+      const pan = document.createElement('div'); pan.className = 'ab-pan'; pan.setAttribute('role', 'tabpanel'); pan.id = `ab-p${i}`;
+      let nx = h.nextElementSibling; const kids: Element[] = [];
+      while (nx && nx.tagName !== 'H2') { kids.push(nx); nx = nx.nextElementSibling; }
+      const title = document.createElement('p'); title.className = 'ab-t'; title.textContent = h.textContent;
+      pan.append(title, ...kids); h.remove(); pans.push(pan);
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', pan.id);
+      b.innerHTML = `<i aria-hidden="true"></i>${(h.textContent || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}.md`;
+      b.setAttribute('aria-label', h.textContent || ''); tabs.push(b); bar.append(b);
+    });
+    body.append(...pans);
+    const show = (i: number, focus = false) => { tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); pans.forEach((p, k) => { p.hidden = k !== i; }); if (focus) tabs[i].focus(); };
+    tabs.forEach((b, i) => { b.addEventListener('click', () => show(i)); b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + tabs.length) % tabs.length, true); } }); });
+    bar.hidden = false; root.classList.add('ready'); show(0);
+  });
 </script>
+<style is:global>
+  .oc, .ab.ready { border-radius: 18px; overflow: hidden; background: #000; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .oc-h { display: flex; align-items: center; gap: 6px; padding: 11px 16px; font-family: var(--font-mono); font-size: 12px; color: var(--color-muted); }
+  .oc-h i { width: 9px; height: 9px; border-radius: 50%; background: color-mix(in srgb, var(--fg) 20%, transparent); }
+  .oc-h span { margin-left: 8px; } .oc-h b { margin-left: auto; font-weight: 500; color: var(--color-muted); transition: color .4s; } .oc-h em { font-style: normal; }
+  .oc.all .oc-h b { color: var(--a1l); }
+  .oc-bar { height: 2px; background: color-mix(in srgb, var(--fg) 10%, transparent); } .oc-bar i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+  .oc-l { padding: 8px 0; }
+  .oc-l li { display: flex; align-items: flex-start; gap: 14px; padding: 11px 18px; font-size: 15.5px; color: color-mix(in srgb, var(--fg) 38%, transparent); transition: color .45s, background .45s; }
+  .oc-l li u { position: relative; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fg) 26%, transparent); transition: background .35s, border-color .35s, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .oc-l li em { margin-left: auto; padding-left: 12px; font-style: normal; font-family: var(--font-mono); font-size: 11.5px; color: var(--a1l); opacity: 0; transform: translateX(-6px); transition: opacity .4s, transform .4s; white-space: nowrap; }
+  .oc-l li.run { color: var(--color-muted-strong); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+  .oc-l li.run u { border-color: var(--a2); border-top-color: transparent; animation: oc-spin .7s linear infinite; }
+  .oc-l li.on { color: var(--color-ink); }
+  .oc-l li.on u { background: var(--a1); border-color: var(--a1); transform: scale(1.08); }
+  .oc-l li.on u::after { content: ''; position: absolute; left: 6px; top: 2.5px; width: 5px; height: 9px; border: solid #000; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .oc-l li.on em { opacity: 1; transform: none; }
+  @keyframes oc-spin { to { transform: rotate(360deg); } }
+  @media (max-width: 639px) { .oc-l li em { display: none; } }
+  .ab-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .ab-tabs button { position: relative; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; padding: 12px 18px; font-family: var(--font-mono); font-size: 12.5px; color: var(--color-muted); border-right: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); transition: color .3s, background .3s; }
+  .ab-tabs button i { width: 7px; height: 7px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 24%, transparent); transition: background .3s; }
+  .ab-tabs button::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; transform: scaleX(0); background: linear-gradient(90deg, var(--a1), var(--a2)); transition: transform .45s cubic-bezier(.16, 1, .3, 1); }
+  .ab-tabs button:hover { color: var(--color-ink); }
+  .ab-tabs button[aria-selected='true'] { color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); } .ab-tabs button[aria-selected='true']::after { transform: scaleX(1); } .ab-tabs button[aria-selected='true'] i { background: var(--a1); }
+  .ab.ready .ab-body { padding: clamp(18px, 3vw, 30px); min-height: 240px; counter-reset: abl; }
+  .ab-pan:not([hidden]) > * { animation: ab-in .55s cubic-bezier(.2, .8, .2, 1) both; }
+  .ab-pan > :nth-child(2) { animation-delay: .06s; } .ab-pan > :nth-child(3) { animation-delay: .12s; } .ab-pan > :nth-child(n + 4) { animation-delay: .18s; }
+  @keyframes ab-in { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+  .ab-t { font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: -.03em; color: var(--color-ink); margin: 0 0 12px !important; }
+  @media (prefers-reduced-motion: reduce) { .ab-pan:not([hidden]) > * { animation: none; } .oc-l li.run u { animation: none; } }
+</style>
 <style>
   .cp-t { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 4.6vw, 3.9rem); line-height: 1; letter-spacing: -.05em; color: var(--color-ink); max-width: 18ch; text-wrap: balance; }
   .wk-cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5px; }
