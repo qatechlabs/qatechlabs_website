@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro';
 import Hero3 from '../components/Hero3.astro';
 import Pipeline from '../components/Pipeline.astro';
 import Teach from '../components/Teach.astro';
+import OneTest from '../components/OneTest.astro';
 import FAQ from '../components/FAQ.astro';
 import CourseDeck from '../components/CourseDeck.astro';
 import { getCollection } from 'astro:content';
@@ -41,6 +42,8 @@ const _topics = [
   <Pipeline />
 
   <Teach />
+
+  <OneTest />
 
   <!-- Courses -->
   <section data-say="Here are the courses. The deck turns by itself. Drag it, or click a card to bring it forward." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-14 sm:py-20">
