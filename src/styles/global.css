@@ -2,9 +2,10 @@
 
 @theme {
   --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  /* Two typefaces only: labels that used to be monospace now use the sans. Real code keeps a code font (see pre, code below). */
+  --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces: "Particles" design on the original site's dark navy background */
   --color-base: #07090f;
@@ -54,7 +55,8 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #a78bfa; --a1d: #8b5cf6; --a1l: #c4b5fd; --a2: #22d3ee; --a2l: #67e8f9; --a2d: #0891b2; --color-pit: #04060c; --fg: #ffffff; --on-accent: #07090f; --em-style: italic; --em-weight: 400; --h-weight: 500; --h-track: -0.04em; }
+:root { --a1: #a78bfa; --a1d: #8b5cf6; --a1l: #c4b5fd; --a2: #22d3ee; --a2l: #67e8f9; --a2d: #0891b2; --color-pit: #04060c; --fg: #ffffff; --on-accent: #07090f; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
 html[data-theme='paper'] {
