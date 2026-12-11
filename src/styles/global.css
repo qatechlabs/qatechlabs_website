@@ -382,7 +382,7 @@ html[data-theme='paper'] .ink-band {
 html[data-theme='cobalt'] .hdr-cap nav a { font-size: 13px; padding-inline: 8px; }
 
 /* The ribbon logo is wider than the old mark: tighten the one-row header between 1280 and 1439px. */
-@media (min-width: 1280px) and (max-width: 1439px) { .hdr-cap { gap: 6px; } .hdr-cap .glass-tab { padding-inline: 6px; font-size: 13px; } .hdr-cap .cmdk-btn kbd { display: none; } }
+
 
 /* Sunset is an accent, not a wash: keep the page itself a calm near-black. */
 .backdrop i { opacity: .07; }
