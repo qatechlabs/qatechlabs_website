@@ -1,8 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import CTA from '../../components/CTA.astro';
-import CourseScene from '../../components/CourseScene.astro';
+import FAQ from '../../components/FAQ.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
 import { getCollection, render } from 'astro:content';
 import { site, batches, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
@@ -53,91 +52,84 @@ let dayNo = 0;
 const qa = interviewFor(course.id);
 const plan = (curriculum[course.id] ?? []).map((m) => ({ ...m, days: m.days.map((day) => { dayNo++; return { ...day, n: dayNo, week: Math.ceil(dayNo / perWeek), qa: qa[day.title] ?? [] }; }) }));
 const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.length, 0), 0);
+// Week by week: which module each week belongs to and what its classes cover.
+const hoursPerWeek = perWeek * 1.5;
+const totalWeeks = Number.isFinite(weeks) ? weeks : Math.ceil(d.hours / hoursPerWeek);
+const allDays = plan.flatMap((m, mi) => m.days.map((x) => ({ ...x, mi })));
+let acc = 0;
+const modEnds = d.modules.map((m) => (acc += m.hours));
+const weekRows = Array.from({ length: totalWeeks }, (_, i) => {
+  const w = i + 1;
+  const days = allDays.filter((x) => x.week === w);
+  const byHours = modEnds.findIndex((e) => (w - 0.5) * hoursPerWeek <= e);
+  const mi = days.length ? days[0].mi : (byHours < 0 ? d.modules.length - 1 : byHours);
+  const m = d.modules[Math.min(mi, d.modules.length - 1)];
+  return { w, mi, title: m.title.replace(/ \(\d+ weeks?\)$/, ''), items: days.length ? days.map((x) => x.title) : m.topics.slice(0, 4), fromPlan: days.length > 0 };
+});
+const cols = totalWeeks <= 12 ? totalWeeks : Math.ceil(totalWeeks / 2);
+const included = [`${d.duration}, ${d.schedule}`, `${d.sessions} live sessions, ${d.hours} hours of teaching`, 'Every session recorded, with lifetime access', 'Weekly code review by the trainer', 'Mock interview included', 'Downloadable syllabus and certificate of completion'];
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base title={d.shortTitle} seoTitle={`${d.shortTitle} Course | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
-  <section class="py-10 text-ink" data-course-name={d.shortTitle} data-say-intro={`This is ${d.shortTitle}: ${d.duration}, ${formatPrice(d.price)}. The fee, what you will be able to do and the day-by-day syllabus are all on this page.`}>
-    <div class="container-x grid gap-10 lg:grid-cols-3">
-      <div class="min-w-0 lg:col-span-2">
-        <a href="/courses" class="text-sm text-muted hover:text-ink">← All courses</a>
-        <div class="mt-4 flex flex-wrap items-center gap-3">
-          <span class="eyebrow-dark">{d.level}</span>
-          <span class="text-sm text-muted">{d.duration} · {d.sessions} live sessions · {d.hours} hours</span>
+  <div class="container-x cp grid gap-10 py-10 lg:grid-cols-3" data-course-name={d.shortTitle}>
+    <div class="min-w-0 lg:col-span-2">
+      <a href="/courses" class="text-sm text-muted hover:text-ink">← All courses</a>
+      <p class="mt-4 text-sm text-muted">{d.level}, {d.duration}, {d.sessions} live sessions, {d.hours} hours</p>
+      <h1 class="cp-t mt-3">{d.title}</h1>
+      <p class="mt-5 max-w-2xl text-lg text-muted-strong">{d.summary}</p>
+
+      <!-- The course, week by week. It plays by itself and waits while the pointer is on it. -->
+      <div class="wk mt-8" data-wk>
+        <p class="text-sm text-muted">The course, week by week. Click any week.</p>
+        <div class="wk-cells mt-3" style={`--cols:${cols}`} role="tablist" aria-label="Weeks of the course">
+          {weekRows.map((r, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-controls="wk-p" tabindex={i === 0 ? 0 : -1} data-w={i}><i aria-hidden="true"></i><span class="sr-only">Week </span>{r.w}</button>)}
         </div>
-        <h1 class="ph-t mt-5 !max-w-[18ch] !text-[clamp(2.3rem,5.4vw,4.6rem)] !leading-[1.03]">{d.title}</h1>
-        <p class="mt-5 max-w-2xl text-lg text-muted-strong">{d.summary}</p>
-        <div class="mt-7 h-[290px] max-w-2xl"><CourseScene id={course.id} /></div>
-        <dl class="facts mt-9 grid max-w-2xl grid-cols-2 gap-x-6 border-t border-[color-mix(in_srgb,var(--fg)_18%,transparent)] sm:grid-cols-4">
-          {[
-            ...(Number.isFinite(weeks) ? [[String(weeks), 'weeks, live']] : []),
-            [String(d.sessions), 'live sessions'],
-            [String(d.hours), 'hours of teaching'],
-            [String(d.modules.length), 'modules'],
-          ].map(([v, l]) => (
-            <div class="border-b border-[color-mix(in_srgb,var(--fg)_18%,transparent)] py-4" data-roll-host>
-              <dd class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl" data-roll>{v}</dd>
-              <dt class="mt-1 text-xs text-muted">{l}</dt>
+        <div class="wk-p" id="wk-p" role="tabpanel">
+          {weekRows.map((r, i) => (
+            <div hidden={i !== 0} data-wp={i}>
+              <p class="wk-k">Week {r.w} of {totalWeeks}, module {r.mi + 1} of {d.modules.length}</p>
+              <p class="wk-h">{r.title}</p>
+              <ul class="wk-l">{r.items.map((t) => <li>{t}</li>)}</ul>
+              <p class="wk-n">{r.fromPlan ? `${r.items.length} live classes this week, 90 minutes each.` : `${perWeek} live classes this week, 90 minutes each.`}</p>
             </div>
           ))}
-        </dl>
-        <p class="mt-4 text-2xl font-bold lg:hidden">{formatPrice(d.price)} <span class="text-sm font-normal text-muted">· {d.duration}</span></p>
-        <ul class="mt-6 flex flex-wrap gap-2">
-          {d.tools.map((t) => <li class="rounded-md border border-line bg-ink/5 px-2.5 py-1 font-mono text-xs">{t}</li>)}
-        </ul>
-      </div>
-      <aside class="rounded-[28px] border border-line bg-surface p-7 shadow-glow lg:sticky lg:top-32 lg:self-start xl:top-24">
-        <p class="text-sm text-muted">Course fee</p>
-        <p class="mt-1 text-4xl font-extrabold">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
-        <p class="mt-2 rounded-lg bg-ink/5 px-3 py-2 text-sm text-muted-strong"><span class="font-semibold text-ink">Or pay in two parts:</span> {formatPrice(upfrontAmount(d.price))} ({inst.upfrontPercent}%) at enrolment, {formatPrice(balanceAmount(d.price))} within {inst.balanceDays} days after the regular sessions start.</p>
-        <p class="mt-2 text-xs text-dim">{site.payments.currencyNote} Card EMI and Pay Later where your bank supports it.</p>
-        <div class="mt-4 flex gap-3 rounded-xl border border-lab-400/40 bg-lab-400/10 p-3">
-          <Icon name="lock" class="mt-0.5 h-5 w-5 shrink-0 text-lab-300" />
-          <p class="text-sm text-muted-strong"><span class="font-semibold text-ink">Try the first class risk-free.</span> Not right for you? Ask before the 2nd live session and get a full refund. <a href="/refund-policy" class="text-lab-300 underline">Refund policy</a></p>
         </div>
-        <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol now</a>
-        <a href={whatsappLink(site.demoMessage + d.shortTitle)} target="_blank" rel="noopener" class="btn-ghost-light mt-3 w-full">Book a free demo class</a>
-        <a href={pdfHref} download class="btn-ghost-light mt-3 w-full">Download syllabus (PDF)</a>
-        <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}`} class="mt-3 block text-center text-sm text-lab-300 hover:underline">Ask a question</a>
-        <ul class="mt-6 space-y-2 text-sm text-muted-strong">
-          <li class="flex gap-2"><Icon name="calendar" class="h-5 w-5 shrink-0 text-lab-400" />{d.duration}, {d.schedule}</li>
-          <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{d.sessions} live sessions, {d.hours} hours + lifetime recordings</li>
-          <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />Weekly code review</li>
-          <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />Mock interview included</li>
-          <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />Certificate of completion</li>
-        </ul>
-      </aside>
-    </div>
-  </section>
-
-  <section class="container-x grid gap-12 py-10 lg:grid-cols-3" data-say="This list is what you will be able to do by the end of the course.">
-    <div class="lg:col-span-2">
-      <div class="ct-tabs" role="tablist" aria-label="Course details">
-        <button type="button" role="tab" aria-selected="true" data-ct="ct-out">What you will do</button>
-        <button type="button" role="tab" aria-selected="false" data-ct="syllabus">Syllabus</button>
-        <button type="button" role="tab" aria-selected="false" data-ct="ct-about">About the course</button>
       </div>
-      <div id="ct-out" class="ct-p" role="tabpanel">
-      <h2 class="text-2xl font-bold text-ink">What you will be able to do</h2>
-      <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-        {d.outcomes.map((o) => <li class="flex gap-3 rounded-xl border border-line p-4 text-sm text-muted-strong"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{o}</li>)}
+      <ul class="mt-6 flex flex-wrap gap-2">
+        {d.tools.map((t) => <li class="rounded-md border border-line px-2.5 py-1 font-mono text-xs text-muted-strong">{t}</li>)}
       </ul>
-      </div>
-      <div id="syllabus" hidden role="tabpanel" class="ct-p scroll-mt-32" data-say="This is the full syllabus. Open any module to see what each day covers. One day is one 90-minute live class." data-say-cta={`Book a free demo|${whatsappLink(site.demoMessage + d.shortTitle)}`}>
+
+      <nav class="cp-nav mt-10" aria-label="On this page">
+        <a href="#outcomes">What you will do</a><a href="#about">About the course</a><a href="#syllabus">Full syllabus</a><a href="#batches">Batches</a><a href="#trainer">Trainer</a>
+      </nav>
+
+      <section id="outcomes" class="cp-s">
+        <h2 class="cp-h">What you will be able to do</h2>
+        <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+          {d.outcomes.map((o) => <li class="flex gap-3 rounded-xl border border-line p-4 text-sm text-muted-strong"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{o}</li>)}
+        </ul>
+      </section>
+
+      <section id="about" class="cp-s">
+        <h2 class="cp-h">About the course</h2>
+        <article class="prose-ql mt-4"><Content /></article>
+      </section>
+
+      <section id="syllabus" class="cp-s">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 class="text-2xl font-bold text-ink">Full syllabus</h2>
-            <p class="mt-1 text-sm text-muted">{d.modules.length} modules · {d.sessions} live sessions · {d.hours} hours · {d.duration}</p>
-            <p class="mt-1 text-sm text-muted">Open a module to see what is covered on each day. One day = one 90-minute live session.{qaCount > 0 && ` Every day ends with the interview questions it prepares you for, with model answers (${qaCount} in total).`}</p>
+            <h2 class="cp-h">Full syllabus</h2>
+            <p class="mt-2 text-sm text-muted">{d.modules.length} modules, {d.sessions} live sessions, {d.hours} hours. Open a module to see what is covered on each day. One day is one 90 minute live class.{qaCount > 0 && ` Every day ends with the interview questions it prepares you for, with model answers (${qaCount} in total).`}</p>
           </div>
           <a href={pdfHref} download class="btn-dark shrink-0"><Icon name="download" class="mr-2 h-4 w-4" />Download PDF</a>
         </div>
-        <ol class="mt-6 divide-y divide-line rounded-2xl border border-line bg-surface">
+        <ol class="mt-6 divide-y divide-line rounded-2xl border border-line">
           {d.modules.map((m, i) => (
             <li>
-              <details class="group px-5 py-4" open={i === 0}>
+              <details class="group px-5 py-4">
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-4">
                   <span class="flex items-center gap-3">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-500/15 font-mono text-sm font-semibold text-accent-300">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line font-mono text-sm font-semibold text-lab-300">{String(i + 1).padStart(2, '0')}</span>
                     <span class="font-semibold text-ink">{m.title}</span>
                   </span>
                   <span class="flex shrink-0 items-center gap-3 text-sm text-dim">{m.hours} hrs<span class="transition group-open:rotate-90" aria-hidden="true">›</span></span>
@@ -148,13 +140,13 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
                 {plan[i] && (
                   <ol class="mt-5 space-y-3 sm:pl-11">
                     {plan[i].days.map((day) => (
-                      <li class="rounded-xl border border-line bg-surface-2 p-4">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">Day {day.n} · Week {day.week}</p>
+                      <li class="rounded-xl border border-line p-4">
+                        <p class="font-mono text-xs text-lab-300">Day {day.n}, week {day.week}</p>
                         <p class="mt-1 font-semibold text-ink">{day.title}</p>
                         <p class="mt-1 text-sm text-muted-strong">{day.topics.join(' · ')}</p>
                         <p class="mt-2 text-sm text-muted"><span class="font-semibold text-ink">Practice:</span> {day.practice}</p>
                         {day.qa.length > 0 && (
-                          <details class="group/qa mt-3 rounded-lg border border-line bg-surface px-3 py-2">
+                          <details class="group/qa mt-3 rounded-lg border border-line px-3 py-2">
                             <summary class="cursor-pointer list-none text-sm font-semibold text-lab-300">Interview questions you can answer after this day ({day.qa.length}) <span class="inline-block transition group-open/qa:rotate-90" aria-hidden="true">›</span></summary>
                             <dl class="mt-2 space-y-3">
                               {day.qa.map(([q, a]) => (<div><dt class="text-sm font-semibold text-ink">Q. {q}</dt><dd class="mt-0.5 text-sm text-muted-strong">{a}</dd></div>))}
@@ -169,32 +161,65 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
             </li>
           ))}
         </ol>
-      </div>
-      <article id="ct-about" hidden role="tabpanel" class="ct-p prose-ql"><Content /></article>
-    </div>
-    <div>
-      <h2 class="text-xl font-bold text-ink">Upcoming batches</h2>
-      <div data-batch-list>
-      {courseBatches.map((b) => (
-        <div class="card mt-4" data-starts={b.starts}>
-          <p class="font-semibold text-ink">Starts {fmt(b.starts)}</p>
-          <p class="mt-1 text-sm text-muted">{b.schedule}</p>
-          <p class="mt-1 text-sm text-muted">{b.duration} · {b.mode}</p>
-          <p class="mt-2 text-xs font-semibold text-lab-300">{b.seats} seats</p>
-          <a href="#enrol" data-enrol class="btn-dark mt-4 w-full">Reserve a seat</a>
+      </section>
+
+      <section id="batches" class="cp-s">
+        <h2 class="cp-h">Upcoming batches</h2>
+        <div data-batch-list class="mt-2">
+          {courseBatches.map((b) => (
+            <div class="cp-b" data-starts={b.starts}>
+              <div><p class="font-semibold text-ink">Starts {fmt(b.starts)}</p><p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode}. {b.seats} seats.</p></div>
+              <a href="#enrol" data-enrol class="btn-dark shrink-0">Reserve a seat</a>
+            </div>
+          ))}
+          <div class="cp-b" data-batch-empty hidden={courseBatches.length > 0}>
+            <p class="text-sm text-muted">No batch is scheduled yet. Join the waitlist and we will tell you first.</p>
+            <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}&intent=waitlist`} class="btn-dark shrink-0">Join the waitlist</a>
+          </div>
         </div>
-      ))}
-        <div class="card mt-4" data-batch-empty hidden={courseBatches.length > 0}>
-          <p class="text-sm text-muted">No batch scheduled yet. Join the waitlist and we will tell you first.</p>
-          <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}&intent=waitlist`} class="btn-dark mt-4 w-full">Join the waitlist</a>
+        <a href="/batches" class="mt-4 inline-block text-sm font-semibold text-lab-300 hover:underline">See all batches →</a>
+      </section>
+
+      <section id="trainer" class="cp-s">
+        <h2 class="cp-h">Your trainer</h2>
+        <div class="cp-tr mt-5">
+          <img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" />
+          <div>
+            <p class="font-display text-2xl font-bold tracking-tight text-ink">{site.founder}</p>
+            <p class="text-sm text-muted">Quality Engineering Architect and Senior SDET, Hyderabad</p>
+            <p class="mt-3 text-muted-strong">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches every class of this course and reviews your code himself.</p>
+            <a href="/about" class="mt-3 inline-block text-sm font-semibold text-lab-300 hover:underline">Read Karthik's story →</a>
+          </div>
         </div>
-      </div>
-      <a href="/batches" class="mt-4 block text-sm font-semibold text-lab-300 hover:underline">See all batches →</a>
+      </section>
     </div>
-  </section>
+
+    <aside class="cp-fee lg:sticky lg:top-[124px] lg:self-start">
+      <p class="text-sm text-muted">Course fee</p>
+      <p class="mt-1 font-display text-4xl font-bold tracking-tight text-ink">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
+      <p class="mt-4 text-sm font-semibold text-ink">Or pay in two parts</p>
+      <dl class="cp-split">
+        <div><dt><b>{inst.upfrontPercent}%</b> when you enrol</dt><dd>{formatPrice(upfrontAmount(d.price))}</dd></div>
+        <div><dt><b>{100 - inst.upfrontPercent}%</b> within {inst.balanceDays} days after regular classes start</dt><dd>{formatPrice(balanceAmount(d.price))}</dd></div>
+      </dl>
+      <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol now</a>
+      <a href={whatsappLink(site.demoMessage + d.shortTitle)} target="_blank" rel="noopener" class="btn-ghost-light mt-3 w-full">Book a free demo class</a>
+      <a href={pdfHref} download class="btn-ghost-light mt-3 w-full">Download syllabus (PDF)</a>
+      <p class="mt-4 text-sm text-muted-strong"><span class="font-semibold text-ink">Try the first class risk-free.</span> Not right for you? Ask before the 2nd live session and get a full refund. <a href="/refund-policy" class="text-lab-300 underline">Refund policy</a></p>
+      <p class="mt-5 text-sm font-semibold text-ink">This course includes</p>
+      <ul class="mt-2 space-y-2 text-sm text-muted-strong">
+        {included.map((t) => <li class="flex gap-2"><Icon name="check" class="h-5 w-5 shrink-0 text-lab-400" />{t}</li>)}
+      </ul>
+      <p class="mt-4 text-xs text-dim">{site.payments.currencyNote} Card EMI and Pay Later where your bank supports it.</p>
+      <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}`} class="mt-3 block text-sm text-lab-300 hover:underline">Ask a question about this course</a>
+    </aside>
+  </div>
+
+  <FAQ />
+
   <!-- Mobile: price and enrol always in reach -->
-  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 py-3 backdrop-blur lg:hidden" data-sticky-enrol>
-    <div class="flex items-center justify-between gap-3 pr-14">
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/95 px-4 py-3 backdrop-blur lg:hidden" data-sticky-enrol>
+    <div class="flex items-center justify-between gap-3 pr-16">
       <div class="min-w-0">
         <p class="truncate text-xs font-semibold text-lab-300">First class risk-free</p>
         <p class="text-lg font-bold text-ink">{formatPrice(d.price)}</p>
@@ -204,22 +229,54 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
   </div>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
   <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} />
-  <CTA title="Questions before you enrol?" body="We reply within a day, usually faster. Tell us about your background and we will say honestly whether this course is right for you." />
 </Base>
 
 <script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-ct]')];
-  const show = (id: string) => tabs.forEach((t) => { const on = t.dataset.ct === id; t.setAttribute('aria-selected', String(on)); const p = document.getElementById(t.dataset.ct!); if (p) p.hidden = !on; });
-  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.ct!)));
-  const fromHash = () => { if (location.hash === '#syllabus') show('syllabus'); };
-  fromHash(); addEventListener('hashchange', fromHash);
+  document.querySelectorAll<HTMLElement>('[data-wk]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-w]')], pans = [...root.querySelectorAll<HTMLElement>('[data-wp]')];
+    let cur = 0, hold = false, t: number | undefined;
+    const STEP = 3800;
+    const show = (i: number) => { cur = (i + tabs.length) % tabs.length; tabs.forEach((b, k) => { b.setAttribute('aria-selected', String(k === cur)); b.classList.toggle('done', k < cur); b.tabIndex = k === cur ? 0 : -1; }); pans.forEach((p, k) => { p.hidden = k !== cur; }); };
+    const tick = () => { clearTimeout(t); t = window.setTimeout(() => { if (!hold && !document.hidden) show(cur + 1); tick(); }, STEP); };
+    tabs.forEach((b, k) => { b.addEventListener('click', () => { show(k); tick(); }); b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); show(cur + d); tabs[cur].focus(); tick(); }); });
+    root.addEventListener('pointerenter', () => { hold = true; }); root.addEventListener('pointerleave', () => { hold = false; });
+    root.addEventListener('focusin', () => { hold = true; }); root.addEventListener('focusout', () => { hold = false; });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) tick(); else clearTimeout(t); }, { threshold: .4 }).observe(root);
+  });
 </script>
 <style>
-  .ct-tabs { display: inline-flex; gap: 6px; padding: 5px; margin-bottom: 26px; border-radius: 999px; max-width: 100%; overflow-x: auto; scrollbar-width: none; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
-  .ct-tabs button { white-space: nowrap; padding: 10px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 500; color: var(--color-muted-strong); transition: background .35s, color .35s; }
-  .ct-tabs button[aria-selected='true'] { background: var(--color-ink); color: var(--color-base); }
-  .ct-p:not([hidden]) { animation: ct-in .6s cubic-bezier(.16, 1, .3, 1) both; }
-  .ct-p > :first-child { margin-top: 0; }
-  @keyframes ct-in { from { opacity: 0; transform: translateY(20px); } }
+  .cp-t { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.1rem, 4.6vw, 3.9rem); line-height: 1; letter-spacing: -.05em; color: var(--color-ink); max-width: 18ch; text-wrap: balance; }
+  .wk-cells { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5px; }
+  .wk-cells button { position: relative; z-index: 0; height: 46px; border-radius: 10px; overflow: hidden; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--color-muted); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); transition: color .3s, border-color .3s; }
+  .wk-cells button i { position: absolute; inset: 0; z-index: -1; opacity: 0; background: linear-gradient(135deg, var(--a1), var(--a2)); transition: opacity .4s; }
+  .wk-cells button:hover { color: var(--color-ink); border-color: color-mix(in srgb, var(--fg) 34%, transparent); }
+  .wk-cells button.done { color: var(--a1l); border-color: color-mix(in srgb, var(--a1) 40%, transparent); } .wk-cells button.done i { opacity: .12; }
+  .wk-cells button[aria-selected='true'] { color: var(--on-accent, #04110c); font-weight: 700; border-color: transparent; } .wk-cells button[aria-selected='true'] i { opacity: 1; }
+  .wk-p { margin-top: 12px; min-height: 196px; padding: 20px 22px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .wk-p > div:not([hidden]) { animation: wk-in .5s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes wk-in { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+  .wk-k { font-family: var(--font-mono); font-size: 12px; color: var(--a1l); }
+  .wk-h { margin-top: 4px; font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; letter-spacing: -.03em; line-height: 1.1; color: var(--color-ink); }
+  .wk-l { margin-top: 10px; display: grid; gap: 5px 24px; font-size: 14.5px; color: var(--color-muted-strong); } @media (min-width: 640px) { .wk-l { grid-template-columns: 1fr 1fr; } }
+  .wk-l li { display: flex; gap: 9px; } .wk-l li::before { content: ''; flex: none; width: 6px; height: 6px; margin-top: 8px; border-radius: 50%; background: var(--a1); }
+  .wk-n { margin-top: 10px; font-size: 13px; color: var(--color-muted); }
+  @media (max-width: 639px) { .wk-cells { grid-template-columns: repeat(6, minmax(0, 1fr)); } .wk-p { min-height: 250px; } }
+  .cp-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .cp-nav a { white-space: nowrap; padding: 9px 16px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); transition: color .3s, border-color .3s; }
+  .cp-nav a:hover { color: var(--color-ink); border-color: var(--a2); }
+  .cp-s { margin-top: clamp(40px, 5vw, 64px); scroll-margin-top: 130px; }
+  .cp-h { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -.04em; line-height: 1.05; color: var(--color-ink); }
+  .cp-b { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; padding: 18px 20px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .cp-b[hidden] { display: none; }
+  .cp-tr { display: grid; gap: 20px; align-items: center; } @media (min-width: 640px) { .cp-tr { grid-template-columns: 150px minmax(0, 1fr); gap: 28px; } }
+  .cp-tr img { width: 150px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 90px 90px 18px 18px; }
+  .cp-split { margin-top: 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .cp-split div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; font-size: 13.5px; color: var(--color-muted-strong); }
+  .cp-split div + div { border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .cp-split dt b { font-family: var(--font-display); font-size: 1.15rem; color: var(--a1l); margin-right: 4px; }
+  .cp-split dd { font-weight: 700; color: var(--color-ink); white-space: nowrap; }
+  @media (min-width: 1024px) { .cp-fee { max-height: calc(100vh - 140px); overflow-y: auto; scrollbar-width: thin; } }
+  .cp-fee { padding: 24px; border-radius: 24px; background: #000; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .wk-p > div:not([hidden]) { animation: none; } }
 </style>
-
