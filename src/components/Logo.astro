@@ -3,7 +3,7 @@
  * QA Tech Labs logo (approved 11 Dec 2026). One ribbon forms the Q, sweeps out of it and crosses
  * the A: Question to Answer, learner to engineer. The ribbon is the first two letters of the name,
  * and "TechLabs" follows on the same baseline, so the name is never written twice.
- * Colours: sunset (gold, orange, magenta).
+ * Colours: evening sky (soft gold, apricot, coral) on a dusk background. No pink, at the owner's request on 11 Dec 2026.
  */
 interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean }
 const { class: cls = '', size = 36, wordmark = true } = Astro.props;
@@ -13,12 +13,12 @@ const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 <a href="/" class={`qtl-logo group ${cls}`} style={`font-size:${(h * 1.18).toFixed(1)}px`} aria-label="QA Tech Labs home">
   <svg width={w} height={h} viewBox="0 0 1040 600" fill="none" aria-hidden="true" style={`margin-bottom:${(-34 / 600 * h).toFixed(1)}px`}>
 <defs>
-<linearGradient id={id + "q"} gradientUnits="userSpaceOnUse" x1="70" y1="110" x2="560" y2="470"><stop offset="0" stop-color="#ffd23a"/><stop offset="0.42" stop-color="#ff7a1a"/><stop offset="0.78" stop-color="#e43a32"/><stop offset="1" stop-color="#d81e3c"/></linearGradient>
-<linearGradient id={id + "f"} gradientUnits="userSpaceOnUse" x1="40" y1="330" x2="300" y2="150"><stop offset="0" stop-color="#ff871f"/><stop offset="0.6" stop-color="#d66616"/><stop offset="1" stop-color="#c25d14"/></linearGradient>
-<linearGradient id={id + "l"} gradientUnits="userSpaceOnUse" x1="450" y1="420" x2="760" y2="60"><stop offset="0" stop-color="#fa6f1e"/><stop offset="0.45" stop-color="#ff5a49"/><stop offset="0.8" stop-color="#ff3d74"/><stop offset="1" stop-color="#ff4798"/></linearGradient>
-<linearGradient id={id + "r"} gradientUnits="userSpaceOnUse" x1="760" y1="120" x2="980" y2="560"><stop offset="0" stop-color="#9e0953"/><stop offset="0.5" stop-color="#b91162"/><stop offset="0.72" stop-color="#e12179"/><stop offset="1" stop-color="#f52a84"/></linearGradient>
-<linearGradient id={id + "s"} gradientUnits="userSpaceOnUse" x1="215" y1="430" x2="950" y2="400"><stop offset="0" stop-color="#ffc937"/><stop offset="0.3" stop-color="#ffaa2c"/><stop offset="0.47" stop-color="#ff584c"/><stop offset="0.6" stop-color="#ff4798"/><stop offset="0.74" stop-color="#ff2e8a"/><stop offset="0.9" stop-color="#cb186c"/><stop offset="1" stop-color="#a80a58"/></linearGradient>
-<linearGradient id={id + "t"} gradientUnits="userSpaceOnUse" x1="380" y1="560" x2="600" y2="440"><stop offset="0" stop-color="#d81e3c"/><stop offset="1" stop-color="#c0144a"/></linearGradient>
+<linearGradient id={id + "q"} gradientUnits="userSpaceOnUse" x1="70" y1="110" x2="560" y2="470"><stop offset="0" stop-color="#ffd98a"/><stop offset="0.42" stop-color="#f59a55"/><stop offset="0.78" stop-color="#c86642"/><stop offset="1" stop-color="#b4503a"/></linearGradient>
+<linearGradient id={id + "f"} gradientUnits="userSpaceOnUse" x1="40" y1="330" x2="300" y2="150"><stop offset="0" stop-color="#f7a35d"/><stop offset="0.6" stop-color="#ce8147"/><stop offset="1" stop-color="#ba7541"/></linearGradient>
+<linearGradient id={id + "l"} gradientUnits="userSpaceOnUse" x1="450" y1="420" x2="760" y2="60"><stop offset="0" stop-color="#ed9152"/><stop offset="0.45" stop-color="#ee8851"/><stop offset="0.8" stop-color="#e7784e"/><stop offset="1" stop-color="#e78061"/></linearGradient>
+<linearGradient id={id + "r"} gradientUnits="userSpaceOnUse" x1="760" y1="120" x2="980" y2="560"><stop offset="0" stop-color="#843122"/><stop offset="0.5" stop-color="#9e402c"/><stop offset="0.72" stop-color="#c55a3e"/><stop offset="1" stop-color="#d96847"/></linearGradient>
+<linearGradient id={id + "s"} gradientUnits="userSpaceOnUse" x1="215" y1="430" x2="950" y2="400"><stop offset="0" stop-color="#fed385"/><stop offset="0.3" stop-color="#fbbd72"/><stop offset="0.47" stop-color="#ed8751"/><stop offset="0.6" stop-color="#e78061"/><stop offset="0.74" stop-color="#e46f4c"/><stop offset="0.9" stop-color="#af4c34"/><stop offset="1" stop-color="#8c3424"/></linearGradient>
+<linearGradient id={id + "t"} gradientUnits="userSpaceOnUse" x1="380" y1="560" x2="600" y2="440"><stop offset="0" stop-color="#b4503a"/><stop offset="1" stop-color="#a0422f"/></linearGradient>
 </defs>
 <path fill-rule="evenodd" d="M297 33a272 272 0 1 0 0 544a272 272 0 1 0 0-544ZM297 152a148 148 0 1 1 0 296a148 148 0 1 1 0-296Z" fill={`url(#${id}q)`}/>
 <path d="M26 328C40 240 150 150 297 150C210 158 150 220 149 300C149 330 156 356 168 378C120 380 60 368 26 328Z" fill={`url(#${id}f)`} opacity=".92"/>
