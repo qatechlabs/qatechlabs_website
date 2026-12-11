@@ -11,6 +11,25 @@ const upcoming = batches
   .filter((b) => new Date(b.starts) >= new Date())
   .sort((a, b) => a.starts.localeCompare(b.starts))
   .map((b) => ({ ...b, data: courses.find((c) => c.id === b.course)?.data }));
+// Class calendar for a batch: which weekdays it meets, laid out week by week from the start date.
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const classDays = (schedule: string) => {
+  const t = schedule.toLowerCase().split(',')[0];
+  const range = t.match(/(mon|tue|wed|thu|fri|sat|sun)\w*\s+to\s+(mon|tue|wed|thu|fri|sat|sun)/);
+  if (range) { const a = DAYS.indexOf(range[1]), b = DAYS.indexOf(range[2]); return DAYS.map((_, i) => (a <= b ? i >= a && i <= b : i >= a || i <= b)); }
+  return DAYS.map((d) => new RegExp(`\\b${d}`).test(t));
+};
+const calendar = (b: { starts: string; schedule: string; duration: string }) => {
+  const on = classDays(b.schedule), perWeek = on.filter(Boolean).length, total = (parseInt(b.duration, 10) || 0) * perWeek;
+  if (!perWeek || !total) return null;
+  const start = new Date(b.starts + 'T00:00:00Z'), first = new Date(start); first.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+  const cols: { day: number; cls: number }[][] = []; let n = 0;
+  for (let w = 0; n < total && w < 30; w++) {
+    cols.push(DAYS.map((_, i) => { const d = new Date(first); d.setUTCDate(first.getUTCDate() + w * 7 + i); const is = d >= start && on[i] && n < total; if (is) n++; return { day: d.getUTCDate(), cls: is ? n : 0 }; }));
+  }
+  return { cols, total, perWeek, on };
+};
+const noDate = courses.filter((c) => !upcoming.some((b) => b.course === c.id)).sort((a, b) => a.data.order - b.data.order);
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 
 const recordings = [
@@ -40,6 +59,15 @@ const recordings = [
             <p class="mt-1 text-sm text-muted">{b.schedule}</p>
             <p class="mt-1 text-sm text-muted">{b.mode}, {b.seats} seats</p>
           </div>
+          {(() => { const cal = calendar(b); return cal && (
+            <div class="cl" style={`--n:${cal.total}`} aria-label={`${cal.total} live classes, ${cal.perWeek} a week`}>
+              <p class="cl-h"><b>{cal.total}</b> live classes, {cal.perWeek} a week</p>
+              <div class="cl-g" aria-hidden="true">
+                <div class="cl-d">{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => <span class={cal.on[i] ? '' : 'idle'}>{d}</span>)}</div>
+                {cal.cols.map((col) => <div class="cl-w">{col.map((c, i) => <i class={c.cls ? 'on' : cal.on[i] ? '' : 'idle'} style={c.cls ? `--i:${c.cls}` : undefined}>{c.cls ? c.day : ''}</i>)}</div>)}
+              </div>
+            </div>
+          ); })()}
           <div class="bt-act">
             {b.data && <span class="row-p">{formatPrice(b.data.price)}</span>}
             <a href={b.data ? `/courses/${b.course}#enrol` : `/contact?course=${encodeURIComponent(b.title)}`} class="btn-primary">Reserve a seat</a>
@@ -49,6 +77,15 @@ const recordings = [
       ))}
       <p class="card text-sm text-muted" data-batch-empty hidden={upcoming.length > 0}>New batch dates are being planned. <a href="/contact?intent=waitlist" class="font-semibold text-lab-300 hover:underline">Join the waitlist</a> and we will tell you first.</p>
     </div>
+    {noDate.length > 0 && (
+      <div class="nd">
+        <h2 class="nd-t">No date yet for these</h2>
+        <p class="nd-s">Pick one and we will message you the day its next batch opens.</p>
+        <ul class="nd-l">
+          {noDate.map((c) => <li><a href={`/contact?intent=waitlist&course=${encodeURIComponent(c.data.shortTitle)}`}><span>{c.data.shortTitle}</span><em>Tell me when it opens</em></a></li>)}
+        </ul>
+      </div>
+    )}
     <p class="mt-8 text-sm text-dim">Do not see a time that works? <a href="/contact" class="font-semibold text-lab-300 hover:underline">Tell us your timezone</a> and we will plan the next batch around demand.</p>
   </section>
 
@@ -83,5 +120,24 @@ const recordings = [
   .bt-date span { display: block; font-family: var(--font-display); font-size: clamp(3.4rem, 7vw, 6rem); line-height: .85; letter-spacing: -.06em; color: var(--color-ink); }
   .bt-act { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
   .bt-act .row-p { text-align: left; }
-  @media (min-width: 900px) { .bt { grid-template-columns: 170px minmax(0, 1fr) auto !important; align-items: center; } .bt-act { align-items: flex-end; } }
+  @media (min-width: 900px) { .bt { grid-template-columns: 170px minmax(0, 1fr) auto auto !important; column-gap: 40px !important; align-items: center; } .bt-act { align-items: flex-end; } }
+  /* Class calendar: every class day lights up in turn, then the run starts again. */
+  .cl-h { font-size: 13px; color: var(--color-muted); margin-bottom: 10px; } .cl-h b { color: var(--color-ink); font-family: var(--font-display); font-size: 1.15rem; margin-right: 2px; }
+  .cl-g { display: flex; gap: 5px; }
+  .cl-d, .cl-w { display: grid; grid-template-rows: repeat(7, 22px); gap: 5px; }
+  .cl-d span { font-family: var(--font-mono); font-size: 10px; color: var(--color-dim); display: grid; place-items: center; width: 14px; }
+  .cl-w i { width: 22px; border-radius: 6px; font-style: normal; font-family: var(--font-mono); font-size: 10px; display: grid; place-items: center; color: transparent; background: color-mix(in srgb, var(--fg) 6%, transparent); }
+  .cl-w i.on { color: #04110c; font-weight: 600; background: linear-gradient(135deg, var(--a1), var(--a2)); animation: cl-on calc(var(--n) * .32s + 4s) calc(var(--i) * .32s) infinite both; }
+  @keyframes cl-on { 0% { opacity: .16; transform: scale(.8); } 3% { opacity: 1; transform: scale(1.22); } 7%, 90% { opacity: 1; transform: none; } 100% { opacity: .16; transform: scale(.8); } }
+  .bt:hover .cl-w i.on { animation-play-state: paused; }
+  @media (max-width: 899px) { .cl .idle { display: none; } .cl-d, .cl-w { grid-template-rows: none; grid-auto-rows: 30px; } .cl-w i { width: 30px; font-size: 12px; border-radius: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .cl-w i.on { animation: none; } }
+  .nd { margin-top: 56px; }
+  .nd-t { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -.035em; color: var(--color-ink); }
+  .nd-s { margin-top: 6px; color: var(--color-muted); }
+  .nd-l { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+  .nd-l a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; isolation: isolate; transition: border-color .3s; }
+  .nd-l a::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, color-mix(in srgb, var(--a1) 16%, transparent), color-mix(in srgb, var(--a2) 8%, transparent)); transition: transform .6s cubic-bezier(.16, 1, .3, 1); }
+  .nd-l a:hover, .nd-l a:active { border-color: color-mix(in srgb, var(--a1) 60%, transparent); } .nd-l a:hover::before, .nd-l a:active::before { transform: none; }
+  .nd-l span { font-weight: 500; color: var(--color-ink); min-width: 0; } .nd-l em { font-style: normal; font-size: 13px; color: var(--a1l); white-space: nowrap; }
 </style>
