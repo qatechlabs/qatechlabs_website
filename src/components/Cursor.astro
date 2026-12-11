@@ -1,18 +1,20 @@
 ---
 /**
- * Custom cursor: a crisp dot that tracks the pointer and a soft ring that
- * lags behind it. The ring grows over links and buttons, pulses on click,
- * and the native cursor is hidden. Disabled on touch devices and for
- * users who prefer reduced motion.
+ * Custom pointer: a crisp dot under the hand, followed by a short stream of
+ * the same dust that runs through the header. Over a text link the dust
+ * settles into a line under it; over a button it runs around its edge; a
+ * click scatters it. The native cursor is hidden. Disabled on touch devices
+ * and for users who prefer reduced motion; dialogs keep the normal pointer.
  */
 ---
+<canvas id="cur-dust" class="cur" aria-hidden="true"></canvas>
 <div id="cur-dot" class="cur" aria-hidden="true"></div>
-<div id="cur-ring" class="cur" aria-hidden="true"></div>
 
 <style is:global>
   .cur { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; opacity: 0; will-change: transform; }
-  #cur-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: var(--color-accent-500); }
-  #cur-ring { width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 9999px; border: 1.5px solid color-mix(in srgb, var(--fg) 50%, transparent); transition: width .25s, height .25s, margin .25s, border-color .25s, background-color .25s; }
+  #cur-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 9999px; background: var(--a1l); transition: scale .2s; }
+  #cur-dot.down { scale: 1.8; }
+  #cur-dust { width: 100vw; height: 100vh; }
   html.has-cursor, html.has-cursor a, html.has-cursor button, html.has-cursor [role=button], html.has-cursor input, html.has-cursor select, html.has-cursor textarea, html.has-cursor label { cursor: none !important; }
   html.has-cursor .cur { opacity: 1; }
   /* Modal dialogs sit in the browser's top layer, above the custom cursor: use the normal pointer there. */
@@ -20,35 +22,87 @@
   html.has-cursor:has(dialog[open]), html.has-cursor:has(dialog[open]) dialog, html.has-cursor:has(dialog[open]) label { cursor: auto !important; }
   html.has-cursor:has(dialog[open]) input, html.has-cursor:has(dialog[open]) textarea { cursor: text !important; }
   html.has-cursor:has(dialog[open]) a, html.has-cursor:has(dialog[open]) button, html.has-cursor:has(dialog[open]) select, html.has-cursor:has(dialog[open]) [role=button] { cursor: pointer !important; }
-  #cur-ring.hover { width: 56px; height: 56px; margin: -28px 0 0 -28px; border-color: var(--color-accent-500); background: color-mix(in srgb, var(--a1d) 8%, transparent); }
-  #cur-ring.down { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
-  #cur-dot.down { transform: scale(2); }
 </style>
 
 <script>
   const fine = matchMedia('(pointer: fine)').matches;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (fine && !reduce) {
+  const cv = document.getElementById('cur-dust') as HTMLCanvasElement | null;
+  const g = cv?.getContext('2d');
+  if (fine && !reduce && cv && g) {
     const dot = document.getElementById('cur-dot')!;
-    const ring = document.getElementById('cur-ring')!;
-    let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y, shown = false;
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const rgb = (v: string, d: string) => { const h = (cs.getPropertyValue(v).trim() || d).replace('#', ''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+    const c1 = rgb('--a1', '#3cc596'), c2 = rgb('--a2', '#8f76f2');
+    let W = 0, H = 0;
+    const fit = () => { const d = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); };
+    fit(); addEventListener('resize', fit);
+
+    let x = innerWidth / 2, y = innerHeight / 2, shown = false, over: Element | null = null, kind: 'line' | 'edge' | null = null, rad = 0;
+    const N = 64;
+    const P = Array.from({ length: N }, (_, i) => ({ x, y, vx: 0, vy: 0, r: .7 + Math.random() * 1.5, p: Math.random() * 6.3, t: Math.random(), i, c: '' }));
+    P.forEach((p) => { p.c = `${Math.round(c1[0] + (c2[0] - c1[0]) * p.t)},${Math.round(c1[1] + (c2[1] - c1[1]) * p.t)},${Math.round(c1[2] + (c2[2] - c1[2]) * p.t)}`; });
+    const hist: number[][] = [];
+
     addEventListener('mousemove', (e) => {
       x = e.clientX; y = e.clientY;
       dot.style.transform = `translate(${x}px, ${y}px)`;
-      if (!shown) { document.documentElement.classList.add('has-cursor'); shown = true; }
+      if (!shown) { P.forEach((p) => { p.x = x; p.y = y; }); hist.length = 0; root.classList.add('has-cursor'); shown = true; }
     }, { passive: true });
-    addEventListener('mouseleave', () => document.documentElement.classList.remove('has-cursor'));
-    addEventListener('mouseenter', () => shown && document.documentElement.classList.add('has-cursor'));
-    const tick = () => {
-      rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-      ring.style.transform = `translate(${rx}px, ${ry}px)`;
-      requestAnimationFrame(tick);
+    root.addEventListener('mouseleave', () => root.classList.remove('has-cursor'));
+    root.addEventListener('mouseenter', () => shown && root.classList.add('has-cursor'));
+
+    // What the dust does over an element: a line under plain text links, a run around the edge of buttons and small boxes.
+    const pick = (el: Element | null) => {
+      over = null; kind = null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || r.width > 560 || r.height > 170) return;
+      const st = getComputedStyle(el); rad = parseFloat(st.borderTopLeftRadius) || 0;
+      const boxy = rad > 0 || parseFloat(st.borderTopWidth) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor) || r.height > 44;
+      over = el; kind = boxy ? 'edge' : 'line';
     };
-    tick();
-    const sel = 'a, button, [role=button], input, select, textarea, label, summary';
-    addEventListener('mouseover', (e) => { if ((e.target as Element).closest(sel)) ring.classList.add('hover'); });
-    addEventListener('mouseout', (e) => { if ((e.target as Element).closest(sel)) ring.classList.remove('hover'); });
-    addEventListener('mousedown', () => { ring.classList.add('down'); dot.classList.add('down'); });
-    addEventListener('mouseup', () => { ring.classList.remove('down'); dot.classList.remove('down'); });
+    const sel = 'a, button, [role=button], [role=tab], summary';
+    addEventListener('mouseover', (e) => pick((e.target as Element).closest?.(sel) ?? null));
+    addEventListener('mousedown', () => { dot.classList.add('down'); P.forEach((p) => { const a = Math.random() * 6.3, v = 1.5 + Math.random() * 4.5; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; }); });
+    addEventListener('mouseup', () => dot.classList.remove('down'));
+
+    // A point at fraction f along the outline of a rounded box.
+    const peri = (bx: number, by: number, w: number, h: number, rd: number, f: number): number[] => {
+      rd = Math.min(rd, w / 2, h / 2); const sw = w - 2 * rd, sh = h - 2 * rd, ar = Math.PI * rd / 2; let d = f * (2 * sw + 2 * sh + 4 * ar), a;
+      if (d < sw) return [bx + rd + d, by]; d -= sw;
+      if (d < ar) { a = -Math.PI / 2 + d / rd; return [bx + w - rd + Math.cos(a) * rd, by + rd + Math.sin(a) * rd]; } d -= ar;
+      if (d < sh) return [bx + w, by + rd + d]; d -= sh;
+      if (d < ar) { a = d / rd; return [bx + w - rd + Math.cos(a) * rd, by + h - rd + Math.sin(a) * rd]; } d -= ar;
+      if (d < sw) return [bx + w - rd - d, by + h]; d -= sw;
+      if (d < ar) { a = Math.PI / 2 + d / rd; return [bx + rd + Math.cos(a) * rd, by + h - rd + Math.sin(a) * rd]; } d -= ar;
+      if (d < sh) return [bx, by + h - rd - d]; d -= sh;
+      a = Math.PI + d / rd; return [bx + rd + Math.cos(a) * rd, by + rd + Math.sin(a) * rd];
+    };
+
+    const frame = (t: number) => {
+      requestAnimationFrame(frame);
+      if (document.hidden || !shown) return;
+      g.clearRect(0, 0, W, H);
+      if (!root.classList.contains('has-cursor')) return;
+      hist.push([x, y]); if (hist.length > 80) hist.shift();
+      if (over && !over.isConnected) { over = null; kind = null; }
+      const r = over ? over.getBoundingClientRect() : null;
+      g.globalCompositeOperation = 'lighter';
+      for (const p of P) {
+        let tx: number, ty: number, k = .3;
+        if (r && kind === 'line') { tx = r.left + p.t * r.width; ty = r.bottom + 3 + Math.sin(t / 200 + p.p) * 1.4; k = .11 + p.t * .05; }
+        else if (r) { [tx, ty] = peri(r.left - 5, r.top - 5, r.width + 10, r.height + 10, rad + 5, (p.t + t * .00007) % 1); k = .11 + p.t * .05; }
+        else {
+          const q = Math.max(0, hist.length - 1 - Math.round(p.i * 1.1)), h = hist[q], n = hist[Math.min(hist.length - 1, q + 3)];
+          const dx = n[0] - h[0], dy = n[1] - h[1], l = Math.hypot(dx, dy) || 1, w = Math.sin(t / 260 + p.p + p.i * .22) * (2 + p.i * .16), still = l < 1.5 ? 1 : 0;
+          tx = h[0] - dy / l * w + still * Math.cos(t / 500 + p.p) * (5 + p.t * 9); ty = h[1] + dx / l * w + still * Math.sin(t / 500 + p.p) * (5 + p.t * 9);
+        }
+        p.x += (tx - p.x) * k + p.vx; p.y += (ty - p.y) * k + p.vy; p.vx *= .88; p.vy *= .88;
+        g.fillStyle = `rgba(${p.c},${r ? .95 : .72})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+      }
+    };
+    requestAnimationFrame(frame);
   }
 </script>
