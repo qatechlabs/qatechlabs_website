@@ -8,10 +8,10 @@
   --font-mono: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
 
   /* Surfaces: "Particles" design on the original site's dark navy background */
-  --color-base: #0e0e18;
-  --color-surface: #181722;
-  --color-surface-2: #13121c;
-  --color-line: #292735;
+  --color-base: #000000;
+  --color-surface: #0d0d0e;
+  --color-surface-2: #070708;
+  --color-line: #222224;
 
   /* Text */
   --color-ink: #f3ece2;
@@ -55,7 +55,7 @@
 
 /* Accent pair used everywhere outside the logo. --a1 and --a2 are the two ends of every
    gradient; "d" is the deeper tone for glows, "l" the lighter tone for text on dark. */
-:root { --a1: #f5a55c; --a1d: #ee8a48; --a1l: #ffd9a0; --a2: #e8794e; --a2l: #f4b295; --a2d: #b4503a; --bd1: #6a3418; --bd3: #2a2550; --color-pit: #08080f; --on-accent: #1a0c06; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+:root { --a1: #f5a55c; --a1d: #ee8a48; --a1l: #ffd9a0; --a2: #e8794e; --a2l: #f4b295; --a2d: #b4503a; --bd1: #6a3418; --bd3: #3a1c10; --color-pit: #0a0a0b; --on-accent: #1a0c06; --fg: #ffffff; --em-style: italic; --em-weight: 400; --h-weight: 400; --h-track: -0.03em; --font-code: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre, code, kbd, .live-code, .sc, .jr-code { --font-mono: var(--font-code); font-family: var(--font-code); }
 /* Design directions under review. The logo keeps its own colours in every one.
    --fg is the "light on dark" tone used for hairlines and glass; it flips on a light theme. */
@@ -385,6 +385,6 @@ html[data-theme='cobalt'] .hdr-cap nav a { font-size: 13px; padding-inline: 8px;
 @media (min-width: 1280px) and (max-width: 1439px) { .hdr-cap { gap: 6px; } .hdr-cap .glass-tab { padding-inline: 6px; font-size: 13px; } .hdr-cap .cmdk-btn kbd { display: none; } }
 
 /* Sunset is an accent, not a wash: keep the page itself a calm near-black. */
-.backdrop i { opacity: .14; }
-.backdrop i:nth-child(2) { opacity: .07; }
-.backdrop i:nth-child(3) { opacity: .08; }
+.backdrop i { opacity: .07; }
+.backdrop i:nth-child(2) { opacity: .04; }
+.backdrop i:nth-child(3) { opacity: .04; }

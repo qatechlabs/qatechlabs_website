@@ -6,6 +6,7 @@
  * Every figure comes from site data. Reduced motion: everything is simply in place.
  */
 import { getCollection } from 'astro:content';
+import Logo from './Logo.astro';
 import { site, batches, whatsappLink, formatPrice } from '../config/site';
 const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
 const feat = courses.find((c) => c.id === 'playwright-typescript-automation') ?? courses[0];
@@ -16,11 +17,16 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
 ---
 <section class="h3" data-hero3 aria-label="Introduction">
   <div class="h3-mesh" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="h3-stage" aria-hidden="true">
+      <canvas class="h3-cv"></canvas>
+      <p class="h3-say"><i></i><span data-h3-say>Every app ships with bugs</span></p>
+    </div>
   <div class="container-x h3-grid">
     <div class="h3-copy">
       {next ? <a href="/batches" class="eyebrow h3-in" style="--d:0" data-starts={next.starts}>Next live batch starts {day(next.starts)}</a> : <span class="eyebrow h3-in" style="--d:0">Live QA and SDET training</span>}
       <h1 class="h3-title" aria-label="Become a job-ready QA engineer.">
-        {words.map((w, i) => <span class="h3-w" aria-hidden="true"><span style={`--d:${i + 1}`} class:list={[w.startsWith('*') && 'serif-em']}>{w.replaceAll('*', '')}</span></span>)}
+        <span class="h3-l" style="--dir:-1" aria-hidden="true">{['Become', 'a', 'job-ready'].map((w, i) => <span class="h3-w"><span style={`--d:${i + 1}`}>{w}</span></span>)}</span>
+        <span class="h3-l" style="--dir:1" aria-hidden="true"><span class="h3-w h3-mk"><span style="--d:4"><Logo size={100} wordmark={false} class="h3-qa" /></span></span><span class="h3-w"><span style="--d:5">engineer.</span></span></span>
       </h1>
       <p class="h3-sub h3-in" style="--d:7">Finish with a working automation framework on your GitHub, interview practice behind you, and the confidence to explain every line of it. Taught live by a Quality Engineering Architect with 9+ years in enterprise automation.</p>
       <div class="h3-in mt-8 flex flex-col gap-3 sm:flex-row" style="--d:8">
@@ -34,38 +40,42 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
       </ul>
     </div>
 
-    <div class="h3-stage" aria-hidden="true">
-      <canvas class="h3-cv"></canvas>
-      <p class="h3-say"><i></i><span data-h3-say>Every app ships with bugs</span></p>
-    </div>
+
   </div>
   <a href="#after-hero" class="h3-cue" aria-label="Scroll to the next section"><i></i></a>
 </section>
 <span id="after-hero"></span>
 <style>
-  .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; }
-  .h3-grid { position: relative; display: grid; gap: 48px; align-items: center; }
-  @media (min-width: 1024px) { .h3-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+  .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; --tx: 0; --ty: 0; }
+  @media (max-width: 640px) { .h3-l { white-space: normal; } .h3-title { font-size: 15.5vw; } }
+  .h3-grid { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; }
+  .h3-copy { display: grid; justify-items: center; opacity: calc(1 - var(--sc, 0) * 1.4); }
   /* Slow colour mesh behind the headline */
-  .h3-mesh { position: absolute; inset: -10% -10% 0; filter: blur(90px); opacity: .13; pointer-events: none; }
+  .h3-mesh { position: absolute; inset: -10% -10% 0; filter: blur(90px); opacity: .1; pointer-events: none; }
   .h3-mesh i { position: absolute; border-radius: 50%; mix-blend-mode: screen; }
   .h3-mesh i:nth-child(1) { width: 44vw; height: 44vw; left: 2%; top: -12%; background: var(--a1d); animation: h3-drift 18s ease-in-out infinite alternate; }
   .h3-mesh i:nth-child(2) { width: 36vw; height: 36vw; right: 4%; top: 18%; background: var(--a2); opacity: .7; animation: h3-drift 22s ease-in-out infinite alternate-reverse; }
   .h3-mesh i:nth-child(3) { width: 30vw; height: 30vw; left: 38%; bottom: -18%; background: var(--a1); opacity: .5; animation: h3-drift 26s ease-in-out infinite alternate; }
   @keyframes h3-drift { to { transform: translate(8vw, 6vh) scale(1.15); } }
-  .h3-title { margin-top: 22px; font-size: clamp(2.7rem, 6.1vw, 5.9rem); line-height: .98; letter-spacing: -.055em; color: var(--color-ink); text-wrap: balance; }
+  .h3-title { margin-top: 22px; font-family: var(--font-sans); font-weight: 650; font-size: clamp(2.6rem, 9.6vw, 10rem); line-height: .9; letter-spacing: -.065em; color: var(--color-ink); }
+  .h3-l { display: block; white-space: nowrap; transform: translateX(calc(var(--sc, 0) * var(--dir) * 16vw)); will-change: transform; }
+  .h3-mk { perspective: 600px; overflow: visible; }
+  .h3-mk > span { transform-style: preserve-3d; }
+  .h3 :global(.h3-qa) { font-size: 1em !important; display: inline-block; pointer-events: none; animation: h3-rock 7s ease-in-out infinite; transform: rotateY(calc(var(--tx, 0) * 26deg + var(--sc, 0) * 180deg)) rotateX(calc(var(--ty, 0) * -16deg)); transition: transform .4s cubic-bezier(.2, .8, .2, 1); }
+  .h3 :global(.h3-qa svg) { height: .8em; width: auto; margin: 0 .08em -.02em 0 !important; display: block; }
+  @keyframes h3-rock { 0%, 100% { translate: 0 0; rotate: -2deg; } 50% { translate: 0 -.04em; rotate: 2deg; } }
   .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .16em .2em 0; margin: 0 -.02em -.1em 0; }
   .h3-w > span { display: inline-block; transform: translateY(110%) rotate(6deg); transform-origin: 0 100%; animation: h3-rise .95s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 90ms + 120ms); }
   .h3-w .serif-em { font-size: 1.06em; padding-right: .22em; margin-right: -.12em; }
   @keyframes h3-rise { to { transform: none; } }
   .h3-in { opacity: 0; transform: translateY(18px); animation: h3-in .8s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 90ms + 120ms); }
   @keyframes h3-in { to { opacity: 1; transform: none; } }
-  .h3-sub { margin-top: 24px; max-width: 34rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.6; color: var(--color-muted-strong); }
-  .h3-facts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 22px 0 0; border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); max-width: 34rem; }
+  .h3-sub { margin-top: 28px; max-width: 38rem; font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.6; color: var(--color-muted-strong); }
+  .h3-facts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 14px 34px; list-style: none; padding: 22px 0 0; justify-content: center; }
   .h3-facts b { display: block; font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; letter-spacing: -.04em; color: var(--color-ink); }
   .h3-facts span { font-size: 13px; color: var(--color-muted); }
   /* The stage: cards in 3D that lean with the pointer */
-  .h3-stage { position: relative; height: 560px; perspective: 1100px; transform-style: preserve-3d; --tx: 0; --ty: 0; }
+  .h3-stage { position: absolute; inset: 0; opacity: .5; transform: scale(calc(1 + var(--sc, 0) * .9)); pointer-events: none; }
   .h3-card { position: absolute; padding: 18px 20px; border-radius: 22px; color: var(--color-ink); background: linear-gradient(160deg, color-mix(in srgb, var(--fg) 9%, transparent), color-mix(in srgb, var(--fg) 2%, transparent)), color-mix(in srgb, var(--color-surface) 86%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--a1d) 70%, transparent), 0 18px 40px -24px rgb(0 0 0 / .5);
     transform: translate3d(calc(var(--tx) * var(--fx) * 22px), calc(var(--ty) * 16px), var(--z)) rotateX(calc(var(--ty) * -7deg)) rotateY(calc(var(--tx) * 9deg)); transition: transform .35s cubic-bezier(.2, .8, .2, 1); animation: h3-pop 1s cubic-bezier(.16, 1, .3, 1) both, h3-float 6s ease-in-out infinite; }
   .h3-run { left: -9%; bottom: 26px; width: min(290px, 70%); animation-delay: .5s, 0s; }
@@ -73,8 +83,8 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3-course { left: 4%; bottom: 44px; width: 240px; animation-delay: .9s, -4.1s; animation-duration: 1s, 8.5s; }
   @keyframes h3-pop { from { opacity: 0; scale: .8; } }
   @keyframes h3-float { 0%, 100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -26px; rotate: 1.4deg; } }
-  .h3-cv { position: absolute; inset: -14% -20%; width: 140%; height: 128%; pointer-events: none; transform: translateZ(-60px); }
-  .h3-say { position: absolute; left: 50%; bottom: -6px; translate: -50% 0; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--color-muted-strong); background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transform: translateZ(80px); }
+  .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .h3-say { display: none !important; position: absolute; left: 50%; bottom: -6px; translate: -50% 0; display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; padding: 8px 14px; border-radius: 999px; font-size: 13px; color: var(--color-muted-strong); background: color-mix(in srgb, var(--color-surface) 80%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); transform: translateZ(80px); }
   .h3-say i { width: 7px; height: 7px; border-radius: 50%; background: var(--a2); box-shadow: 0 0 12px var(--a2); }
   .h3-say span { transition: opacity .4s, filter .4s; }
   .h3-say.sw span { opacity: 0; filter: blur(6px); }
@@ -103,8 +113,8 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3-cue { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; width: 26px; height: 42px; border-radius: 16px; border: 1.5px solid color-mix(in srgb, var(--fg) 30%, transparent); }
   .h3-cue i { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--a2); animation: h3-cue 1.8s ease-in-out infinite; }
   @keyframes h3-cue { 0% { opacity: 0; translate: 0 0; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 16px; } }
-  @media (max-width: 1023px) { .h3 { padding-top: 28px; } .h3-stage { height: 400px; max-width: 460px; margin-inline: auto; width: 100%; } .h3-run { left: 0; bottom: 34px; width: 250px; } .h3-batch { right: 0; width: 176px; } .h3-cue { display: none; } }
-  @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-run li { opacity: 1; } .h3-run li i { background: #34d399; border-color: #34d399; } }
+  @media (max-width: 1023px) { .h3 { padding-top: 28px; }  .h3-run { left: 0; bottom: 34px; width: 250px; } .h3-batch { right: 0; width: 176px; } .h3-cue { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .h3 *, .h3 *::before { animation: none !important; } .h3-w > span, .h3-in { transform: none; opacity: 1; } .h3-l, .h3-stage { transform: none; } .h3-run li { opacity: 1; } .h3-run li i { background: #34d399; border-color: #34d399; } }
 </style>
 <script>
   document.querySelectorAll<HTMLElement>('[data-hero3]').forEach((hero) => {
@@ -112,15 +122,17 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
     if (!stage) return;
     const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let tmx = 0, tmy = 0;
+    // Scroll drives the opening: the two lines slide apart, the mark turns, the particles swell.
+    if (!RM) { const sc = () => hero.style.setProperty('--sc', Math.max(0, Math.min(1, scrollY / (hero.offsetHeight * .8))).toFixed(3)); addEventListener('scroll', sc, { passive: true }); sc(); }
     if (matchMedia('(pointer: fine)').matches && !RM) {
       hero.addEventListener('pointermove', (e) => {
         const r = hero.getBoundingClientRect();
-        stage.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
-        stage.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+        hero.style.setProperty('--tx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+        hero.style.setProperty('--ty', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
         const c = cv.getBoundingClientRect();
         tmx = ((e.clientX - c.left) / c.width) * 2 - 1; tmy = -(((e.clientY - c.top) / c.height) * 2 - 1);
       }, { passive: true });
-      hero.addEventListener('pointerleave', () => { stage.style.setProperty('--tx', '0'); stage.style.setProperty('--ty', '0'); tmx = 9; tmy = 9; });
+      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--tx', '0'); hero.style.setProperty('--ty', '0'); tmx = 9; tmy = 9; });
     }
 
     // Particles: thousands of points that reshape themselves (globe, bug, code, tick, ring)
