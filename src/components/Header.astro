@@ -20,6 +20,7 @@ const top: (Item & { items?: Item[] })[] = [
     { label: "What's new", href: '/radar', note: 'Releases and news for testers' },
   ] },
   { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.href + '/'));
 ---
@@ -43,8 +44,11 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
       })}
     </nav>
     <div class="hidden items-center gap-3 min-[900px]:flex">
-      <button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="hidden 2xl:inline">Search</span><kbd class="">⌘K</kbd></button>
-      <a href="/contact" class="hdr-contact whitespace-nowrap text-sm font-medium text-muted hover:text-ink">Contact</a>
+      <button type="button" class="srch" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+        <span class="srch-t" aria-hidden="true"><span data-srch>Search Playwright</span></span>
+        <kbd aria-hidden="true">⌘K</kbd>
+      </button>
       <a href="/courses" class="btn-primary whitespace-nowrap !py-2">Join a batch</a>
     </div>
     <div class="flex items-center gap-2 min-[900px]:hidden"><button type="button" class="cmdk-btn" data-cmdk-open aria-label="Search the site" aria-keyshortcuts="Control+K Meta+K"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg><span class="sr-only">Search</span><kbd class="hidden">⌘K</kbd></button><a href="/courses" class="btn-primary whitespace-nowrap !px-4 !py-2">Join a batch</a></div>
@@ -73,7 +77,26 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
   /* Particle stream: glowing dust flows along the bar and gathers under the link you point at */
   .hdr-pt { position: absolute; left: 0; top: 0; width: 100%; height: 56px; pointer-events: none; }
   @media (min-width: 900px) { .hdr-pt { height: 64px; } }
-  @media (max-width: 1139px) { .hdr-cap .glass-tab { padding-inline: 9px; } .hdr-cap .hdr-contact, .hdr-cap .cmdk-btn kbd { display: none; } }
+  @media (max-width: 1139px) { .hdr-cap .glass-tab { padding-inline: 8px; } }
+  /* Search: a lens inside a ring of travelling light. It opens into a field that keeps suggesting
+     things to look for; pressing it (or Ctrl/Cmd K) opens the full search. */
+  @property --sa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .srch { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 12px; border-radius: 999px; color: var(--color-muted-strong); background: #060607; font-size: 13px; cursor: pointer; transition: color .3s, box-shadow .4s; }
+  .srch::before, .srch::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1.3px; background: conic-gradient(from var(--sa), var(--a1), var(--a2), transparent 40%, transparent 60%, var(--a1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: srch-a 5s linear infinite; pointer-events: none; }
+  .srch::after { inset: -5px; padding: 5px; filter: blur(10px); opacity: 0; transition: opacity .4s; }
+  @keyframes srch-a { to { --sa: 360deg; } }
+  .srch svg { flex: none; transition: scale .4s cubic-bezier(.3, 1.6, .5, 1), color .3s; }
+  .srch-t { display: block; overflow: hidden; height: 1.4em; line-height: 1.4; max-width: 0; opacity: 0; white-space: nowrap; text-align: left; transition: max-width .6s cubic-bezier(.7, 0, .2, 1), opacity .4s; }
+  .srch-t span { display: block; transition: translate .45s cubic-bezier(.7, 0, .2, 1), opacity .3s; }
+  .srch-t span.out { translate: 0 -100%; opacity: 0; }
+  .srch-t span.in { translate: 0 100%; opacity: 0; transition: none; }
+  .srch kbd { display: none; font-family: var(--font-sans); font-size: 10.5px; padding: 2px 6px; border-radius: 6px; color: var(--color-muted); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .srch:hover, .srch:focus-visible { color: var(--color-ink); }
+  .srch:hover::after, .srch:focus-visible::after { opacity: .75; }
+  .srch:hover svg { scale: 1.18; color: var(--a1); }
+  .srch:hover .srch-t, .srch:focus-visible .srch-t { max-width: 190px; opacity: 1; }
+  @media (min-width: 1240px) { .srch .srch-t { max-width: 190px; opacity: 1; } .srch kbd { display: inline-block; } }
+  @media (prefers-reduced-motion: reduce) { .srch::before, .srch::after { animation: none; } }
   .hdr-cap { position: relative; margin-inline: auto; max-width: 1400px; padding: 0 clamp(14px, 2.4vw, 32px); }
   .hdr-strip { border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
   .hdr-cap .btn-primary { border-radius: 999px; }
@@ -184,6 +207,14 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
+  }
+
+  // The search field keeps suggesting real things people look for.
+  const hint = document.querySelector<HTMLElement>('[data-srch]');
+  if (hint && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const W = ['Search Playwright', 'Search SQL queries', 'Search interview questions', 'Search free tools', 'Search AI for testers', 'Search Selenium'];
+    let i = 0;
+    setInterval(() => { if (document.hidden) return; hint.classList.add('out'); setTimeout(() => { i = (i + 1) % W.length; hint.textContent = W[i]; hint.classList.remove('out'); hint.classList.add('in'); void hint.offsetWidth; hint.classList.remove('in'); }, 420); }, 2600);
   }
 
   // Slide the header away while reading down; bring it back on any upward scroll.
