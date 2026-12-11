@@ -28,29 +28,29 @@ const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.lengt
   <meta charset="utf-8" />
   <meta name="robots" content="noindex" />
   <title>{d.title} | Syllabus | {site.name}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap" rel="stylesheet" />
   <style>
     @page { size: A4; margin: 16mm 14mm; }
     * { box-sizing: border-box; }
-    body { margin: 0; font: 10.5pt/1.5 Inter, system-ui, sans-serif; color: #1e1b2e; background: #fff; }
-    h1, h2, h3 { font-family: 'Space Grotesk', Inter, sans-serif; margin: 0; }
-    .brand { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #7c3aed; padding-bottom: 10px; }
-    .brand .name { display: flex; align-items: center; gap: 8px; font: 700 15pt 'Space Grotesk', sans-serif; }
-    .brand img { width: 28px; height: 28px; }
+    body { margin: 0; font: 10.5pt/1.5 Geist, system-ui, sans-serif; color: #1e1b2e; background: #fff; }
+    h1, h2, h3 { font-family: 'Bricolage Grotesque', Geist, sans-serif; margin: 0; }
+    .brand { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #5b45c9; padding-bottom: 10px; }
+    .brand .name { display: flex; align-items: center; gap: 8px; font: 700 15pt 'Bricolage Grotesque', sans-serif; }
+    .brand img { height: 24px; width: auto; } .brand .name { gap: 3px; letter-spacing: -.02em; } .brand .name span { font-weight: 400; margin-bottom: -2px; } .brand .name b { font-weight: 700; }
     .brand .contact { text-align: right; font-size: 8.5pt; color: #5b5675; }
-    .eyebrow { margin-top: 18px; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #0891b2; }
+    .eyebrow { margin-top: 18px; font-size: 8.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1f8f6b; }
     h1 { margin-top: 4px; font-size: 20pt; line-height: 1.2; }
     .summary { margin-top: 8px; color: #3f3a56; }
     .facts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
     .fact { border: 1px solid #e4e0f2; border-radius: 8px; padding: 8px 10px; }
     .fact b { display: block; font-size: 11.5pt; }
     .fact span { font-size: 8pt; color: #5b5675; text-transform: uppercase; letter-spacing: .05em; }
-    h2 { margin-top: 20px; font-size: 13pt; color: #4c1d95; }
+    h2 { margin-top: 20px; font-size: 13pt; color: #2f2470; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th { text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; color: #5b5675; border-bottom: 2px solid #e4e0f2; padding: 6px 8px; }
     td { vertical-align: top; border-bottom: 1px solid #eeeaf8; padding: 8px; }
     tr { page-break-inside: avoid; }
-    td.n { width: 30px; font-weight: 700; color: #7c3aed; }
+    td.n { width: 30px; font-weight: 700; color: #5b45c9; }
     td.h { width: 60px; text-align: right; font-weight: 600; white-space: nowrap; }
     td ul { margin: 4px 0 0; padding-left: 16px; color: #3f3a56; }
     td li { margin: 1px 0; }
@@ -58,18 +58,18 @@ const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.lengt
     .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .cols ul { margin: 6px 0 0; padding-left: 16px; }
     .footer { margin-top: 22px; padding: 12px 14px; border-radius: 10px; background: #f5f3ff; display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; font-size: 9pt; page-break-inside: avoid; }
-    .footer b { color: #4c1d95; }
-    .pay { margin-top: 12px; padding: 10px 12px; border: 1.5px solid #c4b5fd; border-radius: 10px; background: #faf8ff; font-size: 9.5pt; page-break-inside: avoid; }
-    .pay b { color: #4c1d95; }
+    .footer b { color: #2f2470; }
+    .pay { margin-top: 12px; padding: 10px 12px; border: 1.5px solid #b9aef5; border-radius: 10px; background: #faf8ff; font-size: 9.5pt; page-break-inside: avoid; }
+    .pay b { color: #2f2470; }
     .pay ul { margin: 4px 0 0; padding-left: 16px; }
     .plan { margin-top: 8px; }
-    .mod { margin-top: 14px; font: 700 11pt 'Space Grotesk', sans-serif; color: #1e1b2e; background: #f5f3ff; padding: 6px 10px; border-radius: 6px; page-break-after: avoid; }
-    td.day { width: 74px; font-weight: 700; color: #7c3aed; white-space: nowrap; font-size: 9pt; }
+    .mod { margin-top: 14px; font: 700 11pt 'Bricolage Grotesque', sans-serif; color: #1e1b2e; background: #f5f3ff; padding: 6px 10px; border-radius: 6px; page-break-after: avoid; }
+    td.day { width: 74px; font-weight: 700; color: #5b45c9; white-space: nowrap; font-size: 9pt; }
     td.day small { display: block; font-weight: 500; color: #5b5675; }
-    td .prac { margin-top: 3px; font-size: 9pt; color: #0e7490; }
-    .qa { margin-top: 6px; padding: 6px 8px; background: #faf8ff; border-left: 3px solid #c4b5fd; border-radius: 4px; font-size: 9pt; }
+    td .prac { margin-top: 3px; font-size: 9pt; color: #1f8f6b; }
+    .qa { margin-top: 6px; padding: 6px 8px; background: #faf8ff; border-left: 3px solid #b9aef5; border-radius: 4px; font-size: 9pt; }
     .qa p { margin: 0 0 4px; }
-    .qa .t { font-size: 7.5pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7c3aed; }
+    .qa .t { font-size: 7.5pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5b45c9; }
     .qa b { color: #1e1b2e; }
     .qa span { display: block; color: #3f3a56; }
     tr { page-break-inside: auto; }
@@ -78,7 +78,7 @@ const qaCount = plan.reduce((n, m) => n + m.days.reduce((k, x) => k + x.qa.lengt
 </head>
 <body>
   <header class="brand">
-    <div class="name"><img src="/favicon.svg" alt="" />{site.name}</div>
+    <div class="name" aria-label="QA Tech Labs"><img src="/images/qa-mark.svg" alt="QA" /><span><b>Tech</b>Labs</span></div>
     <div class="contact">{site.url.replace('https://', '')}<br />{site.email} · WhatsApp {site.phone}</div>
   </header>
 
