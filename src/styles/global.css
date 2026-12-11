@@ -160,6 +160,8 @@ h3 { font-weight: var(--h-weight) !important; }
 
 /* Page backdrop: slow aurora in the logo colours plus fine grain, fixed behind everything */
 .backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--color-base); }
+/* Pure black page: no colour haze behind anything. */
+.backdrop i, .backdrop b { display: none !important; }
 .backdrop i { position: absolute; border-radius: 50%; filter: blur(110px); opacity: .34; will-change: transform; }
 .backdrop i:nth-child(1) { width: 46vmax; height: 46vmax; left: -14vmax; top: -12vmax; background: var(--bd1, #6d28d9); animation: drift-a 26s ease-in-out infinite alternate; }
 .backdrop i:nth-child(2) { width: 40vmax; height: 40vmax; right: -14vmax; top: 22vh; background: var(--a2d); opacity: .26; animation: drift-b 32s ease-in-out infinite alternate; }
