@@ -3,6 +3,7 @@
  * QA Tech Labs logo (approved 11 Dec 2026). One ribbon forms the Q, sweeps out of it and crosses
  * the A: Question to Answer, learner to engineer. The ribbon is the first two letters of the name,
  * and "TechLabs" follows on the same baseline, so the name is never written twice.
+ * 11 Dec 2026, late: the owner found it read as "OA", so the ribbon now starts inside the hole of the Q and cuts out through the ring.
  * Colours (chosen by the owner, 11 Dec 2026): Aurora, soft green flowing into violet, on pure black. Kept muted on purpose: bright accents strain the eyes.
  */
 interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean; bare?: boolean }
@@ -27,7 +28,7 @@ const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 <path d="M360 566C450 590 520 566 548 520C570 484 590 452 606 428L556 420C500 500 440 540 360 566Z" fill={`url(#${id}t)`}/>
 <path d="M700 216C726 128 802 122 844 196L1012 552C1016 560 1012 564 1004 564L892 566C866 566 852 552 842 532L700 240Z" fill={`url(#${id}r)`}/>
 <path d="M438 424L628 96C650 54 680 38 708 38C742 38 768 56 786 92L884 288C856 214 812 152 764 150C738 150 718 176 704 208L578 444Z" fill={`url(#${id}l)`}/>
-<path d="M214 414C250 446 300 452 352 446C420 436 470 398 560 362C640 330 720 322 800 336C870 350 920 384 950 432C920 430 860 436 800 440C792 434 786 432 776 432L604 432C576 476 552 516 528 540C490 566 440 560 392 546C320 524 260 470 214 414Z" fill={`url(#${id}s)`}/>
+<path d="M286 350C340 380 410 398 470 388C500 382 530 374 560 362C640 330 720 322 800 336C870 350 920 384 950 432C920 430 860 436 800 440C792 434 786 432 776 432L604 432C576 476 552 516 528 540C500 562 458 562 424 550C366 514 312 440 286 350Z" fill={`url(#${id}s)`}/>
   </svg>
   {wordmark && <span class="qtl-tl" aria-hidden="true"><b>Tech</b><i>Labs</i></span>}
 </Tag>
