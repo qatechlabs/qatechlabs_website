@@ -44,8 +44,8 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3 { position: relative; min-height: calc(100svh - var(--header-h)); display: grid; align-items: center; padding: 48px 0 84px; overflow: hidden; }
   .h3-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transform: scale(calc(1 + var(--sc, 0) * .35)); opacity: calc(1 - var(--sc, 0) * .8); }
   /* Lines of test code drift out of the dark behind the mark, kept faint so the words stay easy to read. */
-  .h3-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(.85 - var(--sc, 0) * .85); -webkit-mask: linear-gradient(90deg, transparent 22%, #000 52%); mask: linear-gradient(90deg, transparent 22%, #000 52%); }
-  @media (max-width: 899px) { .h3-code { -webkit-mask: linear-gradient(#000 30%, transparent 62%); mask: linear-gradient(#000 30%, transparent 62%); } }
+  .h3-code { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: calc(.85 - var(--sc, 0) * .85); -webkit-mask: linear-gradient(90deg, transparent 40%, #000 54%), radial-gradient(ellipse 23vw 38% at 71.5% 47%, transparent 78%, #000 100%); mask: linear-gradient(90deg, transparent 40%, #000 54%), radial-gradient(ellipse 23vw 38% at 71.5% 47%, transparent 78%, #000 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  @media (max-width: 899px) { .h3-code { -webkit-mask: linear-gradient(#000 30%, transparent 62%), radial-gradient(ellipse 46vw 27vw at 50% 30vw, transparent 70%, #000 100%); mask: linear-gradient(#000 30%, transparent 62%), radial-gradient(ellipse 46vw 27vw at 50% 30vw, transparent 70%, #000 100%); } }
   .h3-mesh { position: absolute; inset: 0; filter: blur(100px); opacity: .16; pointer-events: none; }
   .h3-mesh i { position: absolute; border-radius: 50%; width: 34vw; height: 34vw; top: 18%; }
   .h3-mesh i:nth-child(1) { left: 44%; background: var(--a1); animation: h3-drift 16s ease-in-out infinite alternate; }
