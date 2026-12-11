@@ -63,17 +63,17 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
           <span class="eyebrow-dark">{d.level}</span>
           <span class="text-sm text-muted">{d.duration} · {d.sessions} live sessions · {d.hours} hours</span>
         </div>
-        <h1 class="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">{d.title}</h1>
+        <h1 class="ph-t mt-5 !max-w-[18ch] !text-[clamp(2.3rem,5.4vw,4.6rem)] !leading-[1.03]">{d.title}</h1>
         <p class="mt-5 max-w-2xl text-lg text-muted-strong">{d.summary}</p>
-        <dl class="facts mt-7 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl class="facts mt-9 grid max-w-2xl grid-cols-2 gap-x-6 border-t border-[color-mix(in_srgb,var(--fg)_18%,transparent)] sm:grid-cols-4">
           {[
             ...(Number.isFinite(weeks) ? [[String(weeks), 'weeks, live']] : []),
             [String(d.sessions), 'live sessions'],
             [String(d.hours), 'hours of teaching'],
             [String(d.modules.length), 'modules'],
           ].map(([v, l]) => (
-            <div class="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur" data-roll-host>
-              <dd class="font-display text-3xl font-medium tracking-tight text-white" data-roll>{v}</dd>
+            <div class="border-b border-[color-mix(in_srgb,var(--fg)_18%,transparent)] py-4" data-roll-host>
+              <dd class="font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl" data-roll>{v}</dd>
               <dt class="mt-1 text-xs text-muted">{l}</dt>
             </div>
           ))}
@@ -83,7 +83,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
           {d.tools.map((t) => <li class="rounded-md border border-line bg-ink/5 px-2.5 py-1 font-mono text-xs">{t}</li>)}
         </ul>
       </div>
-      <aside class="rounded-2xl border border-line bg-surface p-6 shadow-glow lg:sticky lg:top-32 lg:self-start xl:top-24">
+      <aside class="rounded-[28px] border border-line bg-surface p-7 shadow-glow lg:sticky lg:top-32 lg:self-start xl:top-24">
         <p class="text-sm text-muted">Course fee</p>
         <p class="mt-1 text-4xl font-extrabold">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
         <p class="mt-2 rounded-lg bg-ink/5 px-3 py-2 text-sm text-muted-strong"><span class="font-semibold text-ink">Or pay in two parts:</span> {formatPrice(upfrontAmount(d.price))} ({inst.upfrontPercent}%) at enrolment, {formatPrice(balanceAmount(d.price))} within {inst.balanceDays} days after the regular sessions start.</p>

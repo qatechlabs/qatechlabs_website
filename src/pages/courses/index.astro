@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import CourseCard from '../../components/CourseCard.astro';
+import CourseRows from '../../components/CourseRows.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import CTA from '../../components/CTA.astro';
 import { getCollection } from 'astro:content';
@@ -13,10 +13,12 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
       <SectionHeading level={1} eyebrow="Live courses" title="Pick a path. Build something real." subtitle="Small live batches, recordings for life, weekly code reviews and mock interviews. Every course ends with a project on your GitHub." />
     </div>
   </section>
-  <section class="container-x py-14">
-    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {courses.map((c) => <CourseCard course={c} />)}
+  <section class="container-x pb-14 pt-4">
+    <div class="lv" role="group" aria-label="Filter by level">
+      <button type="button" class="on" data-lv="">All {courses.length}</button>
+      {[...new Set(courses.map((c) => c.data.level))].map((l) => <button type="button" data-lv={l}>{l}</button>)}
     </div>
+    <div class="mt-8"><CourseRows courses={courses} /></div>
     <p class="mt-8 text-sm text-dim">{site.payments.currencyNote}</p>
   </section>
   <section class="container-x pb-8" data-say="Not sure which one fits? Tell us where you are now, and we will suggest a path honestly.">
@@ -30,3 +32,16 @@ const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b
   </section>
   <CTA />
 </Base>
+
+<script>
+  const btns = [...document.querySelectorAll<HTMLButtonElement>('.lv button')];
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.row[data-level]').forEach((r) => { r.hidden = !!b.dataset.lv && r.dataset.level !== b.dataset.lv; });
+  }));
+</script>
+<style>
+  .lv { display: flex; flex-wrap: wrap; gap: 8px; }
+  .lv button { padding: 10px 18px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); transition: background .3s, color .3s; }
+  .lv button.on { background: var(--color-ink); color: var(--color-base); border-color: transparent; }
+</style>

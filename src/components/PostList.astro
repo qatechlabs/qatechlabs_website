@@ -1,0 +1,34 @@
+---
+/** Blog list: the newest post as a large panel, the rest as rows. */
+import type { CollectionEntry } from 'astro:content';
+interface Props { posts: CollectionEntry<'blog'>[]; h?: 'h2' | 'h3' }
+const { posts, h = 'h3' } = Astro.props;
+const H = h;
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const [lead, ...rest] = posts;
+const arrow = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg>';
+---
+{lead && (
+  <a href={`/blog/${lead.id}`} class="ink-band feature group reveal mt-12 block" style="margin-inline:0">
+    <div class="min-w-0">
+      <p class="font-mono text-[13px] text-lab-300">{lead.data.topic}, {fmt(lead.data.pubDate)}</p>
+      <H class="feature-t mt-5">{lead.data.title}</H>
+    </div>
+    <div>
+      <p class="text-lg leading-relaxed text-muted">{lead.data.description}</p>
+      <p class="mt-6 font-semibold text-ink underline decoration-[var(--a1)] decoration-2 underline-offset-[6px]">Read the article ({lead.data.readingTime})</p>
+    </div>
+  </a>
+)}
+<div class="rows mt-8">
+  {rest.map((p) => (
+    <a href={`/blog/${p.id}`} class="row row-open reveal">
+      <span class="row-ico font-mono text-xs">{String(p.data.pubDate.getDate()).padStart(2, '0')}</span>
+      <H class="row-t !text-[clamp(1.2rem,2.2vw,1.9rem)]">{p.data.title}</H>
+      <span class="row-m">{p.data.topic}<br />{fmt(p.data.pubDate)}</span>
+      <span class="row-p !text-sm text-muted">{p.data.readingTime}</span>
+      <span class="row-go" aria-hidden="true" set:html={arrow}></span>
+      <span class="row-x"><span><span class="row-x-in"><span class="row-sum">{p.data.description}{p.data.community && ` By ${p.data.author}.`}</span></span></span></span>
+    </a>
+  ))}
+</div>

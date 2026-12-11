@@ -21,17 +21,15 @@ const main = [
     </div>
   </section>
 
-  <section class="container-x py-12">
-    <div class="grid gap-6 md:grid-cols-3">
+  <section class="container-x pb-14 pt-4">
+    <div class="rows">
       {main.map((t) => (
-        <a href={t.href} class="card group flex flex-col">
-          <div class="flex items-center justify-between">
-            <span class="inline-flex rounded-xl bg-accent-500/15 p-3 text-accent-300"><Icon name={t.icon} /></span>
-            <span class="rounded-full border border-line px-3 py-1 text-xs font-semibold text-lab-300">{t.tag}</span>
-          </div>
-          <h2 class="mt-5 text-lg font-bold text-ink">{t.title}</h2>
-          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{t.body}</p>
-          <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{t.cta} <span aria-hidden="true">→</span></span>
+        <a href={t.href} class="row reveal">
+          <span class="row-ico"><Icon name={t.icon} /></span>
+          <h2 class="row-t">{t.title}</h2>
+          <span class="row-m">{t.body}</span>
+          <span class="row-p">{t.tag}</span>
+          <span class="row-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
         </a>
       ))}
     </div>

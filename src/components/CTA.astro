@@ -1,22 +1,38 @@
 ---
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 interface Props { title?: string; body?: string }
 const {
   title = 'Ready to learn QA the real way?',
   body = 'Download free cheat sheets, book a free demo class, or grab a seat in the next live batch. Not sure where to start? Message us and we will point you to the right path.',
 } = Astro.props;
 ---
-<section data-say="That is the whole page. Ready? See the next batch dates, or just ask a question first." data-say-cta="See batch dates|/batches" class="container-x py-16 sm:py-20">
-  <div class="dark-band relative overflow-hidden rounded-[2rem] px-6 py-16 text-center sm:px-12">
-        <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent-500/30 blur-3xl" aria-hidden="true"></div>
-    <div class="relative">
-      <h2 class="text-4xl tracking-tight text-white sm:text-6xl">{title}</h2>
-      <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-300">{body}</p>
-      <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="/batches" class="btn-primary !bg-accent-500 !text-white hover:!bg-white hover:!text-[var(--on-accent)]">See upcoming batches</a>
-        <a href="/contact" class="btn-ghost-light">Talk to us</a>
+<section data-say="That is the whole page. Ready? See the next batch dates, or just ask a question first." data-say-cta="See batch dates|/batches" class="ink-band cta3 my-10 sm:my-16">
+  <div class="container-x cta3-in">
+    <div class="min-w-0">
+      <h2 class="cta3-t">{title}</h2>
+      <p class="mt-6 max-w-xl text-lg text-muted">{body}</p>
+      <div class="mt-9 flex flex-col gap-3 sm:flex-row">
+        <a href="/batches" class="btn-primary">See upcoming batches</a>
+        <a href="/contact" class="btn-ghost">Talk to us</a>
       </div>
-      <p class="mt-6 text-sm text-slate-400">Or practise for your next interview on <a href={site.interviewUrl} target="_blank" rel="noopener" class="text-[var(--a1)] underline underline-offset-2">interview.qatechlabs.com</a></p>
+      <p class="mt-7 text-sm text-muted">Or practise for your next interview on <a href={site.interviewUrl} target="_blank" rel="noopener" class="text-lab-300 underline underline-offset-2">interview.qatechlabs.com</a></p>
     </div>
+    <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="cta3-badge" aria-label="Book a free demo class on WhatsApp">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="cta3-c" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs><text><textPath href="#cta3-c">Book a free demo class · Meet the trainer first · </textPath></text></svg>
+      <span aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+    </a>
   </div>
 </section>
+<style>
+  .cta3 { padding-block: clamp(64px, 10vw, 140px); overflow: hidden; }
+  .cta3-in { display: grid; gap: 48px; align-items: center; }
+  @media (min-width: 1024px) { .cta3-in { grid-template-columns: minmax(0, 1fr) auto; } }
+  .cta3-t { font-size: clamp(2.6rem, 7.4vw, 6.6rem); line-height: .95; letter-spacing: -.05em; color: var(--color-ink); max-width: 13ch; }
+  .cta3-badge { position: relative; width: clamp(170px, 20vw, 250px); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; color: var(--color-ink); justify-self: start; }
+  .cta3-badge svg:first-child { position: absolute; inset: 0; animation: cta3-spin 18s linear infinite; }
+  .cta3-badge text { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: .08em; fill: currentColor; }
+  .cta3-badge span { display: grid; place-items: center; width: 46%; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(135deg, var(--a1), var(--a2)); color: var(--on-accent); transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+  .cta3-badge:hover span { transform: scale(1.14) rotate(45deg); }
+  .cta3-badge:hover svg:first-child { animation-duration: 6s; }
+  @keyframes cta3-spin { to { transform: rotate(360deg); } }
+</style>

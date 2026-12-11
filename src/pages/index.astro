@@ -8,14 +8,15 @@ import Story from '../components/Story.astro';
 import LiveCode from '../components/LiveCode.astro';
 import LearningPath from '../components/LearningPath.astro';
 import ScrollLit from '../components/ScrollLit.astro';
-import CourseCarousel from '../components/CourseCarousel.astro';
 import Marquee from '../components/Marquee.astro';
 import Stats from '../components/Stats.astro';
 import FAQ from '../components/FAQ.astro';
-import Carousel from '../components/Carousel.astro';
 import WhyDemo from '../components/WhyDemo.astro';
 import BugHunt from '../components/BugHunt.astro';
 import ForTeams from '../components/ForTeams.astro';
+import Doors from '../components/Doors.astro';
+import CourseRows from '../components/CourseRows.astro';
+import PostList from '../components/PostList.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
 
@@ -34,7 +35,7 @@ const homeTools = [
   { icon: 'lock', tag: 'For teams', title: 'Test data masking', body: 'Replace real customer data in test databases with valid fake data, with a privacy report. Free trial.', href: '/tools/test-data-masking', cta: 'Try it free' },
 ];
 
-const topics = [
+const _topics = [
   { name: 'Manual Testing', icon: 'clipboard' },
   { name: 'Selenium with Java', icon: 'code' },
   { name: 'Cucumber BDD', icon: 'check' },
@@ -55,55 +56,20 @@ const topics = [
 
 
   <!-- Live coding: a Playwright test typed and run on a loop -->
-  <section data-say="This is what a class looks like: a real test is typed, run and passed in front of you. You will write these yourself." data-say-cta="See the Playwright course|/courses/playwright-typescript-automation" class="container-x py-16 sm:py-24">
-    <div class="grid items-center gap-10 lg:grid-cols-12">
+  <section data-say="This is what a class looks like: a real test is typed, run and passed in front of you. You will write these yourself." data-say-cta="See the Playwright course|/courses/playwright-typescript-automation" class="ink-band py-16 sm:py-28">
+    <div class="container-x grid items-center gap-10 lg:grid-cols-12">
       <div class="reveal min-w-0 lg:col-span-5">
-        <SectionHeading eyebrow="Live coding" title="Watch a real test get written" accent="real test" subtitle="Every session is hands-on. This Playwright test is typed, run and passed the same way we do it in class, and by the end of the course you write and explain your own." />
+        <SectionHeading eyebrow="Live coding" title="Watch a real test get written" subtitle="Every session is hands-on. This Playwright test is typed, run and passed the same way we do it in class, and by the end of the course you write and explain your own." />
         <a href="/courses" class="btn-primary mt-8">Explore live courses</a>
       </div>
       <div class="reveal min-w-0 lg:col-span-7"><LiveCode /></div>
     </div>
   </section>
 
-  <!-- Bento: the four ways to use the site -->
+  <!-- Four ways to use the site -->
   <section data-say="There are four ways to use this site: a free library, a free demo class, live courses and interview practice." class="container-x py-16 sm:py-28">
-    <div class="reveal"><SectionHeading eyebrow="One place for QA" title="Everything a tester needs, in one place" accent="in one place" subtitle="Most of it is free. The live courses are for when you want to go deep with guidance." align="center" /></div>
-    <div class="bento mt-14 grid gap-5 lg:grid-cols-12">
-      <a href="/library" class="card group flex flex-col lg:col-span-5 lg:row-span-2">
-        <span class="bento-ico"><Icon name="book" /></span>
-        <h3 class="mt-5 text-2xl font-semibold text-ink">The QA Library</h3>
-        <p class="mt-2 max-w-sm text-muted">Free, structured guides on every testing discipline plus AI for testers. Start anywhere, follow a path.</p>
-        <ul class="mt-6 flex flex-1 flex-wrap content-start gap-2" aria-label="Topics covered">
-          {topics.map((t) => <li class="bento-chip"><Icon name={t.icon} class="h-4 w-4 text-lab-400" />{t.name}</li>)}
-        </ul>
-        <span class="bento-cta">Browse the library <span aria-hidden="true">→</span></span>
-      </a>
-      <a href="/courses" class="card group flex flex-col justify-between gap-6 sm:flex-row sm:items-end lg:col-span-7" data-roll-host>
-        <div>
-          <span class="bento-ico"><Icon name="users" /></span>
-          <h3 class="mt-5 text-2xl font-semibold text-ink">Live courses</h3>
-          <p class="mt-2 max-w-md text-muted">Small live batches where you build a real app and a real framework from scratch, with weekly code review.</p>
-          <span class="bento-cta">See courses <span aria-hidden="true">→</span></span>
-        </div>
-        <div class="shrink-0 text-left sm:text-right">
-          <p class="bento-big" data-roll>{courses.length}</p>
-          <p class="font-mono text-[11px] uppercase tracking-wider text-muted">live courses</p>
-          {nextBatches[0] && <p class="mt-3 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-ink"><span class="h-2 w-2 animate-pulse rounded-full bg-pass"></span>Next batch {fmt(nextBatches[0].starts)}</p>}
-        </div>
-      </a>
-      <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="card group flex flex-col lg:col-span-4">
-        <span class="bento-play" aria-hidden="true"><Icon name="play" /></span>
-        <h3 class="mt-5 text-xl font-semibold text-ink">Free demo class</h3>
-        <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">Join a live session before you pay, meet the trainer and see how a real class runs.</p>
-        <span class="bento-cta">Book on WhatsApp <span aria-hidden="true">→</span></span>
-      </a>
-      <a href={site.interviewUrl} target="_blank" rel="noopener" class="card group flex flex-col lg:col-span-3">
-        <span class="bento-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-        <h3 class="mt-5 text-xl font-semibold text-ink">Interview practice</h3>
-        <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">Mock interviews, question banks and timed practice.</p>
-        <span class="bento-cta">Practise <span aria-hidden="true">→</span></span>
-      </a>
-    </div>
+    <div class="reveal"><SectionHeading eyebrow="One place for QA" title="Everything a tester needs, in one place" subtitle="Most of it is free. The live courses are for when you want to go deep with guidance." /></div>
+    <div class="reveal mt-12"><Doors /></div>
   </section>
 
   <Stats />
@@ -114,36 +80,34 @@ const topics = [
 
   <LearningPath />
 
-  <!-- Featured courses -->
-  <section data-say="Here are the live courses. Each card shows the length and the fee. Point at one and I will tell you who it is for." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-16 sm:py-24">
+  <!-- Courses -->
+  <section data-say="Here are the live courses. Each row shows the length and the fee. Point at one and I will tell you who it is for." data-say-cta={`Help me choose|${whatsappLink("Hi Karthik, I am on your website and not sure which course fits me. My background: ")}`} class="container-x py-16 sm:py-28">
     <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <SectionHeading eyebrow="Live courses" title="Learn by building, not by watching" accent="by building" subtitle="Every course ends with something on your GitHub that you can walk an interviewer through." />
-      <a href="/courses" class="btn-ghost shrink-0">All courses</a>
+      <SectionHeading eyebrow="Live courses" title="Learn by building, not by watching" subtitle="Every course ends with something on your GitHub that you can walk an interviewer through." />
+      <a href="/courses" class="btn-ghost shrink-0">All {courses.length} courses</a>
     </div>
-    <div class="reveal mt-12">
-      <CourseCarousel courses={carousel} />
-    </div>
+    <div class="mt-12"><CourseRows courses={carousel.slice(0, 6)} /></div>
   </section>
 
   <!-- Meet your trainer -->
-  <section data-say="This is Karthik, your trainer. He has spent 9+ years building test automation for large enterprises." data-say-cta="Read his story|/about" class="band relative overflow-hidden py-16 sm:py-24">
-    <div class="container-x grid items-center gap-10 lg:grid-cols-12">
-      <div class="lg:col-span-4">
-        <div class="halo mx-auto max-w-xs"><img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" class="reveal-zoom mx-auto aspect-square w-full max-w-xs rounded-3xl object-cover transition duration-700" /></div>
-      </div>
-      <div class="lg:col-span-8">
-        <span class="eyebrow">Your trainer</span>
-        <h2 class="title-xl mt-3">{site.founder}</h2>
-        <p class="mt-1 text-muted">Quality Engineering Architect and Senior SDET · 9+ years · Hyderabad</p>
-        <p class="mt-5 max-w-2xl text-muted-strong">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
-        <ul class="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink" data-roll>3,000+</span><span class="text-muted">testers trained</span></li>
-          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink" data-roll>9+ yrs</span><span class="text-muted">enterprise automation</span></li>
-          <li class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur"><span class="block text-2xl font-bold text-ink">UK · US · AU</span><span class="text-muted">learners beyond India</span></li>
-        </ul>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a href="/about" class="btn-dark">Read Karthik's story</a>
-          <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary">Book a free demo class</a>
+  <section data-say="This is Karthik, your trainer. He has spent 9+ years building test automation for large enterprises." data-say-cta="Read his story|/about" class="ink-band tr3 overflow-hidden py-16 sm:py-28">
+    <div class="container-x">
+      <span class="eyebrow">Your trainer</span>
+      <h2 class="tr3-name">{site.founder}</h2>
+      <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
+        <div class="tr3-photo lg:col-span-4"><img src="/images/karthik-kodati.jpg" alt={`${site.founder}, founder and trainer`} width="900" height="900" loading="lazy" /></div>
+        <div class="lg:col-span-8">
+          <p class="text-muted">Quality Engineering Architect and Senior SDET, Hyderabad</p>
+          <p class="tr3-lead mt-4">Karthik has built automation for global enterprises, including a Playwright + TypeScript framework covering four Workday domains and QA for financial systems at JPMorgan Chase through Mphasis. He teaches what real projects demand, and reviews your code himself.</p>
+          <dl class="tr3-facts mt-10">
+            <div><dt>testers trained</dt><dd data-roll>3,000+</dd></div>
+            <div><dt>enterprise automation</dt><dd data-roll>9+ yrs</dd></div>
+            <div><dt>learners beyond India</dt><dd>UK, US, AU</dd></div>
+          </dl>
+          <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+            <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-primary">Book a free demo class</a>
+            <a href="/about" class="btn-ghost">Read Karthik's story</a>
+          </div>
         </div>
       </div>
     </div>
@@ -152,25 +116,21 @@ const topics = [
   <ForTeams />
 
   <!-- Free tools -->
-  <section data-say="These tools are free. Try the test data generator: it works right here in your browser." data-say-cta="Open the generator|/tools/indian-test-data-generator" class="band py-16 sm:py-24">
-    <div class="container-x">
-      <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <SectionHeading eyebrow="Free tools" title="Tools for testers" accent="for testers" subtitle="Valid fake Indian test data in seconds, right in your browser. No sign-up." />
-        <a href="/tools" class="btn-ghost shrink-0">All tools</a>
-      </div>
-      <div class="mt-12 grid gap-6 md:grid-cols-3">
-        {homeTools.map((t) => (
-          <a href={t.href} class="card group flex flex-col">
-            <div class="flex items-center justify-between">
-              <span class="inline-flex rounded-xl bg-accent-500/15 p-3 text-accent-300"><Icon name={t.icon} /></span>
-              <span class="rounded-full border border-line px-3 py-1 text-xs font-semibold text-lab-300">{t.tag}</span>
-            </div>
-            <h3 class="mt-5 text-lg font-bold text-ink">{t.title}</h3>
-            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{t.body}</p>
-            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-lab-300 transition-all group-hover:gap-2">{t.cta} <span aria-hidden="true">→</span></span>
-          </a>
-        ))}
-      </div>
+  <section data-say="These tools are free. Try the test data generator: it works right here in your browser." data-say-cta="Open the generator|/tools/indian-test-data-generator" class="container-x py-16 sm:py-28">
+    <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+      <SectionHeading eyebrow="Free tools" title="Tools for testers" subtitle="Valid fake Indian test data in seconds, right in your browser. No sign-up." />
+      <a href="/tools" class="btn-ghost shrink-0">All tools</a>
+    </div>
+    <div class="rows mt-12">
+      {homeTools.map((t) => (
+        <a href={t.href} class="row reveal">
+          <span class="row-ico"><Icon name={t.icon} /></span>
+          <span class="row-t">{t.title}</span>
+          <span class="row-m">{t.body}</span>
+          <span class="row-p">{t.tag}</span>
+          <span class="row-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9" /></svg></span>
+        </a>
+      ))}
     </div>
   </section>
 
@@ -202,25 +162,12 @@ const topics = [
 
 
   <!-- Latest from the blog -->
-  <section data-say="Fresh reads from the blog, written from real project work." class="container-x py-16 sm:py-24">
+  <section data-say="Fresh reads from the blog, written from real project work." class="container-x py-16 sm:py-28">
     <div class="reveal flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <SectionHeading eyebrow="Blog" title="Latest from the lab" accent="from the lab" />
+      <SectionHeading eyebrow="Blog" title="Latest from the lab" />
       <a href="/blog" class="btn-ghost shrink-0">All posts</a>
     </div>
-    <div class="reveal mt-8">
-      <Carousel label="Latest articles" speed={34}>
-        {posts.map((p, i) => (
-          <div class="cc-slide w-[85%] shrink-0 sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${posts.length}`}>
-            <a href={`/blog/${p.id}`} class="card group flex h-full flex-col" data-noreveal>
-              <span class="text-xs font-semibold uppercase tracking-wider text-lab-300">{p.data.topic}</span>
-              <h3 class="mt-3 text-lg font-bold text-ink group-hover:text-lab-300">{p.data.title}</h3>
-              <p class="mt-2 flex-1 text-sm text-muted">{p.data.description}</p>
-              <p class="mt-4 text-xs text-dim">{p.data.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {p.data.readingTime}</p>
-            </a>
-          </div>
-        ))}
-      </Carousel>
-    </div>
+    <PostList posts={posts.slice(0, 5)} />
   </section>
 
   <FAQ />
@@ -229,26 +176,20 @@ const topics = [
 </Base>
 
 <style>
-  .bento-ico, .bento-play { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; color: var(--a1l); background: linear-gradient(135deg, color-mix(in srgb, var(--a1d) 28%, transparent), color-mix(in srgb, var(--a2) 14%, transparent)); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); }
-  .bento-play { border-radius: 50%; color: #fff; background: linear-gradient(135deg, var(--a1d), var(--a2)); animation: bento-pulse 2.4s ease-out infinite; }
-  @keyframes bento-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--a1d) 55%, transparent); } 100% { box-shadow: 0 0 0 22px color-mix(in srgb, var(--a1d) 0%, transparent); } }
-  .bento-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 10%, transparent); }
-  .bento-cta { margin-top: 20px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--a2l); transition: gap .2s; }
-  .group:hover .bento-cta { gap: 12px; }
-  .bento-big { font-family: var(--font-display); font-weight: 600; font-size: clamp(4rem, 9vw, 7rem); line-height: .85; letter-spacing: -.06em; color: var(--fg); filter: drop-shadow(0 0 26px color-mix(in srgb, var(--a1) 55%, transparent)); }
-  .bento-wave { display: inline-flex; align-items: center; gap: 4px; height: 48px; }
-  .bento-wave i { width: 4px; border-radius: 4px; background: linear-gradient(var(--a1), var(--a2)); height: 30%; animation: bento-wave 1.2s ease-in-out infinite; }
-  .bento-wave i:nth-child(2) { animation-delay: -.2s; } .bento-wave i:nth-child(3) { animation-delay: -.5s; } .bento-wave i:nth-child(4) { animation-delay: -.8s; }
-  .bento-wave i:nth-child(5) { animation-delay: -.35s; } .bento-wave i:nth-child(6) { animation-delay: -.65s; } .bento-wave i:nth-child(7) { animation-delay: -.1s; }
-  @keyframes bento-wave { 0%, 100% { height: 25%; } 50% { height: 100%; } }
   /* Why section: cards pin and stack on top of each other while scrolling */
   .stack { display: grid; gap: 20px; list-style: none; padding: 0; }
   .stack-card { padding: 22px 28px 24px; min-height: 250px; background: linear-gradient(160deg, color-mix(in srgb, var(--a1d) 16%, transparent), color-mix(in srgb, var(--a2) 5%, transparent) 60%), color-mix(in srgb, var(--color-surface-2) 96%, transparent) !important; }
   .stack-n { position: absolute !important; right: 24px; top: 14px; font-family: var(--font-serif); font-style: italic; font-size: 2.4rem; line-height: 1; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--fg) 22%, transparent); }
   @media (min-width: 1024px) { .stack { gap: 28px; padding-bottom: 60px; } .stack-card { position: sticky !important; top: calc(104px + var(--i) * 58px); transform: none !important; } }
-  /* Trainer photo: slowly turning ring in the logo colours */
-  .halo { position: relative; border-radius: 1.6rem; padding: 3px; overflow: hidden; box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--a1d) 80%, transparent); }
-  .halo::before { content: ''; position: absolute; inset: -60%; background: conic-gradient(from 0deg, var(--a1), var(--a2), transparent 40%, transparent 60%, var(--a1)); animation: halo-spin 7s linear infinite; }
-  .halo :global(img) { position: relative; border-radius: 1.45rem; display: block; }
-  @keyframes halo-spin { to { transform: rotate(360deg); } }
+  /* Trainer: the name set very large, photo in a tall frame */
+  .tr3-name { margin-top: 18px; font-size: clamp(3rem, 11.5vw, 10.5rem); line-height: .86; letter-spacing: -.065em; color: var(--color-ink); }
+  .tr3-photo { position: relative; max-width: 240px; }
+  @media (min-width: 1024px) { .tr3-photo { max-width: 340px; } }
+  .tr3-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 180px 180px 26px 26px; }
+  .tr3-lead { font-size: clamp(1.15rem, 2vw, 1.6rem); line-height: 1.4; color: var(--color-ink); max-width: 40ch; letter-spacing: -.02em; }
+  .tr3-facts { display: grid; gap: 0; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+  .tr3-facts div { display: flex; flex-direction: column-reverse; gap: 4px; padding: 18px 0; border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+  .tr3-facts dd { font-family: var(--font-display); font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1; letter-spacing: var(--h-track); color: var(--color-ink); }
+  .tr3-facts dt { font-size: 14px; color: var(--color-muted); }
+  @media (min-width: 700px) { .tr3-facts { grid-template-columns: repeat(3, 1fr); } .tr3-facts div { border-bottom: 0; padding-right: 20px; } .tr3-facts div + div { padding-left: 24px; border-left: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); } }
 </style>

@@ -29,26 +29,21 @@ const recordings = [
     </div>
   </section>
 
-  <section class="container-x py-14">
-    <div class="grid gap-6" data-batch-list>
+  <section class="container-x pb-14 pt-4">
+    <div class="rows" data-batch-list>
       {upcoming.map((b) => (
-        <article data-starts={b.starts} class="card md:flex md:items-center md:justify-between md:gap-8">
-          <div class="flex gap-5">
-            <div class="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl bg-surface text-ink">
-              <span class="text-2xl font-extrabold">{new Date(b.starts).getDate()}</span>
-              <span class="text-xs uppercase tracking-wider text-lab-400">{new Date(b.starts).toLocaleDateString('en-GB', { month: 'short' })}</span>
-            </div>
-            <div>
-              <h2 class="text-lg font-bold text-ink">{b.title}</h2>
-              <p class="mt-1 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)} · {b.duration}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} aria-hidden="true"></span></p>
-              <p class="mt-1 text-sm text-muted">{b.schedule}</p>
-              <p class="mt-1 text-sm text-muted">{b.mode} · {b.seats} seats</p>
-            </div>
+        <article data-starts={b.starts} class="row bt reveal">
+          <div class="bt-date"><span>{new Date(b.starts).getDate()}</span>{new Date(b.starts).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}</div>
+          <div class="min-w-0">
+            <h2 class="row-t">{b.title}</h2>
+            <p class="mt-3 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />Starts {fmt(b.starts)}, {b.duration}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} aria-hidden="true"></span></p>
+            <p class="mt-1 text-sm text-muted">{b.schedule}</p>
+            <p class="mt-1 text-sm text-muted">{b.mode}, {b.seats} seats</p>
           </div>
-          <div class="mt-6 flex shrink-0 flex-col gap-2 md:mt-0 md:items-end">
-            {b.data && <span class="text-xl font-bold text-ink">{formatPrice(b.data.price)}</span>}
+          <div class="bt-act">
+            {b.data && <span class="row-p">{formatPrice(b.data.price)}</span>}
             <a href={b.data ? `/courses/${b.course}#enrol` : `/contact?course=${encodeURIComponent(b.title)}`} class="btn-primary">Reserve a seat</a>
-            <a href={`/courses/${b.course}`} class="text-sm font-semibold text-lab-300 hover:underline">Course details →</a>
+            <a href={`/courses/${b.course}`} class="text-sm font-semibold text-lab-300 underline underline-offset-4">Course details</a>
           </div>
         </article>
       ))}
@@ -57,7 +52,7 @@ const recordings = [
     <p class="mt-8 text-sm text-dim">Do not see a time that works? <a href="/contact" class="font-semibold text-lab-300 hover:underline">Tell us your timezone</a> and we will plan the next batch around demand.</p>
   </section>
 
-  {site.recordingsUrl && <section id="recordings" class="bg-surface py-16 text-ink sm:py-20">
+  {site.recordingsUrl && <section id="recordings" class="ink-band py-16 sm:py-24">
     <div class="container-x">
       <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <SectionHeading dark eyebrow="Free recordings" title="Watch full sessions, free" subtitle="Complete recordings from past batches. No sign-up, no trailer, the whole session. New ones are added after every batch." />
@@ -81,3 +76,12 @@ const recordings = [
   </section>}
   <CTA />
 </Base>
+
+<style>
+  .bt { grid-template-columns: 1fr !important; gap: 18px; align-items: start; }
+  .bt-date { font-size: 14px; color: var(--color-muted); line-height: 1.2; }
+  .bt-date span { display: block; font-family: var(--font-display); font-size: clamp(3.4rem, 7vw, 6rem); line-height: .85; letter-spacing: -.06em; color: var(--color-ink); }
+  .bt-act { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .bt-act .row-p { text-align: left; }
+  @media (min-width: 900px) { .bt { grid-template-columns: 170px minmax(0, 1fr) auto !important; align-items: center; } .bt-act { align-items: flex-end; } }
+</style>
