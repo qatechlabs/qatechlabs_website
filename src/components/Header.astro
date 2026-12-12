@@ -96,8 +96,8 @@ const on = (i: Item) => !i.external && (path === i.href || path.startsWith(i.hre
   .srch:hover, .srch:focus-visible { color: var(--color-ink); }
   .srch:hover::after, .srch:focus-visible::after { opacity: .75; }
   .srch:hover svg { scale: 1.18; color: var(--a1); }
-  .srch:hover .srch-t, .srch:focus-visible .srch-t { max-width: 190px; opacity: 1; }
-  @media (min-width: 1240px) { .srch .srch-t { max-width: 190px; opacity: 1; } .srch kbd { display: inline-block; } }
+  /* The suggestion slot has one fixed width (the longest suggestion), so changing words never moves the menu beside it. Narrower screens show the lens alone. */
+  @media (min-width: 1240px) { .srch .srch-t { width: 172px; max-width: 172px; opacity: 1; } .srch kbd { display: inline-block; } }
   @media (prefers-reduced-motion: reduce) { .srch::before, .srch::after { animation: none; } }
   .hdr-cap { position: relative; margin-inline: auto; max-width: 1400px; padding: 0 clamp(14px, 2.4vw, 32px); }
   .hdr-strip { border-top: 1px solid color-mix(in srgb, var(--fg) 7%, transparent); overflow: hidden; }
