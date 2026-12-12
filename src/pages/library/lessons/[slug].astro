@@ -13,8 +13,10 @@ export async function getStaticPaths() {
   });
 }
 const { lesson, prev, next, n, of } = Astro.props;
-const { Content } = await render(lesson);
+const { Content, headings } = await render(lesson);
 const d = lesson.data;
+const isBuild = Boolean(d.buildTime);
+const steps = isBuild ? headings.filter((h) => h.depth === 2) : [];
 const jsonLd = [
   { '@type': 'LearningResource', name: d.title, description: d.description, learningResourceType: 'Lesson', educationalLevel: 'Beginner', isAccessibleForFree: true, timeRequired: `PT${d.minutes}M`, author: { '@type': 'Person', name: site.founder }, publisher: orgRef, url: `${site.url}/library/lessons/${lesson.id}` },
   breadcrumbs([['Library', '/library'], [d.track, '/library'], [d.title, `/library/lessons/${lesson.id}`]]),
@@ -23,10 +25,16 @@ const jsonLd = [
 <Base title={d.title} description={d.description} type="article" jsonLd={jsonLd}>
   <article class="container-x py-14 text-ink"><div class="max-w-3xl">
     <a href="/library" class="text-sm text-dim hover:text-ink">← Library</a>
-    <p class="mt-6 text-sm text-lab-300">{d.track} · Lesson {n} of {of} · {d.minutes} min read</p>
+    <p class="mt-6 text-sm text-lab-300">{d.track}, {isBuild ? 'build guide' : 'lesson'} {n} of {of}. {d.minutes} min read{d.buildTime && `, ${d.buildTime} to build`}.</p>
     <h1 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{d.title}</h1>
     <p class="mt-5 text-lg text-muted">{d.description}</p>
-    <div class="prose-ql lesson mt-8 border-t border-line pt-4"><Content /></div>
+    {steps.length > 0 && (
+      <details class="steps mt-8" open>
+        <summary>On this page</summary>
+        <ol>{steps.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </details>
+    )}
+    <div class="prose-ql lesson mt-8 border-t border-line pt-4" data-lesson><Content /></div>
     <nav class="mt-12 grid gap-3 border-t border-line pt-6 sm:grid-cols-2" aria-label="More lessons">
       {prev ? <a class="ln" href={`/library/lessons/${prev.id}`}><span>Previous lesson</span><b>{prev.data.title}</b></a> : <span />}
       {next && <a class="ln sm:text-right" href={`/library/lessons/${next.id}`}><span>Next lesson</span><b>{next.data.title}</b></a>}
@@ -42,8 +50,49 @@ const jsonLd = [
   .lesson blockquote { font-style: normal; border-left: 2px solid var(--a1); padding: 2px 0 2px 18px; color: var(--color-muted-strong); }
   .lesson blockquote ul { margin: .5rem 0; }
   .lesson code { color: var(--a1l); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .lesson h2 { scroll-margin-top: 96px; }
+  .lesson pre { position: relative; margin-top: .5rem; background: var(--color-surface) !important; }
+  .lesson p:has(> strong:only-child > code:only-child) { margin: 1.75rem 0 0; font-size: 13px; }
+  .lesson p > strong:only-child > code:only-child { color: var(--color-dim); background: none; padding: 0; font-weight: 500; }
+  .cp { position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--color-line); background: #000; color: var(--color-muted); font: 500 12px/1.4 var(--font-sans); cursor: pointer; }
+  .cp:hover, .cp:focus-visible { color: var(--color-ink); border-color: var(--a1); }
+  .cp[data-done] { color: var(--a1l); border-color: var(--a1); }
+  .steps { border: 1px solid var(--color-line); border-radius: 16px; padding: 14px 18px; }
+  .steps summary { cursor: pointer; font-weight: 600; color: var(--color-ink); }
+  .steps ol { margin: 10px 0 2px; padding-left: 1.4rem; list-style: decimal; columns: 2; column-gap: 2rem; font-size: 14px; }
+  .steps li { margin: .3rem 0; break-inside: avoid; color: var(--color-dim); }
+  .steps a { color: var(--color-muted-strong); }
+  .steps a:hover { color: var(--a1l); }
+  @media (max-width: 640px) { .steps ol { columns: 1; } }
   .ln { display: block; padding: 14px 0; }
   .ln span { display: block; font-size: 13px; color: var(--color-dim); }
   .ln b { display: block; margin-top: 4px; font-weight: 600; color: var(--color-ink); }
   .ln:hover b { color: var(--a1l); }
 </style>
+<script>
+  // A copy button on every code sample, so a reader can build without retyping.
+  for (const pre of document.querySelectorAll('[data-lesson] pre')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'cp';
+    button.textContent = 'Copy';
+    button.addEventListener('click', async () => {
+      const code = pre.querySelector('code');
+      if (!code) return;
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        // No clipboard access: select the code so Ctrl+C or a long press copies it.
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+        button.textContent = 'Selected';
+      }
+      button.dataset.done = '';
+      setTimeout(() => { button.textContent = 'Copy'; delete button.dataset.done; }, 1600);
+    });
+    pre.append(button);
+  }
+</script>

@@ -66,10 +66,12 @@ const lessons = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
-    /** Library track tag: Manual, Automation, Selenium, API, Database, Performance, AI for QA, Career. */
+    /** Library track tag: Manual, Automation, Selenium, API, Database, Performance, AI for QA, Build with AI, Career. */
     track: z.string(),
     order: z.number().default(99),
     minutes: z.number().default(5),
+    /** Build guides only: how long the build takes, e.g. "about 2 hours". Also turns on the step list. */
+    buildTime: z.string().optional(),
   }),
 });
 
