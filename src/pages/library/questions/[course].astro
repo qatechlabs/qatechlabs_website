@@ -1,0 +1,52 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { questionSets, type QuestionSet } from '../../../lib/knowledge';
+import { breadcrumbs } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  return (await questionSets()).map((s) => ({ params: { course: s.course }, props: { set: s } }));
+}
+const { set } = Astro.props as { set: QuestionSet };
+const all = set.days.flatMap((d) => d.qas);
+const jsonLd = [
+  { '@type': 'FAQPage', mainEntity: all.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) },
+  breadcrumbs([['Library', '/library'], ['Interview questions', '/library/questions'], [set.title, `/library/questions/${set.course}`]]),
+];
+---
+<Base title={`${set.title} interview questions`} seoTitle={`${set.count} ${set.title} interview questions and answers | QA Tech Labs`} description={`${set.count} ${set.title} interview questions with short model answers, grouped into ${set.days.length} topics.`} jsonLd={jsonLd}>
+  <article class="container-x max-w-3xl py-14 text-ink">
+    <a href="/library/questions" class="text-sm text-dim hover:text-ink">← All interview questions</a>
+    <h1 class="mt-6 text-3xl font-bold tracking-tight sm:text-5xl">{set.title} interview questions</h1>
+    <p class="mt-4 text-lg text-muted">{set.count} questions with model answers, in {set.days.length} topics. Open a topic to read its questions.</p>
+    <div class="mt-8 border-t border-line">
+      {set.days.map((d, i) => (
+        <details class="qd border-b border-line" open={i === 0}>
+          <summary><span>{d.day}</span><i>{d.qas.length}</i></summary>
+          <dl>
+            {d.qas.map((x) => (<div id={x.id} class="scroll-mt-44"><dt>{x.q}</dt><dd>{x.a}</dd></div>))}
+          </dl>
+        </details>
+      ))}
+    </div>
+    <div class="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold">
+      <a href={`/courses/${set.course}`} class="text-lab-300 hover:underline">The live course behind these questions</a>
+      <a href="/library" class="text-dim hover:text-ink">Search every answer</a>
+    </div>
+  </article>
+</Base>
+<style>
+  .qd summary { display: flex; align-items: baseline; gap: 14px; padding: 15px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 600; color: var(--color-ink); }
+  .qd summary::-webkit-details-marker { display: none; }
+  .qd summary span { flex: 1; }
+  .qd summary i { font-style: normal; font-size: 13px; font-weight: 400; color: var(--color-dim); font-variant-numeric: tabular-nums; }
+  .qd summary:hover, .qd[open] summary { color: var(--a1l); }
+  .qd dl > div { padding: 4px 0 16px; }
+  .qd dl > div:target dt { color: var(--a1l); }
+  .qd dt { font-weight: 600; color: var(--color-ink); }
+  .qd dd { margin-top: 4px; line-height: 1.65; color: var(--color-muted-strong); white-space: pre-line; max-width: 68ch; }
+</style>
+<script>
+  // A link from search lands on one question: open its topic and bring it into view.
+  const open = () => { const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; const d = el?.closest('details'); if (d) { d.open = true; el!.scrollIntoView({ block: 'start' }); } };
+  open(); addEventListener('hashchange', open);
+</script>

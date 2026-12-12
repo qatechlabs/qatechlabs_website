@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import { questionSets } from '../../../lib/knowledge';
+import { breadcrumbs } from '../../../lib/seo';
+
+const sets = await questionSets();
+const total = sets.reduce((n, s) => n + s.count, 0);
+const jsonLd = breadcrumbs([['Library', '/library'], ['Interview questions', '/library/questions']]);
+---
+<Base title="QA Interview Questions and Answers" seoTitle={`${total} QA and SDET interview questions with answers | QA Tech Labs`} description={`${total} software testing interview questions with short model answers, grouped by subject: manual testing, Playwright, Selenium, API, SQL, performance and AI.`} jsonLd={jsonLd}>
+  <section class="container-x py-14 text-ink">
+    <a href="/library" class="text-sm text-dim hover:text-ink">← Search the library</a>
+    <div class="mt-6"><SectionHeading level={1} dark eyebrow={`${total} questions`} title="Interview questions with answers" subtitle="The questions asked in QA and SDET interviews, each with a short model answer. They come from the day-by-day plans of our live courses." /></div>
+    <ul class="rows mt-10">
+      {sets.map((s) => (
+        <li><a class="qs" href={`/library/questions/${s.course}`}><span>{s.title}</span><i>{s.days.length} topics</i><b>{s.count}</b></a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .qs { display: flex; align-items: baseline; gap: 18px; padding: 18px 0; border-bottom: 1px solid var(--color-line); color: var(--color-ink); font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; letter-spacing: -.02em; transition: color .2s; }
+  .qs span { flex: 1; min-width: 0; }
+  .qs i { font-style: normal; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--color-dim); }
+  .qs b { min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .qs:hover { color: var(--a1l); }
+  @media (max-width: 560px) { .qs i { display: none; } }
+</style>

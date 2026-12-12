@@ -61,6 +61,7 @@ const tries = ['playwright', 'selenium', 'sql', 'interview', 'ai', 'test data'];
         <p>Nothing matches that. Try one of these.</p>
         <div>{tries.map((t) => <button type="button" data-try={t}>{t}</button>)}</div>
       </div>
+      <a id="cmdk-lib" class="cmdk-lib" href="/library">Search every answer in the Library</a>
       <div class="cmdk-foot"><span id="cmdk-n" aria-live="polite"></span><span class="cmdk-keys" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Tab</kbd> filter</span><span><kbd>↵</kbd> open</span></span></div>
     </div>
   </div>
@@ -108,6 +109,8 @@ const tries = ['playwright', 'selenium', 'sql', 'interview', 'ai', 'test data'];
   .cmdk-list li.sel .cmdk-go { opacity: 1; transform: none; }
   .cmdk-empty { height: min(50vh, 400px); display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 20px; text-align: center; color: var(--color-muted); }
   .cmdk-empty[hidden] { display: none; }
+  .cmdk-lib { display: block; margin: 0 10px 10px; padding: 11px 14px; border-radius: 14px; font-size: 14.5px; color: var(--a1l); border: 1px dashed color-mix(in srgb, var(--a1) 38%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmdk-lib:hover, .cmdk-lib:focus-visible { background: color-mix(in srgb, var(--a1) 9%, transparent); }
   .cmdk-empty div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .cmdk-empty button { padding: 7px 14px; border-radius: 999px; font-size: 13.5px; color: var(--color-ink); background: color-mix(in srgb, var(--fg) 5%, transparent); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); cursor: pointer; }
   .cmdk-empty button:hover { border-color: color-mix(in srgb, var(--a1) 60%, transparent); }
@@ -157,6 +160,8 @@ const tries = ['playwright', 'selenium', 'sql', 'interview', 'ai', 'test data'];
       heads.forEach((h) => { h.hidden = !shown.some((r) => r.dataset.g === h.dataset.h); });
       const none = shown.length === 0;
       empty.hidden = !none; list.hidden = none;
+      const lib = dlg.querySelector<HTMLAnchorElement>('#cmdk-lib');
+      if (lib) { const v = q.value.trim(); lib.href = v ? `/library?q=${encodeURIComponent(v)}` : '/library'; lib.textContent = v ? `Search every answer in the Library for “${v}”` : 'Search every answer in the Library'; }
       count.textContent = none ? 'No results' : shown.length === 1 ? '1 result' : `${shown.length} results`;
       sel = 0; list.scrollTop = 0; paint(false);
     };
@@ -171,7 +176,7 @@ const tries = ['playwright', 'selenium', 'sql', 'interview', 'ai', 'test data'];
     q.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); paint(); }
       if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
-      if (e.key === 'Enter') { e.preventDefault(); shown[sel]?.querySelector('a')?.click(); }
+      if (e.key === 'Enter') { e.preventDefault(); (shown[sel]?.querySelector('a') ?? dlg.querySelector<HTMLAnchorElement>('#cmdk-lib'))?.click(); }
       if (e.key === 'Tab') { e.preventDefault(); const i = chips.findIndex((b) => b.dataset.chip === chip); setChip(chips[(i + (e.shiftKey ? chips.length - 1 : 1)) % chips.length].dataset.chip!); }
     });
     chips.forEach((b) => b.addEventListener('click', () => { setChip(b.dataset.chip!); q.focus(); }));

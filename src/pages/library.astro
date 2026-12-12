@@ -5,9 +5,28 @@ import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
 import TabWin from '../components/TabWin.astro';
 import { getCollection } from 'astro:content';
+import { buildKnowledge, questionSets, kindLabel, type Kind } from '../lib/knowledge';
+import { site, whatsappLink } from '../config/site';
+import { breadcrumbs } from '../lib/seo';
+import { prepare, search } from '../lib/lib-search';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const resources = await getCollection('resources');
+
+const index = await buildKnowledge();
+const total = index.length;
+// A topic chip is a search only when the library has an answer for it; the rest stay plain labels until they are written.
+const docs = prepare(index);
+const answered = (topic: string) => search(docs, topic).hits.length > 0;
+const counts = Object.fromEntries((['term', 'qa', 'guide', 'post', 'course', 'tool'] as Kind[]).map((k) => [k, index.filter((e) => e.k === k).length])) as Record<Kind, number>;
+const questionCount = (await questionSets()).reduce((n, s) => n + s.count, 0);
+const kinds = (Object.entries(kindLabel) as [Kind, string][]).map(([k, l]) => [k, l === 'Course' ? 'Courses' : `${l}s`] as const);
+const asks = ['What is a flaky test?', 'Severity vs priority', '401 vs 403', 'What is RAG?', 'Page Object Model', 'Smoke vs sanity', 'What is MCP?', 'p95 response time', 'How do I test an AI feature?'];
+const missLink = whatsappLink('Library question: ');
+const jsonLd = [
+  { '@type': 'WebSite', url: site.url, name: site.name, potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${site.url}/library?q={search_term_string}` }, 'query-input': 'required name=search_term_string' } },
+  breadcrumbs([['Library', '/library']]),
+];
 
 const tracks = [
   {
@@ -52,15 +71,46 @@ const tracks = [
   },
 ];
 ---
-<Base title="QA Library" seoTitle="Free Software Testing Tutorials and QA Library | QA Tech Labs" description="A free, structured library covering manual testing, Selenium with Java, Cucumber BDD, Playwright + TypeScript automation, API, database, performance testing, AI for QA and QA careers.">
-  <section class="bg-base py-16 text-ink">
+<Base title="QA and AI Library" seoTitle="Search every QA and AI answer: free testing library | QA Tech Labs" description={`Ask anything about software testing and AI for QA. ${total.toLocaleString('en-IN')} plain-English answers: definitions, interview answers, guides and cheat sheets on manual testing, Playwright, Selenium, API, SQL, performance and AI.`} jsonLd={jsonLd}>
+  <section class="lq-top">
     <div class="container-x">
-      <SectionHeading level={1} dark eyebrow="Free library" title="Everything about QA, organised" subtitle="Eight tracks, from first principles to advanced. Each track links to free cheat sheets, checklists and guides you can download as PDFs, and to the live course when you want to go deeper." />
+      <SectionHeading level={1} dark eyebrow="Free library" title="Ask anything about QA and AI" />
+      <form class="lq" id="lq" role="search" action="/library" method="get">
+        <div class="lq-ring">
+          <label class="lq-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+            <span class="sr-only">Search the library</span>
+            <input id="lq-q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="What is a flaky test?" aria-controls="lq-out" />
+            <button type="button" id="lq-x" class="lq-x" hidden aria-label="Clear the search">Clear</button>
+          </label>
+        </div>
+        <p class="lq-n" id="lq-n" aria-live="polite">{total.toLocaleString('en-IN')} answers: {counts.term} definitions, {counts.qa} interview answers, {counts.guide} guides, {counts.post} articles.</p>
+        <div class="lq-kinds" id="lq-kinds" role="tablist" aria-label="Kind of answer" hidden>
+          <button type="button" role="tab" class="on" data-kind="">All</button>
+          {kinds.map(([k, label]) => <button type="button" role="tab" data-kind={k}>{label}</button>)}
+        </div>
+      </form>
+
+      <div id="lq-out" class="lq-out" hidden></div>
+
+      <div id="lq-idle" class="lq-idle">
+        <p class="lq-h">People ask</p>
+        <ul class="lq-asks">{asks.map((x) => <li><button type="button" data-ask={x}>{x}</button></li>)}</ul>
+        <p class="lq-h">Browse</p>
+        <ul class="lq-browse">
+          <li><a href="/library/glossary"><b>{counts.term}</b><span>Glossary of QA and AI terms</span></a></li>
+          <li><a href="/library/questions"><b>{questionCount}</b><span>Interview questions with answers</span></a></li>
+          <li><a href="/resources"><b>{counts.guide}</b><span>Guides, cheat sheets and templates</span></a></li>
+          <li><a href="/blog"><b>{counts.post}</b><span>Articles</span></a></li>
+        </ul>
+      </div>
+      <noscript><p class="mt-6 text-muted">Search needs JavaScript. You can still browse the <a class="underline" href="/library/glossary">glossary</a> and the <a class="underline" href="/library/questions">interview questions</a>.</p></noscript>
     </div>
   </section>
 
-  <section class="container-x py-14">
-    <div class="tw" data-tw>
+  <section class="container-x pb-14" id="lq-tracks">
+    <h2 class="lq-h">Or start from a subject</h2>
+    <div class="tw mt-4" data-tw>
      <div class="tw-tabs" role="tablist" aria-label="Library tracks" hidden>
       {tracks.map((t) => <button type="button" role="tab">{t.tag}</button>)}
      </div>
@@ -78,7 +128,7 @@ const tracks = [
               </div>
             </div>
             <ul class="mt-5 flex flex-wrap gap-2">
-              {t.topics.map((x) => <li class="lib-c" style={`--d:${t.topics.indexOf(x) * 70}ms`}>{x}</li>)}
+              {t.topics.map((x) => <li style={`--d:${t.topics.indexOf(x) * 70}ms`}>{answered(x) ? <button type="button" class="lib-c" data-ask={x}>{x}</button> : <span class="lib-c lib-soon" title="Not written yet">{x}</span>}</li>)}
             </ul>
             {(tPosts.length > 0 || tRes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
@@ -101,9 +151,148 @@ const tracks = [
   <CTA title="Want the guided version?" body="The library is free forever. When you want a mentor, a cohort and a project with weekly code review, join a live batch." />
   <TabWin />
 </Base>
+<div id="lq-cfg" data-miss={missLink} data-labels={JSON.stringify(kindLabel)} hidden></div>
 <style>
-  .lib-c { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
-  :global(.tw.ready) .lib.on .lib-c { animation: lib-in .6s cubic-bezier(.16, 1, .3, 1) var(--d) both; }
+  .lib-c { padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 500; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); cursor: pointer; transition: border-color .2s, color .2s; }
+  .lib-soon { cursor: default; color: var(--color-dim); border-style: dashed; }
+  button.lib-c:hover, button.lib-c:focus-visible { border-color: var(--a1); color: var(--a1l); }
+  :global(.tw.ready) .lib.on li { animation: lib-in .6s cubic-bezier(.16, 1, .3, 1) var(--d) both; }
   @keyframes lib-in { from { opacity: 0; transform: translateY(10px) scale(.94); } }
-  @media (prefers-reduced-motion: reduce) { :global(.tw.ready) .lib.on .lib-c { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { :global(.tw.ready) .lib.on li { animation: none; } }
 </style>
+<style is:global>
+  @property --lqa { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .lq-top { padding: 56px 0 40px; color: var(--color-ink); }
+  .lq { margin-top: 28px; max-width: 860px; }
+  /* The ring of light only turns while the box is being used. */
+  .lq-ring { padding: 1px; border-radius: 22px; background: conic-gradient(from var(--lqa), color-mix(in srgb, var(--fg) 16%, transparent) 0 55%, var(--a1) 72%, var(--a2) 86%, color-mix(in srgb, var(--fg) 16%, transparent) 100%); }
+  .lq-ring:focus-within { animation: lq-spin 6s linear infinite; }
+  @keyframes lq-spin { to { --lqa: 360deg; } }
+  .lq-box { display: flex; align-items: center; gap: 14px; padding: 0 20px; border-radius: 21px; background: #060607; color: var(--a1); cursor: text; }
+  .lq-box input { flex: 1; min-width: 0; padding: 22px 0; background: transparent !important; border: 0; outline: 0; font-size: clamp(18px, 2.6vw, 24px); font-weight: 500; letter-spacing: -.02em; color: var(--color-ink); caret-color: var(--a1); -webkit-appearance: none; appearance: none; }
+  .lq-box input::-webkit-search-cancel-button { display: none; }
+  .lq-box input::placeholder { color: color-mix(in srgb, var(--fg) 32%, transparent); }
+  .lq-x { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); cursor: pointer; }
+  .lq-x:hover { color: var(--color-ink); border-color: var(--a1); }
+  .lq-n { margin-top: 12px; font-size: 14px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .lq-kinds { display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+  .lq-kinds[hidden] { display: none; }
+  .lq-kinds::-webkit-scrollbar { display: none; }
+  .lq-kinds button { flex: none; padding: 7px 13px; border-radius: 999px; font-size: 13.5px; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); cursor: pointer; }
+  .lq-kinds button b { margin-left: 6px; font-weight: 500; color: var(--color-dim); font-variant-numeric: tabular-nums; }
+  .lq-kinds button.on { color: var(--on-accent); border-color: transparent; background: linear-gradient(90deg, var(--a1), var(--a2)); }
+  .lq-kinds button.on b { color: color-mix(in srgb, var(--on-accent) 70%, transparent); }
+  .lq-kinds button:disabled { opacity: .4; cursor: default; }
+  .lq-h { margin-top: 34px; font-size: 14px; color: var(--color-dim); }
+  .lq-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .lq-asks button { padding: 9px 15px; border-radius: 999px; font-size: 14.5px; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); cursor: pointer; transition: border-color .2s, color .2s; }
+  .lq-asks button:hover, .lq-asks button:focus-visible { border-color: var(--a1); color: var(--a1l); }
+  .lq-browse { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 12px; border-top: 1px solid var(--color-line); }
+  .lq-browse a { display: block; padding: 18px 18px 18px 0; border-bottom: 1px solid var(--color-line); color: var(--color-muted-strong); transition: color .2s; }
+  .lq-browse a:hover { color: var(--color-ink); }
+  .lq-browse b { display: block; font-family: var(--font-display, inherit); font-size: clamp(30px, 4vw, 44px); line-height: 1; letter-spacing: -.04em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+  .lq-browse span { display: block; margin-top: 8px; font-size: 14.5px; }
+  @media (max-width: 760px) { .lq-browse { grid-template-columns: repeat(2, 1fr); } .lq-top { padding-top: 36px; } }
+  .lq-out { margin-top: 22px; max-width: 860px; }
+  .lq-out[hidden], .lq-idle[hidden] { display: none; }
+  .lq-best { padding: 24px 26px; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--a1) 34%, transparent); background: #070708; }
+  .lq-k { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--color-dim); }
+  .lq-k b { font-weight: 600; color: var(--a1l); }
+  .lq-best h2 { margin-top: 8px; font-size: clamp(22px, 3vw, 30px); line-height: 1.15; letter-spacing: -.03em; color: var(--color-ink); }
+  .lq-best p { margin-top: 12px; font-size: 17px; line-height: 1.65; color: var(--color-muted-strong); max-width: 68ch; white-space: pre-line; }
+  .lq-go { display: inline-block; margin-top: 16px; font-size: 14.5px; font-weight: 600; color: var(--a1l); }
+  .lq-go:hover { text-decoration: underline; }
+  .lq-more { margin-top: 26px; font-size: 14px; color: var(--color-dim); }
+  .lq-list { margin-top: 8px; border-top: 1px solid var(--color-line); }
+  .lq-list details { border-bottom: 1px solid var(--color-line); }
+  .lq-list summary { display: flex; align-items: baseline; gap: 14px; padding: 15px 0; cursor: pointer; list-style: none; color: var(--color-ink); font-size: 16.5px; font-weight: 500; }
+  .lq-list summary::-webkit-details-marker { display: none; }
+  .lq-list summary span { flex: 1; min-width: 0; }
+  .lq-list summary i { flex: none; font-style: normal; font-size: 12.5px; font-weight: 400; color: var(--color-dim); }
+  .lq-list summary:hover span, .lq-list details[open] summary span { color: var(--a1l); }
+  .lq-list details p { padding: 0 0 6px; font-size: 16px; line-height: 1.65; color: var(--color-muted-strong); max-width: 68ch; white-space: pre-line; }
+  .lq-list details .lq-go { margin: 4px 0 18px; }
+  .lq-out mark { background: none; color: var(--a1l); }
+  .lq-btn { margin-top: 18px; padding: 10px 18px; border-radius: 999px; font-size: 14.5px; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); cursor: pointer; }
+  .lq-btn:hover { border-color: var(--a1); }
+  .lq-none h2 { font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.02em; color: var(--color-ink); }
+  .lq-none p { margin-top: 8px; color: var(--color-muted); max-width: 60ch; }
+  @media (max-width: 560px) { .lq-list summary i { display: none; } .lq-best { padding: 20px 18px; } }
+  @media (prefers-reduced-motion: reduce) { .lq-ring:focus-within { animation: none; } }
+</style>
+
+<script>
+  import { prepare, search, type Doc } from '../lib/lib-search';
+  const q = document.getElementById('lq-q') as HTMLInputElement | null;
+  if (q) {
+    const $ = (id: string) => document.getElementById(id)!;
+    const out = $('lq-out'), idle = $('lq-idle'), note = $('lq-n'), kindsBar = $('lq-kinds'), clear = $('lq-x'), tracks = document.getElementById('lq-tracks');
+    const cfg = $('lq-cfg').dataset, labels = JSON.parse(cfg.labels!) as Record<string, string>;
+    const kindBtns = [...kindsBar.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+    const idleNote = note.textContent!;
+    let docs: Doc[] | null = null, kind = '', shown = 12, loading: Promise<void> | null = null;
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    const mark = (s: string, toks: string[]) => {
+      const ts = toks.filter((t) => t.length > 1).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+      return ts.length ? esc(s).replace(new RegExp(`(^|[^a-z0-9&;])((?:${ts.join('|')})[a-z0-9]*)`, 'gi'), '$1<mark>$2</mark>') : esc(s);
+    };
+    const load = () => loading ??= fetch('/library-index.json').then((r) => r.json()).then((d) => { docs = prepare(d); });
+    const run = () => {
+      const text = q.value.trim();
+      clear.hidden = !q.value;
+      const u = new URL(location.href);
+      text ? u.searchParams.set('q', text) : u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+      if (!text) { out.hidden = true; idle.hidden = false; kindsBar.hidden = true; if (tracks) tracks.hidden = false; note.textContent = idleNote; return; }
+      if (!docs) { note.textContent = 'Loading the library…'; load().then(run).catch(() => { note.textContent = 'The library could not load. Check your connection and try again.'; }); return; }
+      const t0 = performance.now();
+      const res = search(docs, text);
+      const ms = performance.now() - t0;
+      idle.hidden = true; out.hidden = false; if (tracks) tracks.hidden = true;
+      const per: Record<string, number> = {};
+      res.hits.forEach((h) => { per[h.k] = (per[h.k] || 0) + 1; });
+      if (kind && !per[kind]) kind = '';
+      kindsBar.hidden = res.hits.length === 0;
+      kindBtns.forEach((b) => { const k = b.dataset.kind!; const n = k ? per[k] || 0 : res.hits.length; b.disabled = !n; b.classList.toggle('on', k === kind); b.setAttribute('aria-selected', String(k === kind)); b.innerHTML = `${esc(b.textContent!.replace(/\s*\d+$/, ''))}<b>${n}</b>`; });
+      const hits = kind ? res.hits.filter((h) => h.k === kind) : res.hits;
+      if (!hits.length) {
+        note.textContent = `Checked ${docs.length.toLocaleString('en-IN')} answers in ${Math.max(1, Math.round(ms))} ms. Nothing on that yet.`;
+        out.innerHTML = `<div class="lq-none"><h2>We do not have an answer for “${esc(text)}” yet.</h2><p>Try fewer or simpler words. Or send the question to Karthik and it will be answered and added to the library.</p><a class="lq-btn inline-block" href="${esc(cfg.miss! + encodeURIComponent(text))}" target="_blank" rel="noopener">Send this question on WhatsApp</a></div>`;
+        return;
+      }
+      note.textContent = `${hits.length.toLocaleString('en-IN')} ${hits.length === 1 ? 'answer' : 'answers'} from ${docs.length.toLocaleString('en-IN')}, found in ${Math.max(1, Math.round(ms))} ms${res.loose ? '. No answer has every word, so these match some of them.' : '.'}`;
+      const [best, ...rest] = hits;
+      const meta = (h: Doc) => `<b>${esc(labels[h.k])}</b><span>${esc(h.s)}</span>`;
+      const go = (h: Doc) => `<a class="lq-go" href="${esc(h.u)}">${h.k === 'qa' ? 'See all questions on this topic' : h.k === 'term' ? 'Open the full entry' : h.k === 'course' ? 'See the course' : h.k === 'tool' ? 'Open the tool' : 'Read it'}</a>`;
+      out.innerHTML = `<article class="lq-best"><div class="lq-k">${meta(best)}</div><h2>${mark(best.t, res.tokens)}</h2><p>${esc(best.a)}</p>${go(best)}</article>`
+        + (rest.length ? `<p class="lq-more">More answers</p><div class="lq-list">${rest.slice(0, shown).map((h) => `<details><summary><span>${mark(h.t, res.tokens)}</span><i>${esc(labels[h.k])}</i></summary><p>${esc(h.a)}</p>${go(h)}</details>`).join('')}</div>` : '')
+        + (rest.length > shown ? `<button type="button" class="lq-btn" data-more>Show ${Math.min(12, rest.length - shown)} more</button>` : '');
+    };
+    let timer = 0;
+    q.addEventListener('input', () => { shown = 12; kind = ''; clearTimeout(timer); timer = window.setTimeout(run, 90); });
+    q.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
+    $('lq').addEventListener('submit', (e) => { e.preventDefault(); run(); q.blur(); });
+    clear.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
+    kindBtns.forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind!; shown = 12; run(); }));
+    out.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-more]')) { shown += 12; run(); } });
+    document.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]');
+      if (b) { q.value = b.dataset.ask!; shown = 12; kind = ''; run(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    });
+    // The placeholder types example questions until the visitor starts.
+    const samples = ['What is a flaky test?', 'Severity vs priority', 'How does RAG work?', '401 vs 403', 'What is a Page Object Model?', 'How do I test an AI chatbot?'];
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let si = 0, ci = samples[0].length, dir = -1, wait = 30;
+      setInterval(() => {
+        if (document.activeElement === q || q.value || document.hidden) return;
+        if (wait > 0) { wait--; return; }
+        ci += dir;
+        if (ci <= 0) { dir = 1; si = (si + 1) % samples.length; }
+        if (ci >= samples[si].length) { dir = -1; wait = 34; }
+        q.placeholder = samples[si].slice(0, ci) || ' ';
+      }, 55);
+    }
+    const first = new URLSearchParams(location.search).get('q');
+    if (first) { q.value = first; run(); } else (window.requestIdleCallback || setTimeout)(() => { load().catch(() => {}); });
+  }
+</script>
