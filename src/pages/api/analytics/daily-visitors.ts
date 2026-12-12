@@ -155,20 +155,18 @@ export const GET: APIRoute = async ({ request, url }) => {
   if (!cfg) return emailed ? json({ ok: true, emailed, whatsapp: false, report }) : json({ error: 'whatsapp_not_configured', report }, 503);
   const tpl = env('WHATSAPP_VISITORS_TEMPLATE');
   const p = whatsappParams(report);
+  const lead = {
+    name: `DAILY WEBSITE VISITORS (not a payment), ${report.day}`,
+    phone: `Visitors: ${p[1]}`,
+    email: `Page views: ${p[2]}`,
+    item: `Top pages: ${p[4]}`,
+    amount: `Last 7 days: ${p[3]}`,
+    reason: `Countries: ${report.countries}. Came from: ${report.sources}. ${compare(report.visitors, report.prevVisitors)}`.slice(0, 200),
+  };
   try {
-    await sendLeadWhatsApp(
-      cfg,
-      {
-        name: `DAILY WEBSITE VISITORS (not a payment), ${report.day}`,
-        phone: `Visitors: ${p[1]}`,
-        email: `Page views: ${p[2]}`,
-        item: `Top pages: ${p[4]}`,
-        amount: `Last 7 days: ${p[3]}`,
-        reason: `Countries: ${report.countries}. Came from: ${report.sources}. ${compare(report.visitors, report.prevVisitors)}`.slice(0, 200),
-      },
-      'qatechlabs.com daily visitors',
-      tpl ? { name: tpl, params: p } : undefined,
-    );
+    // If the visitors template is not approved yet (or was rejected), fall back to the alerts template.
+    if (tpl) await sendLeadWhatsApp(cfg, lead, 'qatechlabs.com daily visitors', { name: tpl, params: p }).catch((err) => { console.error(err); return sendLeadWhatsApp(cfg, lead, 'qatechlabs.com daily visitors'); });
+    else await sendLeadWhatsApp(cfg, lead, 'qatechlabs.com daily visitors');
   } catch (err) {
     console.error(err);
     return emailed ? json({ ok: true, emailed, whatsapp: false, report }) : json({ error: 'send_failed', report }, 502);
