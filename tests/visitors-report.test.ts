@@ -35,3 +35,13 @@ test('email escapes page paths and marks the reported day', () => {
   assert.ok(html.includes('/&lt;script&gt; (1)'));
   assert.ok(html.includes('#3cc596'));
 });
+
+test('weekly PDF builds and is a PDF, even with empty lists and odd characters', async () => {
+  const { weeklyPdf, change } = await import('../src/lib/visitors-weekly.ts');
+  const d = (label: string, visitors: number) => ({ label, date: '1 Dec', visitors, pageviews: visitors * 3 });
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, i) => d(l, i * 4));
+  const pdf = await weeklyPdf({ range: 'Mon 1 Dec to Sun 7 Dec 2026', days, prevDays: days.map((x) => ({ ...x, visitors: 0 })), visitors: 80, prevVisitors: 0, pageviews: 240, prevPageviews: 300, pages: [{ name: '/कोर्स/▲', visitors: 3 }], countries: [], sources: [] });
+  assert.equal(Buffer.from(pdf.slice(0, 5)).toString(), '%PDF-');
+  assert.equal(change(118, 96), '22 more than the week before (up 23%)');
+  assert.equal(change(5, 5), 'same as the week before');
+});

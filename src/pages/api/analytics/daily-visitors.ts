@@ -8,10 +8,13 @@
  *                               last 7 days, top pages, where visitors came from. Without it the payment
  *                               alert template is reused with the same six lines.
  *   VISITORS_REPORT_EMAIL       optional; also emails the report with a bar chart (needs RESEND_API_KEY
- *                               and OTP_FROM_EMAIL).
+ *                               and OTP_FROM_EMAIL). On Mondays the same address also gets the WEEKLY report
+ *                               as a PDF (Monday to Sunday just ended, against the week before).
+ *                               ?weekly=1 sends the weekly PDF on any day; ?preview=1&weekly=1 returns the PDF.
  */
 import type { APIRoute } from 'astro';
 import { sendLeadWhatsApp, whatsappConfig } from '../../../lib/whatsapp';
+import { weeklyPdf, change, type Week, type Ranked } from '../../../lib/visitors-weekly';
 import { arrow, compare, emailHtml, emailText, whatsappParams, type Report } from '../../../lib/visitors-report';
 
 export const prerender = false;
@@ -64,6 +67,47 @@ export async function buildReport(now = Date.now()): Promise<Report & { text: st
   return { ...r, text: emailText(r) };
 }
 
+const ranked = (rows: Row[], key: string, n: number): Ranked[] =>
+  rows.filter((r) => r[key] && r[key] !== 'Others').slice(0, n).map((r) => ({ name: String(r[key]), visitors: Number(r.visitors) || 0 }));
+
+/** The 7 days that ended at the last India midnight, with the 7 days before them for comparison. */
+export async function buildWeek(now = Date.now()): Promise<Week> {
+  const istMidnight = Date.parse(`${new Date(now + 5.5 * 3600_000).toISOString().slice(0, 10)}T00:00:00+05:30`);
+  const at = (daysBack: number) => new Date(istMidnight - daysBack * 86400_000);
+  const back = Array.from({ length: 14 }, (_, i) => 14 - i); // 14 .. 1
+  const [pages, referrers, week, prevWeek, ...perDay] = await Promise.all([
+    query('requestPath', at(7), at(0), 12),
+    query('referrerHostname', at(7), at(0), 12),
+    query('country', at(7), at(0)),
+    query('country', at(14), at(7)),
+    ...back.map((n) => query('country', at(n), at(n - 1))),
+  ]);
+  const label = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', ...o });
+  const all = perDay.map((rows, i) => ({ label: label(at(back[i]), { weekday: 'short' }), date: label(at(back[i]), { day: 'numeric', month: 'short' }), visitors: sum(rows, 'visitors'), pageviews: sum(rows, 'pageviews') }));
+  return {
+    range: `${label(at(7), { weekday: 'short', day: 'numeric', month: 'short' })} to ${label(at(1), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`,
+    days: all.slice(7), prevDays: all.slice(0, 7),
+    visitors: sum(week, 'visitors'), prevVisitors: sum(prevWeek, 'visitors'),
+    pageviews: sum(week, 'pageviews'), prevPageviews: sum(prevWeek, 'pageviews'),
+    pages: ranked(pages, 'requestPath', 10), countries: ranked(week, 'country', 10), sources: ranked(referrers, 'referrerHostname', 10),
+  };
+}
+
+async function sendWeeklyEmail(w: Week) {
+  const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
+  if (!key || !from || !to) return false;
+  const pdf = Buffer.from(await weeklyPdf(w)).toString('base64');
+  const body = `Weekly website visitors, ${w.range}\n\nVisitors: ${w.visitors}, ${change(w.visitors, w.prevVisitors)}\nPage views: ${w.pageviews}, ${change(w.pageviews, w.prevPageviews)}\n\nThe full report is attached as a PDF.`;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({ from, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject: `Weekly website visitors, ${w.range}: ${w.visitors}`, text: body, attachments: [{ filename: `qatechlabs-visitors-${new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10)}.pdf`, content: pdf }] }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error(`Weekly email failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 300)}`);
+  return true;
+}
+
 async function sendReportEmail(r: Report) {
   const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
   if (!key || !from || !to) return false;
@@ -83,6 +127,16 @@ export const GET: APIRoute = async ({ request, url }) => {
   const ok = secret ? request.headers.get('authorization') === `Bearer ${secret}` : (request.headers.get('user-agent') ?? '').startsWith('vercel-cron');
   if (!ok) return json({ error: 'forbidden' }, 403);
   if (!env('VERCEL_ANALYTICS_TOKEN')) return json({ error: 'VERCEL_ANALYTICS_TOKEN is not set' }, 503);
+
+  // Weekly PDF: every Monday (India time) with the daily run, or on demand with ?weekly=1.
+  const forceWeekly = Boolean(url.searchParams.get('weekly'));
+  const isMonday = new Date(Date.now() + 5.5 * 3600_000).getUTCDay() === 1;
+  if (forceWeekly && url.searchParams.get('preview')) {
+    try { return new Response(await weeklyPdf(await buildWeek()), { headers: { 'content-type': 'application/pdf' } }); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
+  }
+  let weekly: boolean | undefined;
+  if ((isMonday || forceWeekly) && !url.searchParams.get('preview')) weekly = await buildWeek().then(sendWeeklyEmail).catch((err) => { console.error(err); return false; });
+  if (forceWeekly) return json({ ok: weekly === true, weekly });
 
   let report: Awaited<ReturnType<typeof buildReport>>;
   try { report = await buildReport(); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
@@ -112,5 +166,5 @@ export const GET: APIRoute = async ({ request, url }) => {
     console.error(err);
     return emailed ? json({ ok: true, emailed, whatsapp: false, report }) : json({ error: 'send_failed', report }, 502);
   }
-  return json({ ok: true, emailed, whatsapp: true, report });
+  return json({ ok: true, emailed, whatsapp: true, weekly, report });
 };
