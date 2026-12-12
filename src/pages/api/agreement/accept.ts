@@ -12,6 +12,7 @@ import {
   normName, normPhone, otpChannels, readToken, sendEmail, signToken, type OtpToken,
 } from '../../../lib/agreement';
 import { site } from '../../../config/site';
+import { agreementTicks, ownerCopy } from '../../../lib/agreement-copy';
 
 export const prerender = false;
 
@@ -50,11 +51,20 @@ export const POST: APIRoute = async ({ request }) => {
   };
   // The log line is a backup copy; the durable record is the Razorpay order notes and the student's email.
   console.log('agreement_accepted', JSON.stringify({ ...record, exp: undefined, ticks: REQUIRED_TICKS }));
+  const emails: Promise<unknown>[] = [];
   if (ch.email) {
     const ist = new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
-    sendEmail(email, `Your QA Tech Labs enrolment agreement (${record.id})`,
+    emails.push(sendEmail(email, `Your QA Tech Labs enrolment agreement (${record.id})`,
       `Hi ${name},\n\nYou accepted the QA Tech Labs student enrolment agreement for ${entry.data.title}.\n\nAgreement ID: ${record.id}\nVersion: ${AGREEMENT_VERSION}\nAccepted: ${ist} IST\nConfirmed by: ${otp === 'none' ? 'typed name' : `code sent by ${otp}`}\n\nRead it any time: ${site.url}/enrolment-agreement\n\nKey points: full refund if you ask in writing before the third live session; after that, no refund for personal reasons except the cases in the agreement. Your seat is confirmed once your payment succeeds.\n\nQA Tech Labs\n${site.email} · WhatsApp ${site.phone}`,
-    ).catch((err) => console.error(err));
+    ));
+    // Owner's proof copy (AGREEMENT_COPY_EMAIL overrides the founder address).
+    const copy = ownerCopy(record, {
+      courseTitle: entry.data.title, typedName: clean(body.typedName),
+      ticks: agreementTicks(site.payments.instalment.balanceDays), agreementUrl: `${site.url}/enrolment-agreement`,
+    });
+    emails.push(sendEmail(process.env.AGREEMENT_COPY_EMAIL || site.founderEmail, copy.subject, copy.text, email));
   }
+  // Wait for the emails (failures only logged): a serverless function may stop once it has answered.
+  for (const r of await Promise.allSettled(emails)) if (r.status === 'rejected') console.error(r.reason);
   return json({ ok: true, id: record.id, acceptance: signToken(secret, 'acc', record) });
 };
