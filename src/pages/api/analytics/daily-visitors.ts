@@ -15,6 +15,13 @@
 import type { APIRoute } from 'astro';
 import { sendLeadWhatsApp, whatsappConfig } from '../../../lib/whatsapp';
 import { weeklyPdf, change, type Week, type Ranked } from '../../../lib/visitors-weekly';
+// Brand fonts for the weekly PDF, bundled into the function as base64.
+import fontDisplay from '@fontsource/bricolage-grotesque/files/bricolage-grotesque-latin-700-normal.woff?inline';
+import fontRegular from '@fontsource/geist/files/geist-latin-400-normal.woff?inline';
+import fontBold from '@fontsource/geist/files/geist-latin-600-normal.woff?inline';
+
+const bytes = (dataUrl: string) => new Uint8Array(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
+const pdfFonts = () => ({ display: bytes(fontDisplay), regular: bytes(fontRegular), bold: bytes(fontBold) });
 import { arrow, compare, emailHtml, emailText, whatsappParams, type Report } from '../../../lib/visitors-report';
 
 export const prerender = false;
@@ -96,7 +103,7 @@ export async function buildWeek(now = Date.now()): Promise<Week> {
 async function sendWeeklyEmail(w: Week) {
   const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
   if (!key || !from || !to) return false;
-  const pdf = Buffer.from(await weeklyPdf(w)).toString('base64');
+  const pdf = Buffer.from(await weeklyPdf(w, pdfFonts())).toString('base64');
   const body = `Weekly website visitors, ${w.range}\n\nVisitors: ${w.visitors}, ${change(w.visitors, w.prevVisitors)}\nPage views: ${w.pageviews}, ${change(w.pageviews, w.prevPageviews)}\n\nThe full report is attached as a PDF.`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -132,7 +139,7 @@ export const GET: APIRoute = async ({ request, url }) => {
   const forceWeekly = Boolean(url.searchParams.get('weekly'));
   const isMonday = new Date(Date.now() + 5.5 * 3600_000).getUTCDay() === 1;
   if (forceWeekly && url.searchParams.get('preview')) {
-    try { return new Response(await weeklyPdf(await buildWeek()), { headers: { 'content-type': 'application/pdf' } }); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
+    try { return new Response(await weeklyPdf(await buildWeek(), pdfFonts()), { headers: { 'content-type': 'application/pdf' } }); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
   }
   let weekly: boolean | undefined;
   if ((isMonday || forceWeekly) && !url.searchParams.get('preview')) weekly = await buildWeek().then(sendWeeklyEmail).catch((err) => { console.error(err); return false; });
