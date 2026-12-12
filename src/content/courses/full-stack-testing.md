@@ -7,7 +7,7 @@ duration: "20 weeks (4.5 months), live"
 price: 55000
 featured: true
 order: 0
-tools: ["Jira", "SQL", "Postman", "TypeScript", "Playwright", "k6", "GitHub Actions", "Docker", "Jenkins", "Playwright MCP", "AI agents"]
+tools: ["Jira", "SQL", "Postman", "TypeScript", "Playwright", "k6", "GitHub Actions", "Docker", "Jenkins", "Playwright MCP", "AI agents", "BrowserStack"]
 outcomes:
   - "Test any web app properly by hand: test design, bug reports, Jira and Agile"
   - "Write the SQL interviews ask for and verify data in the database"
@@ -80,6 +80,7 @@ modules:
       - "Git and pull requests"
       - "GitHub Actions pipeline with reports and traces"
       - "Docker and nightly Jenkins runs"
+      - "BrowserStack: run the same suite on real browsers and real phones in the cloud, in parallel, from the pipeline"
   - title: "AI for testers: MCP, agents and skills"
     hours: 6
     topics:

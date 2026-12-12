@@ -7,7 +7,7 @@ duration: "12 weeks, live"
 price: 25000
 featured: true
 order: 3
-tools: ["Playwright", "TypeScript", "Rest API", "Playwright MCP", "AI agents and skills", "GitHub Actions", "Jenkins", "Docker"]
+tools: ["Playwright", "TypeScript", "Rest API", "Playwright MCP", "AI agents and skills", "GitHub Actions", "Jenkins", "Docker", "BrowserStack"]
 outcomes:
   - "Write TypeScript confidently, even if you have never coded"
   - "Build a Page Object based Playwright framework from an empty folder"
@@ -66,6 +66,7 @@ modules:
       - "Git and GitHub workflow"
       - "GitHub Actions pipeline with reports, traces and videos"
       - "Docker for consistent runs"
+      - "BrowserStack: run the same suite on real browsers and real phones in the cloud, in parallel, from the pipeline"
       - "Jenkins pipeline and Allure reports"
   - title: "AI for testers: agents and skills"
     hours: 6
