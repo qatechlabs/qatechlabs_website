@@ -20,7 +20,6 @@ const total = index.length;
 const docs = prepare(index);
 const answered = (topic: string) => search(docs, topic).hits.length > 0;
 const counts = Object.fromEntries((Object.keys(kindLabel) as Kind[]).map((k) => [k, index.filter((e) => e.k === k).length])) as Record<Kind, number>;
-const questionCount = (await questionSets()).reduce((n, s) => n + s.count, 0);
 const kinds = (Object.entries(kindLabel) as [Kind, string][]).map(([k, l]) => [k, l === 'Course' ? 'Courses' : `${l}s`] as const);
 const asks = ['What is a flaky test?', 'Severity vs priority', '401 vs 403', 'What is RAG?', 'Page Object Model', 'Smoke vs sanity', 'What is MCP?', 'p95 response time', 'How do I test an AI feature?'];
 const missLink = whatsappLink('Library question: ');
@@ -66,6 +65,11 @@ const tracks = [
     course: null, tag: 'AI for QA',
   },
   {
+    slug: 'build', icon: 'code', name: 'Build with AI', blurb: 'Build a RAG assistant and an agent yourself. Every file and command is on the page.',
+    topics: ['RAG', 'Embedding', 'Vector database', 'Chunking', 'AI agent', 'Tool calling', 'Guardrails', 'Evals'],
+    course: null, tag: 'Build with AI',
+  },
+  {
     slug: 'career', icon: 'mic', name: 'Career and Interviews', blurb: 'Resumes, roadmaps, mock interviews.',
     topics: ['Manual to SDET roadmap', 'Resume for QA roles', 'Common interview questions', 'Take-home assignments', 'Salary negotiation', 'Mock interview practice'],
     course: null, interview: true, tag: 'Career',
@@ -101,7 +105,7 @@ const tracks = [
         <ul class="lq-browse">
           <li><a href="#lq-tracks"><b>{counts.lesson}</b><span>Lessons, starting with AI for QA</span></a></li>
           <li><a href="/library/glossary"><b>{counts.term}</b><span>Glossary of QA and AI terms</span></a></li>
-          <li><a href="/library/questions"><b>{questionCount}</b><span>Interview questions with answers</span></a></li>
+          <li><a href="/library/questions"><b>{counts.qa}</b><span>Interview questions with answers</span></a></li>
           <li><a href="/resources"><b>{counts.guide}</b><span>Guides, cheat sheets and templates</span></a></li>
           <li><a href="/library/testing-tools"><b>{counts.app}</b><span>Testing tools, one line each</span></a></li>
           <li><a href="/blog"><b>{counts.post}</b><span>Articles</span></a></li>
@@ -136,7 +140,7 @@ const tracks = [
             </ul>
             {(tPosts.length > 0 || tRes.length > 0 || tLes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
-                {tLes.map((l) => <li><a href={`/library/lessons/${l.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-lab-300" />Lesson {l.data.order}: {l.data.title}</a></li>)}
+                {tLes.map((l) => <li><a href={`/library/lessons/${l.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-lab-300" />{l.data.buildTime ? 'Build guide' : 'Lesson'} {l.data.order}: {l.data.title}</a></li>)}
                 {tPosts.map((p) => <li><a href={`/blog/${p.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-muted" />{p.data.title}</a></li>)}
                 {tRes.map((r) => <li><a href={`/resources/${r.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-muted" />{r.data.title}</a></li>)}
               </ul>
