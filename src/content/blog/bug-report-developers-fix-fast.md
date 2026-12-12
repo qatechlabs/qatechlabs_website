@@ -2,7 +2,7 @@
 title: "How to Write a Bug Report Developers Fix the Same Day"
 description: "Seven parts every bug report needs, with a before and after example you can copy."
 pubDate: 2026-12-09
-topic: "Manual Testing"
+topic: "Manual"
 readingTime: "4 min read"
 ---
 

@@ -1,0 +1,73 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { glossary, type GlossaryEntry } from '../../../data/glossary';
+import { questionSets, questionsAbout } from '../../../lib/knowledge';
+import { site } from '../../../config/site';
+import { breadcrumbs } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const sets = await questionSets();
+  return glossary.map((g) => ({ params: { slug: g.slug }, props: { g, asked: questionsAbout(g.term, sets) } }));
+}
+const { g, asked } = Astro.props as { g: GlossaryEntry; asked: { q: string; a: string; url: string }[] };
+const related = glossary.filter((x) => x.subject === g.subject && x.slug !== g.slug);
+const at = related.findIndex((x) => x.term.localeCompare(g.term) > 0);
+const near = [...related.slice(Math.max(0, at), at + 6), ...related.slice(0, 6)].filter((x, i, a) => a.indexOf(x) === i).slice(0, 6);
+const course: Record<string, [string, string]> = {
+  Fundamentals: ['Manual Testing Foundations', '/courses/manual-testing-foundations'], 'Test design': ['Manual Testing Foundations', '/courses/manual-testing-foundations'], Process: ['Manual Testing Foundations', '/courses/manual-testing-foundations'],
+  Automation: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], Playwright: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], Selenium: ['Selenium with Java', '/courses/selenium-java-automation'],
+  API: ['API Testing with Postman', '/courses/api-testing-postman'], Database: ['SQL and Database Testing', '/courses/sql-database-testing'], Performance: ['Performance Testing', '/courses/performance-testing-jmeter-k6'],
+  Mobile: ['Appium Mobile Automation', '/courses/appium-mobile-automation'], 'CI/CD': ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], 'AI for QA': ['AI for Testers', '/courses/ai-for-testers'],
+  Cypress: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], ISTQB: ['Manual Testing Foundations', '/courses/manual-testing-foundations'], Security: ['Full Stack Testing', '/courses/full-stack-testing'],
+};
+const c = course[g.subject];
+const plain = g.term.replace(/\s*\(.*?\)/g, '');
+const title = `What is ${/^[A-Z]{2,}|^[a-z]/.test(plain) || / and | vs /.test(plain) ? plain : plain[0].toLowerCase() + plain.slice(1)}?`;
+const jsonLd = [
+  { '@type': 'DefinedTerm', name: g.term, description: g.answer, url: `${site.url}/library/glossary/${g.slug}`, inDefinedTermSet: { '@id': `${site.url}/library/glossary` } },
+  ...(asked.length ? [{ '@type': 'FAQPage', mainEntity: asked.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }] : []),
+  breadcrumbs([['Library', '/library'], ['Glossary', '/library/glossary'], [g.term, `/library/glossary/${g.slug}`]]),
+];
+---
+<Base title={g.term} seoTitle={`${title} Meaning in software testing | QA Tech Labs`} description={g.answer.length > 158 ? `${g.answer.slice(0, 155)}…` : g.answer} jsonLd={jsonLd}>
+  <article class="container-x py-14 text-ink"><div class="max-w-3xl">
+    <a href="/library/glossary" class="text-sm text-dim hover:text-ink">← Glossary</a>
+    <p class="mt-6 text-sm text-lab-300">{g.subject}</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{g.term}</h1>
+    <p class="mt-6 text-xl leading-relaxed text-muted-strong">{g.answer}</p>
+
+    {asked.length > 0 && (
+      <section class="mt-12">
+        <h2 class="text-xl font-bold">Asked in interviews</h2>
+        <div class="mt-3 border-t border-line">
+          {asked.map((x) => (
+            <details class="gt-q border-b border-line">
+              <summary>{x.q}</summary>
+              <p>{x.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {near.length > 0 && (
+      <section class="mt-12">
+        <h2 class="text-xl font-bold">Related terms</h2>
+        <ul class="mt-4 flex flex-wrap gap-2">{near.map((x) => <li><a class="gt-c" href={`/library/glossary/${x.slug}`}>{x.term}</a></li>)}</ul>
+      </section>
+    )}
+
+    <div class="mt-12 flex flex-wrap gap-x-6 gap-y-3 border-t border-line pt-6 text-sm font-semibold">
+      <a href={`/library?q=${encodeURIComponent(plain)}`} class="text-lab-300 hover:underline">Search the library for {plain}</a>
+      {c && <a href={c[1]} class="text-dim hover:text-ink">Learn it live: {c[0]}</a>}
+    </div>
+  </div></article>
+</Base>
+<style>
+  .gt-q summary { padding: 14px 0; cursor: pointer; font-weight: 500; color: var(--color-ink); list-style: none; }
+  .gt-q summary::-webkit-details-marker { display: none; }
+  .gt-q summary:hover, .gt-q[open] summary { color: var(--a1l); }
+  .gt-q p { padding: 0 0 16px; line-height: 1.65; color: var(--color-muted-strong); white-space: pre-line; }
+  .gt-c { display: block; padding: 8px 14px; border-radius: 999px; font-size: 14px; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); }
+  .gt-c:hover { border-color: var(--a1); color: var(--a1l); }
+</style>

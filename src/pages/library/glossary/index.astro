@@ -1,0 +1,40 @@
+---
+import Base from '../../../layouts/Base.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
+import { glossary } from '../../../data/glossary';
+import { site } from '../../../config/site';
+import { breadcrumbs } from '../../../lib/seo';
+
+const letters = [...new Set(glossary.map((g) => g.term[0].toUpperCase()))].sort();
+const groups = letters.map((l) => ({ l, terms: glossary.filter((g) => g.term[0].toUpperCase() === l) }));
+const jsonLd = [
+  { '@type': 'DefinedTermSet', '@id': `${site.url}/library/glossary`, name: 'QA and AI testing glossary', description: `${glossary.length} software testing and AI terms explained in plain English.`, url: `${site.url}/library/glossary` },
+  breadcrumbs([['Library', '/library'], ['Glossary', '/library/glossary']]),
+];
+---
+<Base title="QA and AI Glossary" seoTitle={`Software testing and AI glossary: ${glossary.length} terms in plain English | QA Tech Labs`} description={`${glossary.length} software testing, automation and AI terms explained in plain English, from acceptance criteria to XPath.`} jsonLd={jsonLd}>
+  <section class="container-x py-14 text-ink">
+    <a href="/library" class="text-sm text-dim hover:text-ink">← Search the library</a>
+    <div class="mt-6"><SectionHeading level={1} dark eyebrow={`${glossary.length} terms`} title="QA and AI glossary" subtitle="Every term in one or two plain sentences. Pick a term for its full entry, related terms and the interview questions asked about it." /></div>
+    <nav class="gl-az" aria-label="Jump to a letter">{letters.map((l) => <a href={`#${l}`}>{l}</a>)}</nav>
+    <div class="gl">
+      {groups.map((g) => (
+        <section id={g.l} class="gl-g scroll-mt-28">
+          <h2>{g.l}</h2>
+          <ul>{g.terms.map((t) => <li><a href={`/library/glossary/${t.slug}`}>{t.term}</a></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
+<style>
+  .gl-az { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 28px; }
+  .gl-az a { min-width: 36px; padding: 7px 0; text-align: center; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--color-muted-strong); border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); }
+  .gl-az a:hover { color: var(--a1l); border-color: var(--a1); }
+  .gl { margin-top: 30px; columns: 4 220px; column-gap: 36px; }
+  .gl-g { break-inside: avoid; margin-bottom: 26px; }
+  .gl-g h2 { font-size: 26px; line-height: 1; letter-spacing: -.03em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; }
+  .gl-g ul { margin-top: 8px; }
+  .gl-g a { display: block; padding: 5px 0; font-size: 15px; color: var(--color-muted-strong); }
+  .gl-g a:hover { color: var(--a1l); }
+</style>

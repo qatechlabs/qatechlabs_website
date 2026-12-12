@@ -2,7 +2,7 @@
 title: "How to Explain Your Automation Framework in an Interview"
 description: "A five-part answer to 'walk me through your framework' that takes two minutes and invites the right follow-up questions."
 pubDate: 2026-12-07
-topic: "Interviews"
+topic: "Career"
 readingTime: "4 min read"
 ---
 

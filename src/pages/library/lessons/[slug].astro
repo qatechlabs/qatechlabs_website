@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+import { site } from '../../../config/site';
+import { breadcrumbs, orgRef } from '../../../lib/seo';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
+  return all.map((l) => {
+    const same = all.filter((x) => x.data.track === l.data.track);
+    const i = same.indexOf(l);
+    return { params: { slug: l.id }, props: { lesson: l, prev: same[i - 1] ?? null, next: same[i + 1] ?? null, n: i + 1, of: same.length } };
+  });
+}
+const { lesson, prev, next, n, of } = Astro.props;
+const { Content } = await render(lesson);
+const d = lesson.data;
+const jsonLd = [
+  { '@type': 'LearningResource', name: d.title, description: d.description, learningResourceType: 'Lesson', educationalLevel: 'Beginner', isAccessibleForFree: true, timeRequired: `PT${d.minutes}M`, author: { '@type': 'Person', name: site.founder }, publisher: orgRef, url: `${site.url}/library/lessons/${lesson.id}` },
+  breadcrumbs([['Library', '/library'], [d.track, '/library'], [d.title, `/library/lessons/${lesson.id}`]]),
+];
+---
+<Base title={d.title} description={d.description} type="article" jsonLd={jsonLd}>
+  <article class="container-x py-14 text-ink"><div class="max-w-3xl">
+    <a href="/library" class="text-sm text-dim hover:text-ink">← Library</a>
+    <p class="mt-6 text-sm text-lab-300">{d.track} · Lesson {n} of {of} · {d.minutes} min read</p>
+    <h1 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{d.title}</h1>
+    <p class="mt-5 text-lg text-muted">{d.description}</p>
+    <div class="prose-ql lesson mt-8 border-t border-line pt-4"><Content /></div>
+    <nav class="mt-12 grid gap-3 border-t border-line pt-6 sm:grid-cols-2" aria-label="More lessons">
+      {prev ? <a class="ln" href={`/library/lessons/${prev.id}`}><span>Previous lesson</span><b>{prev.data.title}</b></a> : <span />}
+      {next && <a class="ln sm:text-right" href={`/library/lessons/${next.id}`}><span>Next lesson</span><b>{next.data.title}</b></a>}
+    </nav>
+  </div></article>
+</Base>
+<style is:global>
+  .lesson table { display: block; overflow-x: auto; border-collapse: collapse; }
+  .lesson th, .lesson td { padding: 10px 14px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--color-line); }
+  .lesson th { color: var(--color-ink); font-weight: 600; }
+  .lesson ol { margin: 1rem 0; padding-left: 1.5rem; list-style: decimal; }
+  .lesson ol li { margin: .35rem 0; }
+  .lesson blockquote { font-style: normal; border-left: 2px solid var(--a1); padding: 2px 0 2px 18px; color: var(--color-muted-strong); }
+  .lesson blockquote ul { margin: .5rem 0; }
+  .lesson code { color: var(--a1l); background: color-mix(in srgb, var(--fg) 7%, transparent); }
+  .ln { display: block; padding: 14px 0; }
+  .ln span { display: block; font-size: 13px; color: var(--color-dim); }
+  .ln b { display: block; margin-top: 4px; font-weight: 600; color: var(--color-ink); }
+  .ln:hover b { color: var(--a1l); }
+</style>
