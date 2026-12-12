@@ -148,7 +148,7 @@ const graph = [
       if (cds.length) {
         const pad = (n: number) => String(n).padStart(2, '0');
         const tick = () => cds.forEach((el) => {
-          const ms = new Date(`${el.dataset.countdown}T00:00:00+05:30`).getTime() - Date.now();
+          const ms = new Date(`${el.dataset.countdown}T${el.dataset.countdownTime || '00:00'}:00+05:30`).getTime() - Date.now();
           if (ms <= 0) { el.hidden = true; return; }
           const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
           el.textContent = `in ${d ? `${d}d ` : ''}${pad(h)}h ${pad(m)}m ${pad(s)}s`;

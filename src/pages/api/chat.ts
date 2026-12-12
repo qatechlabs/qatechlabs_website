@@ -9,7 +9,7 @@
 import type { APIRoute } from 'astro';
 import Anthropic from '@anthropic-ai/sdk';
 import { getCollection } from 'astro:content';
-import { site, batches, formatPrice } from '../../config/site';
+import { site, batches, batchRules, formatPrice } from '../../config/site';
 
 export const prerender = false;
 
@@ -24,7 +24,7 @@ async function buildSystem(): Promise<string> {
   const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
   const resources = await getCollection('resources');
   const posts = await getCollection('blog', ({ data }) => !data.draft);
-  const upcoming = batches.filter((b) => new Date(b.starts) >= new Date());
+  const upcoming = batches;
 
   const courseText = courses
     .map((c) => {
@@ -39,9 +39,7 @@ async function buildSystem(): Promise<string> {
     })
     .join('\n\n');
 
-  const batchText = upcoming.length
-    ? upcoming.map((b) => `- ${b.title}: starts ${b.starts}, ${b.schedule}, ${b.duration}, ${b.mode}, ${b.seats} seats. Course page: /courses/${b.course}`).join('\n')
-    : '- No batches scheduled right now. Suggest joining the waitlist via /contact.';
+  const batchText = `Live batches run only for these courses for now. Each batch begins with a free demo class; live classes start once the batch is formed (the day it is full, or at most ${batchRules.waitDays} days after the demo). Courses priced above ${formatPrice(batchRules.maxSizeAbove)} take at most ${batchRules.maxSize} students per batch. Never state a class start date.\n` + upcoming.map((b) => `- ${b.title}: free demo ${b.starts && new Date(b.starts + 'T23:59:59+05:30') >= new Date() ? `on ${b.starts}${b.time ? `, ${b.time}` : ''}` : 'date to be announced (suggest /contact?intent=demo)'}; ${b.schedule}, ${b.duration}, ${b.mode}. Course page: /courses/${b.course}`).join('\n');
 
   const resourceText = resources
     .map((r) => `- ${r.data.title} (${r.data.type}, ${r.data.access}${r.data.price ? `, ${formatPrice(r.data.price)}` : ''}): ${r.data.description}`)
@@ -70,7 +68,7 @@ Contact: ${site.email}, WhatsApp link on the contact page (/contact).
 ## Courses
 ${courseText}
 
-## Upcoming batches (dates are ISO, times IST)
+## Demo classes and batches (dates are ISO, times IST)
 ${batchText}
 
 ## Downloads (/resources)

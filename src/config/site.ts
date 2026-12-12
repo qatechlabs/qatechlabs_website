@@ -108,36 +108,44 @@ export const nav = [
   { label: 'About', href: '/about' },
 ];
 
-/** Upcoming live batches. Edit freely; past dates are hidden automatically. */
-export const batches = [
+/**
+ * How a batch starts. A batch has no fixed start date: it begins with a free demo class, students enrol,
+ * and live classes start once the batch is formed, at most `waitDays` after the demo.
+ * Courses priced above `maxSizeAbove` take at most `maxSize` students per batch.
+ * The fee never changes with the batch size. If fewer than `minSize` students have paid when the wait ends,
+ * each student chooses: the next batch, a full refund, or one-on-one training at its own separate price.
+ */
+export const batchRules = { maxSize: 10, maxSizeAbove: 10000, waitDays: 7, minSize: 4 };
+/** Maximum students in one batch of a course at this fee, or null where no limit is published. */
+export const batchSize = (price: number) => (price > batchRules.maxSizeAbove ? batchRules.maxSize : null);
+
+/**
+ * Free demo classes, one entry per course that is currently forming a batch.
+ * `starts` is the DEMO date (YYYY-MM-DD), not the first class; leave it '' until the date is fixed and the
+ * site shows "demo date to be announced". Past dates are hidden automatically. `time` is the demo's time.
+ */
+export const batches: { course: string; title: string; starts: string; time: string; schedule: string; duration: string; mode: string }[] = [
   {
     course: 'playwright-typescript-automation',
-    title: 'Playwright + TypeScript Automation (Live, Weekday)',
-    starts: '2026-12-07',
+    title: 'Playwright + TypeScript Automation',
+    starts: '2026-12-16',
+    time: '10:30 AM IST',
     schedule: 'Mon to Thu, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
     duration: '12 weeks',
     mode: 'Live online + recordings',
-    seats: 25,
   },
   {
-    course: 'manual-testing-foundations',
-    title: 'Manual Testing Foundations (Live, Weekend)',
-    starts: '2026-11-29',
-    schedule: 'Sat and Sun, 10:00 AM to 1:00 PM IST',
-    duration: '6 weeks',
+    course: 'full-stack-testing',
+    title: 'Full Stack Testing',
+    starts: '2026-12-22',
+    time: '10:30 AM IST',
+    schedule: 'Four live classes a week, 90 minutes each',
+    duration: '20 weeks',
     mode: 'Live online + recordings',
-    seats: 30,
-  },
-  {
-    course: 'api-testing-postman',
-    title: 'API Testing Manual with Postman (Live, Weekend)',
-    starts: '2026-12-13',
-    schedule: 'Sat and Sun, 6:00 to 8:00 PM IST',
-    duration: '4 weeks',
-    mode: 'Live online + recordings',
-    seats: 25,
   },
 ];
+/** The demos that have a date today or later, soonest first. */
+export const upcomingDemos = () => batches.filter((b) => b.starts && new Date(b.starts + 'T23:59:59+05:30') >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
 
 /** Counters on the home and About pages. Only true numbers here. */
 export const stats = [

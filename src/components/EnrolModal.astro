@@ -7,7 +7,7 @@ import { formatPrice, site, upfrontAmount, balanceAmount } from '../config/site'
 import AgreementTerms from './AgreementTerms.astro';
 interface Props {
   kind?: 'course' | 'resource' | 'pro' | 'masking'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[];
-  batch?: { title: string; starts: string; schedule: string; duration: string }; course?: { duration: string; sessions: number; hours: number };
+  batch?: { title: string; starts: string; time?: string; schedule: string; duration: string }; course?: { duration: string; sessions: number; hours: number };
 }
 const { kind = 'course', id, title, shortTitle, price, plans = [], batch, course } = Astro.props;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -82,7 +82,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         <p class="mt-1 text-xs text-dim">You can read it any time on <a href="/enrolment-agreement" target="_blank" class="underline">its own page</a>.</p>
         <div class="agree-box mt-3 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 text-sm prose-ql">
           <AgreementTerms signatures={false} student="As entered in step 1" guardian="If you are under 18, your parent or guardian must enrol you: please contact us" course={`${title}${batch ? `, ${batch.title}` : ''}`}
-            start={batch ? `${fmtDate(batch.starts)} · ${batch.schedule}` : 'Next batch: date and timings confirmed to you by email or WhatsApp'}
+            start={batch ? `Free demo class on ${fmtDate(batch.starts)}. Live classes start once the batch is formed, at most 7 days after the demo. ${batch.schedule}` : 'Live classes start once the batch is formed, at most 7 days after its demo class. The demo date and timings are confirmed to you by email or WhatsApp'}
             duration={course ? `${batch?.duration ?? course.duration} · ${course.sessions} live sessions · about ${course.hours} hours, plus recordings` : 'As on the course page'}
             fee={formatPrice(price)} upfront={`${formatPrice(upfrontAmount(price))} if you pay in two parts (or the full fee now)`}
             balance={`${formatPrice(balanceAmount(price))} within ${site.payments.instalment.balanceDays} days after the regular sessions start`}

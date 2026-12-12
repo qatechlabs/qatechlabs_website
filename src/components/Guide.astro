@@ -6,7 +6,7 @@
  */
 import { getCollection } from 'astro:content';
 import Logo from './Logo.astro';
-import { site, batches, whatsappLink, formatPrice } from '../config/site';
+import { site, batches, batchRules, whatsappLink, formatPrice } from '../config/site';
 interface Props { path: string }
 Astro.props;
 const wa = whatsappLink('Hi Karthik, I am on your website and not sure which course fits me. My background: ');
@@ -14,12 +14,12 @@ const demo = whatsappLink(site.demoMessage);
 // Quick questions: answered from the site's own data, so they are always current.
 const courses = (await getCollection('courses')).sort((a, b) => a.data.price - b.data.price);
 const low = courses[0], high = courses[courses.length - 1];
-const next = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
+const next = batches.filter((b) => b.starts && new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts))[0];
 const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const pct = site.payments?.instalment?.upfrontPercent;
 const qa = {
   fees: { q: 'What are the fees?', a: `Fees run from ${formatPrice(low.data.price)} for ${low.data.shortTitle ?? low.data.title} to ${formatPrice(high.data.price)} for ${high.data.shortTitle ?? high.data.title}.${pct ? ` You can pay ${pct}% when you enrol and the rest after classes start.` : ''} Every course page shows its exact fee.`, c: 'See all courses|/courses' },
-  batch: { q: 'When is the next batch?', a: next ? `${next.title} starts on ${day(next.starts)}. ${next.schedule}.` : 'The next batch date is not announced yet. Ask on WhatsApp and you will get the date as soon as it is fixed.', c: next ? 'See all batches|/batches' : `Ask on WhatsApp|${wa}` },
+  batch: { q: 'When is the next batch?', a: next ? `A batch starts with a free demo class. The next one is ${next.title} on ${day(next.starts)}${next.time ? `, ${next.time}` : ''}. Live classes begin once the batch is formed, at most ${batchRules.waitDays} days after the demo.` : `A batch starts with a free demo class, and live classes begin once the batch is formed, at most ${batchRules.waitDays} days after the demo. The next demo date is not announced yet. Ask on WhatsApp and you will get it as soon as it is fixed.`, c: next ? 'See demo dates|/batches' : `Ask on WhatsApp|${wa}` },
   demo: { q: 'Can I try a free class?', a: 'Yes. You can join a free demo class, meet the trainer and see how a live session runs before you pay anything.', c: `Book a free demo|${demo}` },
   fit: { q: 'Which course fits me?', a: 'Tell me where you are today.', opts: ['new', 'manual', 'auto'] },
   new: { q: 'I am new to testing', a: 'Start with Manual Testing. It needs no coding and gives you the base every other course builds on.', c: 'Open Manual Testing|/courses/manual-testing-foundations' },
