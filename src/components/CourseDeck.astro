@@ -27,7 +27,7 @@ const weeks = (d: string) => d.replace(/,.*$/, '').replace(/\s*\(.*\)/, '');
         <span class="dk-tools">{c.data.tools.slice(0, 3).map((t) => <i>{t}</i>)}</span>
         <span class="dk-foot">
           <span class="dk-price">{formatPrice(c.data.price)}</span>
-          {b ? <span class="dk-batch dk-on" data-starts={b.starts}><u></u>Next batch {day(b.starts)}</span> : <span class="dk-batch">Batch dates on request</span>}
+          {b ? <span class="dk-batch dk-on" data-starts={b.starts}><u></u>Free demo {day(b.starts)}</span> : <span class="dk-batch">Demo date on request</span>}
         </span>
         <span class="dk-go" aria-hidden="true">See the course →</span>
       </a>
@@ -69,7 +69,7 @@ const weeks = (d: string) => d.replace(/,.*$/, '').replace(/\s*\(.*\)/, '');
     const N = cards.length, RM = matchMedia('(prefers-reduced-motion: reduce)').matches, STEP = 3600;
     // A batch whose date has passed since the last build no longer counts.
     const today = new Date().toISOString().slice(0, 10);
-    root.querySelectorAll<HTMLElement>('[data-starts]').forEach((e) => { if (e.dataset.starts! < today) { e.classList.remove('dk-on'); e.textContent = 'Batch dates on request'; } });
+    root.querySelectorAll<HTMLElement>('[data-starts]').forEach((e) => { if (e.dataset.starts! < today) { e.classList.remove('dk-on'); e.textContent = 'Demo date on request'; } });
     let pos = 0, target = 0, hold = false, vis = false, last = performance.now(), wait = 0, drag: null | { x: number; p: number; moved: number } = null;
     const wrap = (d: number) => ((d % N) + N + N / 2) % N - N / 2;
     const lay = () => {

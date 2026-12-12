@@ -16,7 +16,7 @@ const carousel = [...courses.filter((c) => c.data.featured), ...courses.filter((
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 8);
 // Future batches, soonest first. Only the first is visible; Base.astro removes any that
 // started after the last deploy, so the next one shows instead.
-const nextBatches = batches.filter((b) => new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
+const nextBatches = batches.filter((b) => b.starts && new Date(b.starts) >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
 const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const homeTools = [

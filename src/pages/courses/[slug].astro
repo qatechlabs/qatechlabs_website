@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import FAQ from '../../components/FAQ.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
 import { getCollection, render } from 'astro:content';
-import { site, batches, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
+import { site, batches, batchRules, batchSize, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
 import { curriculum } from '../../data/curriculum';
 import { interviewFor } from '../../data/interview';
 import { breadcrumbs, orgRef } from '../../lib/seo';
@@ -16,7 +16,9 @@ export async function getStaticPaths() {
 const { course } = Astro.props;
 const d = course.data;
 const { Content } = await render(course);
-const courseBatches = batches.filter((b) => b.course === course.id && new Date(b.starts) >= new Date());
+const liveBatch = batches.find((b) => b.course === course.id);
+const courseBatches = batches.filter((b) => b.course === course.id && b.starts && new Date(b.starts) >= new Date());
+const cap = batchSize(d.price);
 const pdfHref = `/downloads/syllabus/${course.id}.pdf`;
 const courseUrl = new URL(`/courses/${course.id}`, site.url).href;
 const weeks = Number.parseInt(d.duration, 10);
@@ -100,7 +102,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
       </ul>
 
       <nav class="cp-nav mt-10" aria-label="On this page">
-        <a href="#outcomes">What you will do</a><a href="#about">About the course</a><a href="#syllabus">Full syllabus</a><a href="#batches">Batches</a><a href="#trainer">Trainer</a>
+        <a href="#outcomes">What you will do</a><a href="#about">About the course</a><a href="#syllabus">Full syllabus</a><a href="#batches">Demo and start</a><a href="#trainer">Trainer</a>
       </nav>
 
       <section id="outcomes" class="cp-s">
@@ -173,20 +175,21 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
       </section>
 
       <section id="batches" class="cp-s">
-        <h2 class="cp-h">Upcoming batches</h2>
+        <h2 class="cp-h">Demo class and batch start</h2>
+        <p class="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted">{liveBatch ? <>Every batch begins with a free demo class. Live classes start once the batch is formed: the day it is full, or {batchRules.waitDays} days after the demo, whichever comes first.{cap && ` A batch takes at most ${cap} students.`}</> : <>Live batches run for Playwright + TypeScript and Full Stack Testing for now. Join the waitlist and we will message you when a demo for this course is planned.{cap && ` A batch takes at most ${cap} students.`}</>}</p>
         <div data-batch-list class="mt-2">
           {courseBatches.map((b) => (
             <div class="cp-b" data-starts={b.starts}>
-              <div><p class="font-semibold text-ink">Starts {fmt(b.starts)}</p><p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode}. {b.seats} seats.</p></div>
-              <a href="#enrol" data-enrol class="btn-dark shrink-0">Reserve a seat</a>
+              <div><p class="font-semibold text-ink">Free demo on {fmt(b.starts)}{b.time && `, ${b.time}`}</p><p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode}.</p></div>
+              <a href={`/contact?intent=demo&course=${encodeURIComponent(d.shortTitle)}`} class="btn-dark shrink-0">Book the free demo</a>
             </div>
           ))}
           <div class="cp-b" data-batch-empty hidden={courseBatches.length > 0}>
-            <p class="text-sm text-muted">No batch is scheduled yet. Join the waitlist and we will tell you first.</p>
+            <p class="text-sm text-muted">{liveBatch ? 'The next demo date is being fixed. Join the waitlist and we will tell you first.' : 'No demo is planned yet. Join the waitlist and we will tell you first.'}</p>
             <a href={`/contact?course=${encodeURIComponent(d.shortTitle)}&intent=waitlist`} class="btn-dark shrink-0">Join the waitlist</a>
           </div>
         </div>
-        <a href="/batches" class="mt-4 inline-block text-sm font-semibold text-lab-300 hover:underline">See all batches →</a>
+        <a href="/batches" class="mt-4 inline-block text-sm font-semibold text-lab-300 hover:underline">See demo dates</a>
       </section>
 
       <section id="trainer" class="cp-s">

@@ -1,7 +1,7 @@
 /**
- * Automatic QA and AI news, refreshed daily.
+ * Automatic QA and AI news: everything the official sources published in the last 7 days.
  * /api/news fetches these public feeds, merges and sorts them, and Vercel's CDN caches the
- * result for 24 hours, so the site shows fresh headlines every day with no manual work.
+ * result for an hour, so the "last 24 hours" group on the site stays accurate with no manual work.
  * Add or remove feeds here. No API keys needed.
  */
 export type NewsItem = { title: string; url: string; date: string; source: string };
@@ -13,17 +13,17 @@ export type NewsItem = { title: string; url: string; date: string; source: strin
  */
 export const feeds: { source: string; url: string; host: string; prefix?: string; max: number }[] = [
   // Testing tools
-  { source: 'Playwright (Microsoft)', url: 'https://github.com/microsoft/playwright/releases.atom', host: 'github.com', prefix: 'Playwright', max: 2 },
-  { source: 'Playwright MCP (Microsoft)', url: 'https://github.com/microsoft/playwright-mcp/releases.atom', host: 'github.com', prefix: 'Playwright MCP', max: 1 },
-  { source: 'Selenium', url: 'https://github.com/SeleniumHQ/selenium/releases.atom', host: 'github.com', prefix: 'Selenium', max: 2 },
-  { source: 'Cucumber', url: 'https://github.com/cucumber/cucumber-jvm/releases.atom', host: 'github.com', prefix: 'Cucumber JVM', max: 1 },
-  { source: 'Rest Assured', url: 'https://github.com/rest-assured/rest-assured/releases.atom', host: 'github.com', prefix: 'Rest Assured', max: 1 },
+  { source: 'Playwright (Microsoft)', url: 'https://github.com/microsoft/playwright/releases.atom', host: 'github.com', prefix: 'Playwright', max: 8 },
+  { source: 'Playwright MCP (Microsoft)', url: 'https://github.com/microsoft/playwright-mcp/releases.atom', host: 'github.com', prefix: 'Playwright MCP', max: 8 },
+  { source: 'Selenium', url: 'https://github.com/SeleniumHQ/selenium/releases.atom', host: 'github.com', prefix: 'Selenium', max: 8 },
+  { source: 'Cucumber', url: 'https://github.com/cucumber/cucumber-jvm/releases.atom', host: 'github.com', prefix: 'Cucumber JVM', max: 8 },
+  { source: 'Rest Assured', url: 'https://github.com/rest-assured/rest-assured/releases.atom', host: 'github.com', prefix: 'Rest Assured', max: 8 },
   // AI: official vendor channels only
-  { source: 'Anthropic (Claude Code)', url: 'https://github.com/anthropics/claude-code/releases.atom', host: 'github.com', prefix: 'Claude Code', max: 2 },
-  { source: 'Model Context Protocol', url: 'https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom', host: 'github.com', prefix: 'MCP specification', max: 1 },
-  { source: 'OpenAI', url: 'https://openai.com/news/rss.xml', host: 'openai.com', max: 2 },
-  { source: 'Google AI', url: 'https://blog.google/technology/ai/rss/', host: 'blog.google', max: 2 },
-  { source: 'GitHub Changelog', url: 'https://github.blog/changelog/feed/', host: 'github.blog', max: 2 },
+  { source: 'Anthropic (Claude Code)', url: 'https://github.com/anthropics/claude-code/releases.atom', host: 'github.com', prefix: 'Claude Code', max: 8 },
+  { source: 'Model Context Protocol', url: 'https://github.com/modelcontextprotocol/modelcontextprotocol/releases.atom', host: 'github.com', prefix: 'MCP specification', max: 8 },
+  { source: 'OpenAI', url: 'https://openai.com/news/rss.xml', host: 'openai.com', max: 8 },
+  { source: 'Google AI', url: 'https://blog.google/technology/ai/rss/', host: 'blog.google', max: 8 },
+  { source: 'GitHub Changelog', url: 'https://github.blog/changelog/feed/', host: 'github.blog', max: 8 },
 ];
 
 const decode = (s: string) =>
@@ -61,6 +61,9 @@ export function parseFeed(xml: string, feed: { source: string; host: string; pre
   return out;
 }
 
+/** Headlines older than this are dropped. */
+export const NEWS_WINDOW_MS = 1000 * 60 * 60 * 24 * 7;
+
 export async function fetchNews(timeoutMs = 6000): Promise<NewsItem[]> {
   const results = await Promise.allSettled(
     feeds.map(async (f) => {
@@ -75,8 +78,8 @@ export async function fetchNews(timeoutMs = 6000): Promise<NewsItem[]> {
   const seen = new Set<string>();
   return results
     .flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
-    .filter((n) => Date.now() - new Date(n.date).getTime() < 1000 * 60 * 60 * 24 * 60) // last 60 days
+    .filter((n) => Date.now() - new Date(n.date).getTime() < NEWS_WINDOW_MS) // the past week only
     .filter((n) => (seen.has(n.title.toLowerCase()) ? false : (seen.add(n.title.toLowerCase()), true)))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 20);
+    .slice(0, 40);
 }

@@ -8,11 +8,11 @@ import { batches } from '../config/site';
 import { radar } from '../data/radar';
 
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const batchItems = batches.map((b) => ({
+const batchItems = batches.filter((b) => b.starts).map((b) => ({
   kind: 'batch',
   until: b.starts,
-  text: `New batch: ${b.title.replace(/ \(Live.*\)$/, '')} starts ${fmt(b.starts)}`,
-  url: `/courses/${b.course}#enrol`,
+  text: `${b.title}, ${fmt(b.starts)}${b.time ? `, ${b.time}` : ''}`,
+  url: '/batches',
 }));
 const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title, url: '/radar' }));
 ---
@@ -40,7 +40,7 @@ const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title
   }
 </style>
 <script>
-  type Item = { kind: string; text: string; url: string; until?: string; source?: string };
+  type Item = { kind: string; text: string; url: string; until?: string; source?: string; fresh?: boolean };
   const root = document.getElementById('ticker')!;
   const track = root.querySelector<HTMLElement>('.ticker-track')!;
   const today = new Date().toISOString().slice(0, 10);
@@ -57,8 +57,9 @@ const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title
     const html = items.map((it) => {
       const ext = /^https?:/.test(it.url);
       const badge = it.kind === 'batch'
-        ? '<span class="mr-2 rounded bg-accent-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-lab-300">BATCH</span>'
-        : '<span class="mr-2 rounded bg-ink/5 px-1.5 py-0.5 text-[11px] font-semibold text-muted">NEWS</span>';
+        ? '<span class="mr-2 rounded bg-accent-500/20 px-1.5 py-0.5 text-[11px] font-semibold text-lab-300">Free demo</span>'
+        : it.fresh ? '<span class="mr-2 rounded px-1.5 py-0.5 text-[11px] font-semibold" style="background:color-mix(in srgb,var(--a1) 22%,transparent);color:var(--a1l)">Last 24 hours</span>'
+        : '<span class="mr-2 rounded bg-ink/5 px-1.5 py-0.5 text-[11px] font-semibold text-muted">This week</span>';
       const src = it.source ? ` <span class="text-dim">· ${esc(it.source)}</span>` : '';
       return `<a href="${esc(it.url)}" ${ext ? 'target="_blank" rel="noopener"' : ''} class="inline-flex items-center px-5 text-muted-strong hover:text-ink">${badge}${esc(it.text)}${src}</a><span class="text-line" aria-hidden="true">•</span>`;
     }).join('');
@@ -72,7 +73,8 @@ const fallbackNews = radar.slice(0, 5).map((r) => ({ kind: 'news', text: r.title
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d?.live || !d.items?.length) return;
-      news = d.items.slice(0, 12).map((x: { title: string; url: string; source: string }) => ({ kind: 'news', text: x.title, url: x.url, source: x.source }));
+      // Newest first, so everything from the last 24 hours leads the strip with its own label.
+      news = d.items.slice(0, 16).map((x: { title: string; url: string; source: string; date: string }) => ({ kind: 'news', text: x.title, url: x.url, source: x.source, fresh: Date.now() - new Date(x.date).getTime() < 864e5 }));
       render();
     })
     .catch(() => {});
