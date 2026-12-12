@@ -18,6 +18,7 @@ const course: Record<string, [string, string]> = {
   Automation: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], Playwright: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], Selenium: ['Selenium with Java', '/courses/selenium-java-automation'],
   API: ['API Testing with Postman', '/courses/api-testing-postman'], Database: ['SQL and Database Testing', '/courses/sql-database-testing'], Performance: ['Performance Testing', '/courses/performance-testing-jmeter-k6'],
   Mobile: ['Appium Mobile Automation', '/courses/appium-mobile-automation'], 'CI/CD': ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], 'AI for QA': ['AI for Testers', '/courses/ai-for-testers'],
+  Cypress: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], ISTQB: ['Manual Testing Foundations', '/courses/manual-testing-foundations'], Security: ['Full Stack Testing', '/courses/full-stack-testing'],
 };
 const c = course[g.subject];
 const plain = g.term.replace(/\s*\(.*?\)/g, '');
@@ -29,7 +30,7 @@ const jsonLd = [
 ];
 ---
 <Base title={g.term} seoTitle={`${title} Meaning in software testing | QA Tech Labs`} description={g.answer.length > 158 ? `${g.answer.slice(0, 155)}…` : g.answer} jsonLd={jsonLd}>
-  <article class="container-x max-w-3xl py-14 text-ink">
+  <article class="container-x py-14 text-ink"><div class="max-w-3xl">
     <a href="/library/glossary" class="text-sm text-dim hover:text-ink">← Glossary</a>
     <p class="mt-6 text-sm text-lab-300">{g.subject}</p>
     <h1 class="mt-2 text-4xl font-bold tracking-tight sm:text-5xl">{g.term}</h1>
@@ -60,7 +61,7 @@ const jsonLd = [
       <a href={`/library?q=${encodeURIComponent(plain)}`} class="text-lab-300 hover:underline">Search the library for {plain}</a>
       {c && <a href={c[1]} class="text-dim hover:text-ink">Learn it live: {c[0]}</a>}
     </div>
-  </article>
+  </div></article>
 </Base>
 <style>
   .gt-q summary { padding: 14px 0; cursor: pointer; font-weight: 500; color: var(--color-ink); list-style: none; }

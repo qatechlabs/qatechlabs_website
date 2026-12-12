@@ -28,3 +28,13 @@ test('a question the library cannot answer returns nothing', () => {
   assert.equal(search(docs, 'salary on mars').hits.length, 0);
   assert.equal(search(docs, '').hits.length, 0);
 });
+
+test('glossary terms have unique page addresses', async () => {
+  const fs = await import('node:fs');
+  const names: string[] = [];
+  for (const f of ['core', 'automation', 'ai', 'more']) names.push(...[...fs.readFileSync(new URL(`../src/data/glossary/${f}.ts`, import.meta.url), 'utf8').matchAll(/^  \['((?:[^'\\]|\\.)*)'/gm)].map((m) => m[1]));
+  const slug = (s: string) => s.toLowerCase().replace(/\(([^)]*)\)/g, ' $1 ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const slugs = names.map(slug);
+  assert.ok(names.length > 250);
+  assert.equal(new Set(slugs).size, slugs.length);
+});

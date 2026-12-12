@@ -12,13 +12,14 @@ import { prepare, search } from '../lib/lib-search';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 const resources = await getCollection('resources');
+const lessons = (await getCollection('lessons')).sort((a, b) => a.data.order - b.data.order);
 
 const index = await buildKnowledge();
 const total = index.length;
 // A topic chip is a search only when the library has an answer for it; the rest stay plain labels until they are written.
 const docs = prepare(index);
 const answered = (topic: string) => search(docs, topic).hits.length > 0;
-const counts = Object.fromEntries((['term', 'qa', 'guide', 'post', 'course', 'tool'] as Kind[]).map((k) => [k, index.filter((e) => e.k === k).length])) as Record<Kind, number>;
+const counts = Object.fromEntries((Object.keys(kindLabel) as Kind[]).map((k) => [k, index.filter((e) => e.k === k).length])) as Record<Kind, number>;
 const questionCount = (await questionSets()).reduce((n, s) => n + s.count, 0);
 const kinds = (Object.entries(kindLabel) as [Kind, string][]).map(([k, l]) => [k, l === 'Course' ? 'Courses' : `${l}s`] as const);
 const asks = ['What is a flaky test?', 'Severity vs priority', '401 vs 403', 'What is RAG?', 'Page Object Model', 'Smoke vs sanity', 'What is MCP?', 'p95 response time', 'How do I test an AI feature?'];
@@ -84,7 +85,7 @@ const tracks = [
             <button type="button" id="lq-x" class="lq-x" hidden aria-label="Clear the search">Clear</button>
           </label>
         </div>
-        <p class="lq-n" id="lq-n" aria-live="polite">{total.toLocaleString('en-IN')} answers: {counts.term} definitions, {counts.qa} interview answers, {counts.guide} guides, {counts.post} articles.</p>
+        <p class="lq-n" id="lq-n" aria-live="polite">{total.toLocaleString('en-IN')} answers: {counts.lesson} lessons, {counts.term} definitions, {counts.qa} interview answers, {counts.app} tools, {counts.guide} guides.</p>
         <div class="lq-kinds" id="lq-kinds" role="tablist" aria-label="Kind of answer" hidden>
           <button type="button" role="tab" class="on" data-kind="">All</button>
           {kinds.map(([k, label]) => <button type="button" role="tab" data-kind={k}>{label}</button>)}
@@ -98,9 +99,11 @@ const tracks = [
         <ul class="lq-asks">{asks.map((x) => <li><button type="button" data-ask={x}>{x}</button></li>)}</ul>
         <p class="lq-h">Browse</p>
         <ul class="lq-browse">
+          <li><a href="#lq-tracks"><b>{counts.lesson}</b><span>Lessons, starting with AI for QA</span></a></li>
           <li><a href="/library/glossary"><b>{counts.term}</b><span>Glossary of QA and AI terms</span></a></li>
           <li><a href="/library/questions"><b>{questionCount}</b><span>Interview questions with answers</span></a></li>
           <li><a href="/resources"><b>{counts.guide}</b><span>Guides, cheat sheets and templates</span></a></li>
+          <li><a href="/library/testing-tools"><b>{counts.app}</b><span>Testing tools, one line each</span></a></li>
           <li><a href="/blog"><b>{counts.post}</b><span>Articles</span></a></li>
         </ul>
       </div>
@@ -118,6 +121,7 @@ const tracks = [
       {tracks.map((t) => {
         const tPosts = posts.filter((p) => p.data.topic === t.tag);
         const tRes = resources.filter((r) => r.data.topic === t.tag);
+        const tLes = lessons.filter((l) => l.data.track === t.tag);
         return (
           <article id={t.slug} class="tw-pan lib scroll-mt-24" role="tabpanel">
             <div class="flex items-start gap-4">
@@ -130,8 +134,9 @@ const tracks = [
             <ul class="mt-5 flex flex-wrap gap-2">
               {t.topics.map((x) => <li style={`--d:${t.topics.indexOf(x) * 70}ms`}>{answered(x) ? <button type="button" class="lib-c" data-ask={x}>{x}</button> : <span class="lib-c lib-soon" title="Not written yet">{x}</span>}</li>)}
             </ul>
-            {(tPosts.length > 0 || tRes.length > 0) && (
+            {(tPosts.length > 0 || tRes.length > 0 || tLes.length > 0) && (
               <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+                {tLes.map((l) => <li><a href={`/library/lessons/${l.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-lab-300" />Lesson {l.data.order}: {l.data.title}</a></li>)}
                 {tPosts.map((p) => <li><a href={`/blog/${p.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name="book" class="h-4 w-4 text-muted" />{p.data.title}</a></li>)}
                 {tRes.map((r) => <li><a href={`/resources/${r.id}`} class="flex items-center gap-2 text-ink hover:text-lab-300"><Icon name={r.data.access === 'free' ? 'download' : 'lock'} class="h-4 w-4 text-muted" />{r.data.title}</a></li>)}
               </ul>
@@ -187,11 +192,12 @@ const tracks = [
   .lq-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .lq-asks button { padding: 9px 15px; border-radius: 999px; font-size: 14.5px; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent); cursor: pointer; transition: border-color .2s, color .2s; }
   .lq-asks button:hover, .lq-asks button:focus-visible { border-color: var(--a1); color: var(--a1l); }
-  .lq-browse { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 12px; border-top: 1px solid var(--color-line); }
+  .lq-browse { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: 12px; border-top: 1px solid var(--color-line); }
   .lq-browse a { display: block; padding: 18px 18px 18px 0; border-bottom: 1px solid var(--color-line); color: var(--color-muted-strong); transition: color .2s; }
   .lq-browse a:hover { color: var(--color-ink); }
-  .lq-browse b { display: block; font-family: var(--font-display, inherit); font-size: clamp(30px, 4vw, 44px); line-height: 1; letter-spacing: -.04em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
+  .lq-browse b { display: block; font-family: var(--font-display, inherit); font-size: clamp(28px, 3.2vw, 40px); line-height: 1; letter-spacing: -.04em; background: linear-gradient(90deg, var(--a1), var(--a2)); -webkit-background-clip: text; background-clip: text; color: transparent; font-variant-numeric: tabular-nums; }
   .lq-browse span { display: block; margin-top: 8px; font-size: 14.5px; }
+  @media (max-width: 1100px) { .lq-browse { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 760px) { .lq-browse { grid-template-columns: repeat(2, 1fr); } .lq-top { padding-top: 36px; } }
   .lq-out { margin-top: 22px; max-width: 860px; }
   .lq-out[hidden], .lq-idle[hidden] { display: none; }
@@ -215,6 +221,15 @@ const tracks = [
   .lq-out mark { background: none; color: var(--a1l); }
   .lq-btn { margin-top: 18px; padding: 10px 18px; border-radius: 999px; font-size: 14.5px; color: var(--color-ink); border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); cursor: pointer; }
   .lq-btn:hover { border-color: var(--a1); }
+  .lq-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lq-btn-a { color: var(--on-accent); border-color: transparent; background: linear-gradient(90deg, var(--a1), var(--a2)); font-weight: 600; }
+  .lq-btn-a:disabled { opacity: .7; cursor: progress; }
+  .lq-alt { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--color-line); }
+  .lq-alt p { font-size: 14px; color: var(--color-dim); }
+  .lq-alt .lq-btn { margin-top: 10px; }
+  .lq-aibox { margin-top: 18px; border-color: color-mix(in srgb, var(--a2) 40%, transparent); }
+  .lq-aibox .lq-k b { color: var(--a2l); }
+  .lq-src { margin-top: 6px; } .lq-src a { display: block; padding: 4px 0; font-size: 15px; color: var(--a1l); } .lq-src a:hover { text-decoration: underline; }
   .lq-none h2 { font-size: clamp(20px, 2.6vw, 26px); letter-spacing: -.02em; color: var(--color-ink); }
   .lq-none p { margin-top: 8px; color: var(--color-muted); max-width: 60ch; }
   @media (max-width: 560px) { .lq-list summary i { display: none; } .lq-best { padding: 20px 18px; } }
@@ -257,7 +272,7 @@ const tracks = [
       const hits = kind ? res.hits.filter((h) => h.k === kind) : res.hits;
       if (!hits.length) {
         note.textContent = `Checked ${docs.length.toLocaleString('en-IN')} answers in ${Math.max(1, Math.round(ms))} ms. Nothing on that yet.`;
-        out.innerHTML = `<div class="lq-none"><h2>We do not have an answer for “${esc(text)}” yet.</h2><p>Try fewer or simpler words. Or send the question to Karthik and it will be answered and added to the library.</p><a class="lq-btn inline-block" href="${esc(cfg.miss! + encodeURIComponent(text))}" target="_blank" rel="noopener">Send this question on WhatsApp</a></div>`;
+        out.innerHTML = `<div class="lq-none"><h2>We do not have an answer for “${esc(text)}” yet.</h2><p>Try fewer or simpler words. Or send the question to Karthik and it will be answered and added to the library.</p><div class="lq-acts"><button type="button" class="lq-btn lq-btn-a" data-ai>Ask the AI assistant</button><a class="lq-btn" href="${esc(cfg.miss! + encodeURIComponent(text))}" target="_blank" rel="noopener">Send this question on WhatsApp</a></div><div id="lq-ai" aria-live="polite"></div></div>`;
         return;
       }
       note.textContent = `${hits.length.toLocaleString('en-IN')} ${hits.length === 1 ? 'answer' : 'answers'} from ${docs.length.toLocaleString('en-IN')}, found in ${Math.max(1, Math.round(ms))} ms${res.loose ? '. No answer has every word, so these match some of them.' : '.'}`;
@@ -266,7 +281,8 @@ const tracks = [
       const go = (h: Doc) => `<a class="lq-go" href="${esc(h.u)}">${h.k === 'qa' ? 'See all questions on this topic' : h.k === 'term' ? 'Open the full entry' : h.k === 'course' ? 'See the course' : h.k === 'tool' ? 'Open the tool' : 'Read it'}</a>`;
       out.innerHTML = `<article class="lq-best"><div class="lq-k">${meta(best)}</div><h2>${mark(best.t, res.tokens)}</h2><p>${esc(best.a)}</p>${go(best)}</article>`
         + (rest.length ? `<p class="lq-more">More answers</p><div class="lq-list">${rest.slice(0, shown).map((h) => `<details><summary><span>${mark(h.t, res.tokens)}</span><i>${esc(labels[h.k])}</i></summary><p>${esc(h.a)}</p>${go(h)}</details>`).join('')}</div>` : '')
-        + (rest.length > shown ? `<button type="button" class="lq-btn" data-more>Show ${Math.min(12, rest.length - shown)} more</button>` : '');
+        + (rest.length > shown ? `<button type="button" class="lq-btn" data-more>Show ${Math.min(12, rest.length - shown)} more</button>` : '')
+        + `<div class="lq-alt"><p>Not what you needed?</p><button type="button" class="lq-btn lq-btn-a" data-ai>Ask the AI assistant</button><div id="lq-ai" aria-live="polite"></div></div>`;
     };
     let timer = 0;
     q.addEventListener('input', () => { shown = 12; kind = ''; clearTimeout(timer); timer = window.setTimeout(run, 90); });
@@ -274,7 +290,29 @@ const tracks = [
     $('lq').addEventListener('submit', (e) => { e.preventDefault(); run(); q.blur(); });
     clear.addEventListener('click', () => { q.value = ''; run(); q.focus(); });
     kindBtns.forEach((b) => b.addEventListener('click', () => { kind = b.dataset.kind!; shown = 12; run(); }));
-    out.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-more]')) { shown += 12; run(); } });
+    // The AI answer is only asked for on a click, because each one costs money.
+    const askAi = async (btn: HTMLButtonElement) => {
+      const box = document.getElementById('lq-ai'); if (!box) return;
+      const text = q.value.trim(); btn.disabled = true; btn.textContent = 'Reading the library…';
+      try {
+        const r = await fetch('/api/library/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text }) });
+        const d = await r.json();
+        if (!r.ok || !d.answer) throw new Error(d.error || 'failed');
+        const paras = esc(d.answer).split(/\n{2,}/).map((p) => `<p>${p}</p>`).join('');
+        const src = (d.sources || []).map((x: { t: string; u: string }) => `<li><a href="${esc(x.u)}">${esc(x.t)}</a></li>`).join('');
+        box.innerHTML = `<article class="lq-best lq-aibox"><div class="lq-k"><b>AI answer</b><span>${d.grounded ? 'Written from the library entries below' : 'General knowledge. The library does not cover this yet, so check it before you rely on it'}</span></div>${paras}${src ? `<p class="lq-more">From the library</p><ul class="lq-src">${src}</ul>` : ''}</article>`;
+        btn.remove();
+      } catch (err) {
+        const m = (err as Error).message;
+        box.innerHTML = `<p class="lq-n">${m === 'limit' ? 'That is the limit of AI answers for now. Please try again in an hour.' : m === 'off' ? 'The AI assistant is not switched on yet.' : 'The AI assistant could not answer just now. Please try again.'}</p>`;
+        btn.disabled = false; btn.textContent = 'Ask the AI assistant';
+      }
+    };
+    out.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest('[data-more]')) { shown += 12; run(); }
+      const ai = t.closest<HTMLButtonElement>('[data-ai]'); if (ai) askAi(ai);
+    });
     document.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ask]');
       if (b) { q.value = b.dataset.ask!; shown = 12; kind = ''; run(); window.scrollTo({ top: 0, behavior: 'smooth' }); }

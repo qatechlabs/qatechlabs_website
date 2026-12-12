@@ -14,7 +14,7 @@ const jsonLd = [
 ];
 ---
 <Base title={`${set.title} interview questions`} seoTitle={`${set.count} ${set.title} interview questions and answers | QA Tech Labs`} description={`${set.count} ${set.title} interview questions with short model answers, grouped into ${set.days.length} topics.`} jsonLd={jsonLd}>
-  <article class="container-x max-w-3xl py-14 text-ink">
+  <article class="container-x py-14 text-ink"><div class="max-w-3xl">
     <a href="/library/questions" class="text-sm text-dim hover:text-ink">← All interview questions</a>
     <h1 class="mt-6 text-3xl font-bold tracking-tight sm:text-5xl">{set.title} interview questions</h1>
     <p class="mt-4 text-lg text-muted">{set.count} questions with model answers, in {set.days.length} topics. Open a topic to read its questions.</p>
@@ -32,7 +32,7 @@ const jsonLd = [
       <a href={`/courses/${set.course}`} class="text-lab-300 hover:underline">The live course behind these questions</a>
       <a href="/library" class="text-dim hover:text-ink">Search every answer</a>
     </div>
-  </article>
+  </div></article>
 </Base>
 <style>
   .qd summary { display: flex; align-items: baseline; gap: 14px; padding: 15px 0; cursor: pointer; list-style: none; font-size: 18px; font-weight: 600; color: var(--color-ink); }

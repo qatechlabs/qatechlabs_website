@@ -5,11 +5,12 @@
 import { getCollection } from 'astro:content';
 import { glossary, slugOf } from '../data/glossary';
 import type { QA } from '../data/interview/types';
+import { qaTools } from '../data/qa-tools';
 
 const files = import.meta.glob<{ interview: Record<string, QA[]> }>('../data/interview/*.ts', { eager: true });
 
-export type Kind = 'term' | 'qa' | 'guide' | 'post' | 'course' | 'tool';
-export const kindLabel: Record<Kind, string> = { term: 'Definition', qa: 'Interview answer', guide: 'Guide', post: 'Article', course: 'Course', tool: 'Tool' };
+export type Kind = 'lesson' | 'term' | 'qa' | 'guide' | 'post' | 'app' | 'course' | 'tool';
+export const kindLabel: Record<Kind, string> = { lesson: 'Lesson', app: 'Testing tool', term: 'Definition', qa: 'Interview answer', guide: 'Guide', post: 'Article', course: 'Course', tool: 'Tool' };
 /** k kind, t title, a answer, u url, s subject, x extra words that should also find it. */
 export interface Entry { k: Kind; t: string; a: string; u: string; s: string; x?: string }
 
@@ -46,6 +47,12 @@ export async function buildKnowledge(): Promise<Entry[]> {
     out.push({ k: 'qa', t: qa.q, a: qa.a, u: `/library/questions/${set.course}#${qa.id}`, s: set.title, x: d.day });
   }
 
+  for (const l of await getCollection('lessons')) {
+    // A lesson is found by its title, its summary and its section headings.
+    const heads = [...(l.body ?? '').matchAll(/^##\s+(.+)$/gm)].map((m) => m[1]).join(' ');
+    out.push({ k: 'lesson', t: l.data.title, a: l.data.description, u: `/library/lessons/${l.id}`, s: l.data.track, x: `${heads} lesson tutorial` });
+  }
+  for (const [name, cat, what, , cost] of qaTools) out.push({ k: 'app', t: name, a: what, u: `/library/testing-tools#${slugOf(name)}`, s: cat, x: `tool ${cost === 'open' ? 'open source free' : cost}` });
   for (const r of await getCollection('resources')) out.push({ k: 'guide', t: r.data.title, a: r.data.description, u: `/resources/${r.id}`, s: r.data.topic, x: `${r.data.type} ${r.data.access === 'free' ? 'free download pdf' : 'premium'} ${r.data.contents.join(' ')}` });
   for (const p of await getCollection('blog', ({ data }) => !data.draft)) out.push({ k: 'post', t: p.data.title, a: p.data.description, u: `/blog/${p.id}`, s: p.data.topic });
   for (const c of await getCollection('courses')) out.push({ k: 'course', t: c.data.title, a: c.data.summary, u: `/courses/${c.id}`, s: c.data.level, x: `${c.data.tools.join(' ')} ${c.data.modules.map((m) => m.title).join(' ')} live training class` });

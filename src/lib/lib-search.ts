@@ -18,7 +18,7 @@ export function tokens(query: string): string[] {
   return [...new Set((kept.length ? kept : all).map((w) => stem(w)))];
 }
 
-const KIND: Record<string, number> = { term: 7, guide: 3, qa: 2, post: 2, course: 1, tool: 1 };
+const KIND: Record<string, number> = { lesson: 8, term: 7, app: 3, guide: 3, qa: 2, post: 2, course: 1, tool: 1 };
 
 export function search(docs: Doc[], query: string): { hits: Doc[]; tokens: string[]; loose: boolean } {
   const toks = tokens(query);

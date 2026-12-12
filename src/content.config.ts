@@ -61,4 +61,16 @@ const resources = defineCollection({
   }),
 });
 
-export const collections = { courses, blog, resources };
+const lessons = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/lessons' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    /** Library track tag: Manual, Automation, Selenium, API, Database, Performance, AI for QA, Career. */
+    track: z.string(),
+    order: z.number().default(99),
+    minutes: z.number().default(5),
+  }),
+});
+
+export const collections = { courses, blog, resources, lessons };

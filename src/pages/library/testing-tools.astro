@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import TabWin from '../../components/TabWin.astro';
+import { qaTools, toolCategories } from '../../data/qa-tools';
+import { slugOf } from '../../data/glossary';
+import { breadcrumbs } from '../../lib/seo';
+
+const cost = { open: 'Open source', free: 'Free plan', paid: 'Paid' } as const;
+const jsonLd = [
+  { '@type': 'ItemList', name: 'Software testing tools directory', numberOfItems: qaTools.length, itemListElement: qaTools.map(([name, , , url], i) => ({ '@type': 'ListItem', position: i + 1, name, url })) },
+  breadcrumbs([['Library', '/library'], ['Testing tools', '/library/testing-tools']]),
+];
+---
+<Base title="Testing Tools Directory" seoTitle={`${qaTools.length} software testing tools, explained in one line each | QA Tech Labs`} description={`A directory of ${qaTools.length} testing tools for web, mobile, API, performance, security, CI and AI, each explained in one plain sentence with a link to its official site.`} jsonLd={jsonLd}>
+  <section class="container-x py-14 text-ink">
+    <a href="/library" class="text-sm text-dim hover:text-ink">← Search the library</a>
+    <div class="mt-6"><SectionHeading level={1} dark eyebrow={`${qaTools.length} tools`} title="Testing tools directory" subtitle="What each tool is for, in one sentence, with a link to its official site. Pick a category." /></div>
+    <div class="tw mt-10" data-tw>
+      <div class="tw-tabs" role="tablist" aria-label="Tool categories" hidden>
+        {toolCategories.map((c) => <button type="button" role="tab">{c}</button>)}
+      </div>
+      <div class="tw-body">
+        {toolCategories.map((c) => (
+          <section class="tw-pan" role="tabpanel">
+            <h2 class="text-xl font-bold">{c}</h2>
+            <ul class="td mt-3">
+              {qaTools.filter((t) => t[1] === c).map(([name, , what, url, k]) => (
+                <li id={slugOf(name)} class="scroll-mt-44">
+                  <a href={url} target="_blank" rel="noopener nofollow"><b>{name}</b><span>{what}</span><i>{cost[k]}</i></a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+  <TabWin />
+</Base>
+<style>
+  .td { border-top: 1px solid var(--color-line); }
+  .td a { display: grid; grid-template-columns: 200px 1fr auto; gap: 6px 22px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--color-line); }
+  .td b { font-size: 17px; font-weight: 600; color: var(--color-ink); }
+  .td span { color: var(--color-muted-strong); line-height: 1.55; }
+  .td i { font-style: normal; font-size: 13px; color: var(--color-dim); }
+  .td a:hover b { color: var(--a1l); }
+  .td li:target b { color: var(--a1l); }
+  @media (max-width: 700px) { .td a { grid-template-columns: 1fr auto; } .td span { grid-column: 1 / -1; grid-row: 2; } }
+</style>
+<script>
+  // A link from search names one tool: switch to its category.
+  const go = () => { const el = location.hash ? document.getElementById(location.hash.slice(1)) : null; const pan = el?.closest('.tw-pan'); if (!pan) return; const i = [...pan.parentElement!.children].indexOf(pan); (document.querySelectorAll<HTMLElement>('.tw-tabs [role="tab"]')[i])?.click(); setTimeout(() => el!.scrollIntoView({ block: 'center' }), 80); };
+  addEventListener('load', go); addEventListener('hashchange', go);
+</script>
