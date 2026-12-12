@@ -68,6 +68,8 @@ npm install @anthropic-ai/sdk @huggingface/transformers
 npm install -D tsx typescript @types/node
 ```
 
+Newer npm versions print warnings about blocked install scripts here. The install still worked, and you can ignore them.
+
 Two of them do the real work. `@anthropic-ai/sdk` talks to Claude. `@huggingface/transformers` runs the embedding model on your machine. `tsx` lets us run TypeScript files directly, without a build step.
 
 Add a `tsconfig.json` so your editor understands the project. If you use git, also put `node_modules` and `index.json` in `.gitignore`.
@@ -423,6 +425,8 @@ export ANTHROPIC_API_KEY="paste-your-key-here"
 # Windows PowerShell
 $env:ANTHROPIC_API_KEY="paste-your-key-here"
 ```
+
+The key set this way lasts only until you close that terminal window. Set it again in a new window, or add the `export` line to `~/.zshrc` on a Mac so every new terminal has it.
 
 Treat the key like a password. Never put it in a source file and never commit it. Anyone who has it can spend your money.
 

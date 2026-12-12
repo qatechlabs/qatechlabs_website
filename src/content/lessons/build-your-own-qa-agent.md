@@ -71,6 +71,8 @@ npm install @anthropic-ai/sdk
 npm install -D tsx typescript @types/node
 ```
 
+Newer npm versions print warnings about blocked install scripts here. The install still worked, and you can ignore them.
+
 **`tsconfig.json`**
 
 ```json
@@ -736,6 +738,8 @@ export ANTHROPIC_API_KEY="paste-your-key-here"
 # Windows PowerShell
 $env:ANTHROPIC_API_KEY="paste-your-key-here"
 ```
+
+The key set this way lasts only until you close that terminal window. Set it again in a new window, or add the `export` line to `~/.zshrc` on a Mac so every new terminal has it.
 
 Never put the key in a file you commit.
 
