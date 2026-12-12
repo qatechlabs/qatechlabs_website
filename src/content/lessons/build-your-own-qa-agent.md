@@ -760,12 +760,15 @@ if (!projectFolder || !task) {
 
 const terminal = createInterface({ input: process.stdin, output: process.stdout });
 
+const root = path.resolve(projectFolder);
+
 const result = await runAgent({
   client: new Anthropic(), // reads your sign-in or ANTHROPIC_API_KEY
   task,
   context: {
-    root: path.resolve(projectFolder),
-    notesFile: 'agent-notes.md',
+    root,
+    // One notes file per project, so a note about one project never reaches another.
+    notesFile: `agent-notes-${path.basename(root)}.md`,
     approve: async (question) => {
       const reply = await terminal.question(`\n${question}\nAllow? (y/n) `);
       return reply.trim().toLowerCase() === 'y';
@@ -788,7 +791,7 @@ npm run agent -- sample-app-work "The tests in this project are failing. Find ou
 
 On Windows PowerShell use `Copy-Item -Recurse sample-app sample-app-work` for the first line.
 
-What you should see: a pause while the agent works, then a question in your terminal asking to change `cart.js`, with the reason. Type `y`. A little later the report appears, followed by a line such as `[done, 6 turns, 14000 tokens]`. Your numbers will differ. The model decides its own path, so two runs are rarely identical.
+What you should see: a pause while the agent works, then a question in your terminal asking to change `cart.js`, with the reason. Type `y`. A little later the report appears, followed by a line such as `[done, 6 turns, 18061 tokens]`. That is from one of our own runs, and your numbers will differ. The model decides its own path, so two runs are rarely identical.
 
 Then check its work yourself:
 
@@ -824,7 +827,7 @@ Things to look for:
 
 Each run starts from zero. The agent does not remember that this project uses `npm test`, or that it wasted three turns on something yesterday.
 
-The simplest memory that works is already in the code you wrote. The `save_note` tool appends a line to `agent-notes.md`, and `runAgent` reads that file at the start and adds it to the system prompt. Run the agent twice on the same project and open the file to see what it chose to keep.
+The simplest memory that works is already in the code you wrote. The `save_note` tool appends a line to a notes file, and `runAgent` reads that file at the start and adds it to the system prompt. `main.ts` names that file after the project, for example `agent-notes-sample-app-work.md`, so a note about one project is never shown to the agent while it works on another. Run the agent twice on the same project and open the file to see what it chose to keep.
 
 Three rules keep memory useful:
 
