@@ -5,19 +5,14 @@
  */
 import { formatPrice, site, upfrontAmount, balanceAmount } from '../config/site';
 import AgreementTerms from './AgreementTerms.astro';
+import { agreementTicks } from '../lib/agreement-copy';
 interface Props {
   kind?: 'course' | 'resource' | 'pro' | 'masking'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[];
   batch?: { title: string; starts: string; time?: string; schedule: string; duration: string }; course?: { duration: string; sessions: number; hours: number };
 }
 const { kind = 'course', id, title, shortTitle, price, plans = [], batch, course } = Astro.props;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-const agreeTicks = [
-  ['payment', `I will pay the 40% balance (if I pay in two parts) within ${site.payments.instalment.balanceDays} days after the regular sessions start. Access is paused if it is late.`],
-  ['refund', 'I can get a full refund only if I ask in writing before the third live session. After that there is no refund for personal reasons, except the cases in term 3.'],
-  ['makeup', 'The trainer is a working professional. A session may sometimes be postponed with notice and made up within the limits in term 5; that is not a reason for a refund.'],
-  ['recordings', 'Recordings, materials and my login are for me only. Sharing them ends my access without a refund.'],
-  ['declaration', 'I have read the syllabus and this agreement, was offered a free demo class, and accept it freely.'],
-];
+const agreeTicks = agreementTicks(site.payments.instalment.balanceDays);
 const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : kind === 'pro' || kind === 'masking' ? '/contact?intent=tool' : `/contact?resource=${encodeURIComponent(shortTitle)}`;
 const inst = site.payments.instalment;
 const radio = 'flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface-2 p-3 has-[:checked]:border-lab-500 has-[:checked]:bg-lab-500/10';
