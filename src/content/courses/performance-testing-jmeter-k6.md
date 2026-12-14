@@ -1,6 +1,7 @@
 ---
 title: "Performance Testing with JMeter and k6"
 shortTitle: "Performance Testing (JMeter, k6)"
+seoTitle: "Performance Testing Course Online: JMeter and k6"
 summary: "Plan, script, run and analyse load tests. JMeter for the tool most companies use, k6 for code-first performance testing in CI, plus the metrics and monitoring you need to find real bottlenecks."
 level: "Intermediate"
 duration: "5 weeks, live"

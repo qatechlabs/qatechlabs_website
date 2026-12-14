@@ -1,6 +1,7 @@
 ---
 title: "SQL and Database Testing for QA"
 shortTitle: "SQL and Database Testing"
+seoTitle: "SQL for Testers: Database Testing Course Online"
 summary: "Learn the SQL every QA interview asks for, from SELECT to JOINs and the classic interview queries, then use it to verify what the UI and APIs save in the database."
 level: "Beginner"
 duration: "3 weeks, live"

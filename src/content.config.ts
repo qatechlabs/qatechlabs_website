@@ -6,6 +6,8 @@ const courses = defineCollection({
   schema: z.object({
     title: z.string(),
     shortTitle: z.string(),
+    /** Search title (what people type into Google), without the " | QA Tech Labs" suffix. */
+    seoTitle: z.string().optional(),
     summary: z.string(),
     level: z.enum(['Beginner', 'Intermediate', 'Advanced', 'All levels']),
     duration: z.string(),

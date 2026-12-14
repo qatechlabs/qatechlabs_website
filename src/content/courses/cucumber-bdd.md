@@ -1,6 +1,7 @@
 ---
 title: "Cucumber BDD Automation"
 shortTitle: "Cucumber BDD"
+seoTitle: "Cucumber BDD Course with Selenium Java (Live Online)"
 summary: "Write living specifications in Gherkin and automate them with Cucumber, Java and Selenium, the way BDD teams actually work."
 level: "Intermediate"
 duration: "6 weeks, live"

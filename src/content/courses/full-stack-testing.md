@@ -1,6 +1,7 @@
 ---
 title: "Full Stack Testing: Manual to Playwright, API, SQL, Performance and AI"
 shortTitle: "Full Stack Testing (Job-ready SDET)"
+seoTitle: "Full Stack Testing Course: Manual to Playwright SDET"
 summary: "One 20-week program that takes you from zero to a job-ready full stack tester: manual testing, SQL, Postman, TypeScript, Playwright UI and API automation, performance testing with k6, CI/CD with Docker and Jenkins, AI agents and MCP, a capstone project and SDET interview prep."
 level: "All levels"
 duration: "20 weeks (4.5 months), live"

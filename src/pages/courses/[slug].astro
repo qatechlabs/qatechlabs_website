@@ -72,7 +72,7 @@ const cols = totalWeeks <= 12 ? totalWeeks : Math.ceil(totalWeeks / 2);
 const included = [`${d.duration}, ${d.schedule}`, `${d.sessions} live sessions, ${d.hours} hours of teaching`, 'Every session recorded, with lifetime access', 'Weekly code review by the trainer', 'Mock interview included', 'Downloadable syllabus and certificate of completion'];
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title={d.shortTitle} seoTitle={`${d.shortTitle} Course | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
+<Base title={d.shortTitle} seoTitle={`${d.seoTitle ?? `${d.shortTitle} Course`} | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
   <div class="container-x cp grid gap-10 py-10 lg:grid-cols-3" data-course-name={d.shortTitle}>
     <div class="min-w-0 lg:col-span-2">
       <a href="/courses" class="text-sm text-muted hover:text-ink">← All courses</a>

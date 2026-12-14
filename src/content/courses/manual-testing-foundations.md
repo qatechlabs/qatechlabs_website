@@ -1,6 +1,7 @@
 ---
 title: "Manual Testing Foundations: Think Like a Tester"
 shortTitle: "Manual Testing"
+seoTitle: "Manual Testing Course Online for Beginners (Live)"
 summary: "The complete grounding every QA needs: SDLC, test design, bug reporting, Agile ceremonies and the soft skills that get you taken seriously in a sprint team."
 level: "Beginner"
 duration: "6 weeks, live"

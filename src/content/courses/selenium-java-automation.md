@@ -1,6 +1,7 @@
 ---
 title: "Automation Testing: Selenium + TestNG + POM + Maven + Jenkins"
 shortTitle: "Selenium with Java"
+seoTitle: "Selenium with Java Course Online (Live Training)"
 summary: "Learn Java for testers and build a Selenium WebDriver framework from scratch with TestNG, the Page Object Model, Maven and a Jenkins CI pipeline."
 level: "Beginner"
 duration: "10 weeks, live"

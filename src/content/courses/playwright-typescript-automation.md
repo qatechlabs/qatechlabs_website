@@ -1,6 +1,7 @@
 ---
 title: "Automation Testing: Playwright + TypeScript (AI Enabled) + Rest API"
 shortTitle: "Playwright + TypeScript (AI) + Rest API"
+seoTitle: "Playwright with TypeScript Course Online (Live, AI)"
 summary: "Our flagship course. Start from zero TypeScript and finish with a production-grade Playwright framework covering UI and REST API tests, AI-assisted test creation with agents and MCP servers, a CI pipeline and a real application you built and tested yourself."
 level: "All levels"
 duration: "12 weeks, live"
