@@ -8,6 +8,9 @@ import vercel from '@astrojs/vercel';
 // Premium files (served only after payment by /api/download).
 const privateDir = './private/resources';
 const premiumFiles = existsSync(privateDir) ? readdirSync(privateDir).map((f) => `${privateDir}/${f}`) : [];
+// The trainer's signature for certificates. Kept out of this public repo, like the premium files.
+const signatureFile = './private/certificate/signature.png';
+if (existsSync(signatureFile)) premiumFiles.push(signatureFile);
 
 export default defineConfig({
   site: 'https://www.qatechlabs.com',
