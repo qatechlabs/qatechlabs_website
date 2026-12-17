@@ -1,6 +1,7 @@
 ---
 title: "SDET Interview Bootcamp"
 shortTitle: "SDET Interview Bootcamp"
+seoTitle: "SDET Interview Preparation Course (Live Bootcamp)"
 summary: "Three weeks of pure interview preparation for SDET and automation roles: coding rounds, language and tool rounds, API, framework design, test strategy, behavioural questions and full mock interviews with feedback."
 level: "Intermediate"
 duration: "3 weeks, live"

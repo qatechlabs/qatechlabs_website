@@ -21,6 +21,10 @@ const course: Record<string, [string, string]> = {
   Cypress: ['Playwright + TypeScript', '/courses/playwright-typescript-automation'], ISTQB: ['Manual Testing Foundations', '/courses/manual-testing-foundations'], Security: ['Full Stack Testing', '/courses/full-stack-testing'],
 };
 const c = course[g.subject];
+// Short definitions with no interview questions are thin pages: Google tends to leave a new
+// site's thin pages out ("Crawled, currently not indexed") and to trust the rest of it less.
+// Keep them for visitors and site search, but out of Google until they have more to say.
+const thin = asked.length === 0 && g.answer.split(/\s+/).length < 45;
 const plain = g.term.replace(/\s*\(.*?\)/g, '');
 const title = `What is ${/^[A-Z]{2,}|^[a-z]/.test(plain) || / and | vs /.test(plain) ? plain : plain[0].toLowerCase() + plain.slice(1)}?`;
 const jsonLd = [
@@ -29,7 +33,7 @@ const jsonLd = [
   breadcrumbs([['Library', '/library'], ['Glossary', '/library/glossary'], [g.term, `/library/glossary/${g.slug}`]]),
 ];
 ---
-<Base title={g.term} seoTitle={`${title} Meaning in software testing | QA Tech Labs`} description={g.answer.length > 158 ? `${g.answer.slice(0, 155)}…` : g.answer} jsonLd={jsonLd}>
+<Base title={g.term} seoTitle={`${title} Meaning in software testing | QA Tech Labs`} description={g.answer.length > 158 ? `${g.answer.slice(0, 155)}…` : g.answer} jsonLd={jsonLd} hideFromSearch={thin}>
   <article class="container-x py-14 text-ink"><div class="max-w-3xl">
     <a href="/library/glossary" class="text-sm text-dim hover:text-ink">← Glossary</a>
     <p class="mt-6 text-sm text-lab-300">{g.subject}</p>

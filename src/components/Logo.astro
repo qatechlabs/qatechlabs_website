@@ -4,6 +4,7 @@
  * the A: Question to Answer, learner to engineer. The ribbon is the first two letters of the name,
  * and "TechLabs" follows on the same baseline, so the name is never written twice.
  * 11 Dec 2026, late: the owner found it read as "OA", so the ribbon now starts inside the hole of the Q and cuts out through the ring.
+ * 15 Dec 2026: small ™ after the name. Trademark application no. 8183616 (class 41) is pending, so never use ® until it is registered.
  * Colours (chosen by the owner, 11 Dec 2026): Aurora, soft green flowing into violet, on pure black. Kept muted on purpose: bright accents strain the eyes.
  */
 interface Props { class?: string; size?: number; wordmark?: boolean; light?: boolean; bare?: boolean }
@@ -30,12 +31,14 @@ const h = Math.round(size * 0.78), w = Math.round(h * 1040 / 600);
 <path d="M438 424L628 96C650 54 680 38 708 38C742 38 768 56 786 92L884 288C856 214 812 152 764 150C738 150 718 176 704 208L578 444Z" fill={`url(#${id}l)`}/>
 <path d="M286 350C340 380 410 398 470 388C500 382 530 374 560 362C640 330 720 322 800 336C870 350 920 384 950 432C920 430 860 436 800 440C792 434 786 432 776 432L604 432C576 476 552 516 528 540C500 562 458 562 424 550C366 514 312 440 286 350Z" fill={`url(#${id}s)`}/>
   </svg>
-  {wordmark && <span class="qtl-tl" aria-hidden="true"><b>Tech</b><i>Labs</i></span>}
+  {wordmark && <span class="qtl-tl" aria-hidden="true"><b>Tech</b><i>Labs</i><sup>™</sup></span>}
 </Tag>
 <style>
   .qtl-logo { display: inline-flex; flex: none; align-items: baseline; white-space: nowrap; line-height: 1; color: var(--color-ink); font-family: var(--font-sans); letter-spacing: -.045em; }
   .qtl-logo svg { display: block; flex: none; }
-  .qtl-tl { margin-left: .07em; }
+  .qtl-tl { position: relative; margin-left: .07em; }
   .qtl-tl b { font-weight: 800; }
   .qtl-tl i { font-style: normal; font-weight: 400; }
+  /* Out of the flow, so the mark never changes the header spacing. */
+  .qtl-tl sup { position: absolute; left: 100%; top: .05em; margin-left: .18em; font-size: max(.34em, 8px); line-height: 1; font-weight: 500; letter-spacing: 0; color: var(--color-muted-strong); }
 </style>

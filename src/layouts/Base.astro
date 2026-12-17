@@ -25,11 +25,16 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Keep this page out of Google (payment pages, 404). */
   noindex?: boolean;
+  /** Keep this page out of Google and the sitemap, but leave the normal page chrome (thin glossary terms). */
+  hideFromSearch?: boolean;
 }
-const { title, description = site.description, type = 'website', seoTitle, jsonLd, noindex = false } = Astro.props;
+const { title, description = site.description, type = 'website', seoTitle, jsonLd, noindex = false, hideFromSearch = false } = Astro.props;
+const robotsNoindex = noindex || hideFromSearch;
 const fullTitle = seoTitle ?? (title === site.name ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`);
 // One canonical form for every URL: https://www.qatechlabs.com/path (no trailing slash, matches vercel.json).
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+// Record noindex pages during the build so the sitemap leaves them out (see astro.config.mjs).
+if (robotsNoindex) ((globalThis as any).__qtlNoindex ??= new Set<string>()).add(path);
 const canonical = new URL(path, site.url).href;
 const ogImage = new URL('/og.png', site.url).href;
 const orgId = `${site.url}/#organization`;
@@ -60,7 +65,7 @@ const graph = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="robots" content={robotsNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
     <meta name="author" content={site.founder} />
     <meta name="theme-color" content="var(--on-accent)" />
@@ -90,7 +95,17 @@ const graph = [
     )}
     {site.analytics === 'vercel' && import.meta.env.PROD && (
       <>
-        <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+        <script is:inline>
+          window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+          // Leave Karthik's own visits out of the visitor numbers. Open any page once with
+          // ?notrack=1 on each phone/laptop he uses (?notrack=0 undoes it on that browser).
+          try {
+            var nt = new URLSearchParams(location.search).get('notrack');
+            if (nt === '1') localStorage.setItem('qtl-notrack', '1');
+            if (nt === '0') localStorage.removeItem('qtl-notrack');
+            if (localStorage.getItem('qtl-notrack') === '1') window.va('beforeSend', function () { return null; });
+          } catch (e) {}
+        </script>
         <script is:inline defer src="/_vercel/insights/script.js"></script>
       </>
     )}

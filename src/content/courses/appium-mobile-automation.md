@@ -1,6 +1,7 @@
 ---
 title: "Mobile Automation with Appium and Java"
 shortTitle: "Mobile Automation (Appium)"
+seoTitle: "Appium Mobile Automation Testing Course Online (Live)"
 summary: "Automate Android and iOS apps with Appium 2, Java and TestNG: gestures, hybrid apps, a Page Object framework for mobile, parallel devices, cloud device farms and CI."
 level: "Intermediate"
 duration: "8 weeks, live"

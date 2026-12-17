@@ -1,6 +1,7 @@
 ---
 title: "API Testing Manual with Postman"
 shortTitle: "API Testing (Postman)"
+seoTitle: "API Testing Course with Postman (Live Online)"
 summary: "Understand HTTP and REST APIs from first principles and test them by hand with Postman: collections, environments, scripts, assertions and Newman runs."
 level: "Beginner"
 duration: "4 weeks, live"

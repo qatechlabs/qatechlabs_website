@@ -60,14 +60,14 @@ export async function sendOtpWhatsApp(phone: string, code: string) {
   if (!res.ok) throw new Error(`WhatsApp OTP failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 300)}`);
 }
 
-/** Sends an email through Resend. Used for the OTP and for the student's copy of the acceptance. */
-export async function sendEmail(to: string, subject: string, text: string) {
+/** Sends an email through Resend. Used for the OTP, the student's copy and the owner's proof copy of the acceptance. */
+export async function sendEmail(to: string, subject: string, text: string, replyTo = 'support@qatechlabs.com') {
   const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL');
   if (!key || !from) throw new Error('email_not_configured');
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
-    body: JSON.stringify({ from, to: [to], subject, text, reply_to: 'support@qatechlabs.com' }),
+    body: JSON.stringify({ from, to: [to], subject, text, reply_to: replyTo }),
     signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`Email failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 300)}`);

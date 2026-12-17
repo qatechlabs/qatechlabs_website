@@ -22,9 +22,9 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
     <div class="h3-copy">
       {next ? <a href="/batches" class="eyebrow h3-in" style="--d:0" data-starts={next.starts}>Next free demo class: {day(next.starts)}</a> : <span class="eyebrow h3-in" style="--d:0">Live QA and SDET training</span>}
       <h1 class="h3-title" aria-label="Build a real test framework. Explain it in any interview.">
-        {['Build', 'a', 'real', 'test', 'framework.', 'Explain', 'it', 'in', 'any', 'interview.'].map((w, i) => <span class="h3-w" aria-hidden="true"><span style={`--d:${i + 1}`}>{w}</span></span>)}
+        {['Build', 'a', 'real', 'test', 'framework.', 'Explain', 'it', 'in', 'any', 'interview.'].map((w, i) => <><span class="h3-w" aria-hidden="true"><span style={`--d:${i + 1}`}>{w}</span></span>{' '}</>)}
       </h1>
-      <p class="h3-sub h3-in" style="--d:11">Live classes take you from manual testing to Playwright automation and AI agents. You write every line yourself, on your own GitHub, so you can defend your work when an interviewer asks.</p>
+      <p class="h3-sub h3-in" style="--d:11">Live online software testing courses that take you from manual testing to Playwright automation, API testing and AI agents. You write every line yourself, on your own GitHub, so you can defend your work when an interviewer asks.</p>
       <div class="h3-in h3-btns" style="--d:12">
         <a href="/courses" class="btn-primary">Explore live courses</a>
         <a href={whatsappLink(site.demoMessage)} target="_blank" rel="noopener" class="btn-ghost">Book a free demo class</a>
@@ -53,7 +53,7 @@ const checks = ['signs in with a valid user', 'adds an item to the cart', 'appli
   .h3-grid { position: relative; z-index: 1; }
   .h3-copy { display: grid; justify-items: start; max-width: min(44%, 580px); opacity: calc(1 - var(--sc, 0) * 1.4); }
   .h3-title { margin-top: 22px; font-family: var(--font-display); font-weight: 700 !important; font-size: clamp(2.3rem, 4.3vw, 4.3rem); line-height: 1; letter-spacing: -.045em; color: var(--color-ink); }
-  .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .16em .22em .16em 0; margin: -.12em 0 -.12em 0; }
+  .h3-w { display: inline-block; overflow: hidden; vertical-align: top; padding: .16em 0 .16em 0; margin: -.12em 0 -.12em 0; }
   .h3-w > span { display: inline-block; transform: translateY(110%) rotate(5deg); transform-origin: 0 100%; animation: h3-rise .95s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }
   @keyframes h3-rise { to { transform: none; } }
   .h3-in { opacity: 0; transform: translateY(18px); animation: h3-in .8s cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(var(--d) * 70ms + 120ms); }

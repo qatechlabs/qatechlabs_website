@@ -1,6 +1,7 @@
 ---
 title: "AI for Testers: Playwright MCP, AI Agents and Skills"
 shortTitle: "AI for Testers (MCP, Agents)"
+seoTitle: "AI for Software Testers Course: MCP, Agents, Prompts"
 summary: "A short, hands-on course for working testers: use LLMs for test design, build an app with an AI coding agent, drive the browser with Playwright MCP, create your own QA agent and skills, and learn how to test AI features."
 level: "Intermediate"
 duration: "4 weeks, live"

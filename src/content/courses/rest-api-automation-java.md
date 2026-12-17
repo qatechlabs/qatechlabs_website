@@ -1,6 +1,7 @@
 ---
 title: "API Testing: RestAPI Automation with Selenium + Java + TestNG"
 shortTitle: "RestAPI Automation (Java)"
+seoTitle: "Rest Assured API Automation Course with Java (Live)"
 summary: "Automate REST API tests in Java with Rest Assured and TestNG, and plug them into the same Java framework you use for Selenium UI tests."
 level: "Intermediate"
 duration: "6 weeks, live"
