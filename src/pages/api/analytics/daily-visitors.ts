@@ -104,7 +104,7 @@ async function sendWeeklyEmail(w: Week) {
   const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
   if (!key || !from || !to) return false;
   const pdf = Buffer.from(await weeklyPdf(w, pdfFonts())).toString('base64');
-  const body = `Weekly website visitors, ${w.range}\n\nVisitors: ${w.visitors}, ${change(w.visitors, w.prevVisitors)}\nPage views: ${w.pageviews}, ${change(w.pageviews, w.prevPageviews)}\n\nThe full report is attached as a PDF.`;
+  const body = `Weekly website visitors, ${w.range}\n\nVisitors: ${w.visitors}, ${change(w.visitors, w.prevVisitors)}\nPage views: ${w.pageviews}, ${change(w.pageviews, w.prevPageviews)}\n\nVisitors counts each person once a day, however often they return that day. The full report is attached as a PDF.`;
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },

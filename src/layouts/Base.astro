@@ -104,6 +104,15 @@ const graph = [
             if (nt === '1') localStorage.setItem('qtl-notrack', '1');
             if (nt === '0') localStorage.removeItem('qtl-notrack');
             if (localStorage.getItem('qtl-notrack') === '1') window.va('beforeSend', function () { return null; });
+            // Tell him it worked, so he is not left guessing whether this device is switched off.
+            if (nt === '1' || nt === '0') addEventListener('DOMContentLoaded', function () {
+              var n = document.createElement('div');
+              n.setAttribute('role', 'status');
+              n.textContent = nt === '1' ? 'Done. Visits from this browser are no longer counted in your visitor reports.' : 'Visits from this browser are counted again.';
+              n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;max-width:90vw;padding:12px 18px;border-radius:10px;background:#111;color:#fff;border:1px solid #3cc596;font:14px/1.4 system-ui,sans-serif;text-align:center';
+              document.body.appendChild(n);
+              setTimeout(function () { n.remove(); }, 8000);
+            });
           } catch (e) {}
         </script>
         <script is:inline defer src="/_vercel/insights/script.js"></script>

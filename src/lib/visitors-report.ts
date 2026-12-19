@@ -29,7 +29,7 @@ export function whatsappParams(r: Report) {
     r.day,
     `${r.visitors} ${arrow(r.visitors, r.prevVisitors)} ${compare(r.visitors, r.prevVisitors)}`,
     `${r.pageviews} ${arrow(r.pageviews, r.prevPageviews)} ${compare(r.pageviews, r.prevPageviews)}`,
-    `${spark(r.days.map((d) => d.visitors))} ${r.days.map((d) => `${d.label} ${d.visitors}`).join(', ')}. ${r.weekVisitors} different visitors in the week`,
+    `${spark(r.days.map((d) => d.visitors))} ${r.days.map((d) => `${d.label} ${d.visitors}`).join(', ')}. ${r.weekVisitors} in the week, each person counted once a day`,
     r.pages,
     `${r.countries}. Sites: ${r.sources}`,
   ];
@@ -51,14 +51,16 @@ export function emailHtml(r: Report) {
   return `<div style="max-width:560px;margin:0 auto;font:15px Arial,sans-serif;color:#111">
 <h1 style="font:700 20px Arial,sans-serif;margin:0 0 4px">Website visitors, ${esc(r.day)}</h1>
 <p style="margin:0 0 18px;color:#666">www.qatechlabs.com, midnight to midnight India time.</p>
-<table role="presentation" cellspacing="8" cellpadding="0" style="width:100%;border-collapse:separate"><tr>${stat('Visitors', r.visitors, r.prevVisitors)}${stat('Page views', r.pageviews, r.prevPageviews)}</tr></table>
+<table role="presentation" cellspacing="8" cellpadding="0" style="width:100%;border-collapse:separate"><tr>${stat('Visitors', r.visitors, r.prevVisitors)}${stat('Pages opened', r.pageviews, r.prevPageviews)}</tr></table>
 <h2 style="font:700 15px Arial,sans-serif;margin:24px 0 10px">Visitors per day, last 7 days</h2>
 <table role="presentation" cellspacing="0" cellpadding="0"><tr>${bars}</tr></table>
-<p style="margin:10px 0 0;color:#666;font-size:13px">Green is the day reported. ${r.weekVisitors} different visitors across the 7 days.</p>
+<p style="margin:10px 0 0;color:#666;font-size:13px">Green is the day reported. ${r.weekVisitors} across the 7 days.</p>
+<p style="margin:10px 0 0;color:#666;font-size:13px">Visitors counts each person once a day, however many times they come back or how many pages they open. Someone who returns on another day is counted again that day. Pages opened is every page view from all of them.</p>
+<p style="margin:10px 0 0;color:#666;font-size:13px">Your own visits are counted until you switch each of your devices off: open <a href="https://www.qatechlabs.com/?notrack=1" style="color:#1f9d6f">www.qatechlabs.com/?notrack=1</a> once on every phone and laptop browser you use.</p>
 <table role="presentation" cellspacing="0" cellpadding="0" style="margin-top:20px;font:14px Arial,sans-serif">${line('Top pages', r.pages)}${line('Countries', r.countries)}${line('Came from', r.sources)}</table>
 </div>`;
 }
 
 export function emailText(r: Report) {
-  return `Website visitors, ${r.day}\n\nVisitors: ${r.visitors} (${compare(r.visitors, r.prevVisitors)})\nPage views: ${r.pageviews} (${compare(r.pageviews, r.prevPageviews)})\nLast 7 days: ${r.days.map((d) => `${d.label} ${d.visitors}`).join(', ')}\nTop pages: ${r.pages}\nCountries: ${r.countries}\nCame from: ${r.sources}`;
+  return `Website visitors, ${r.day}\n\nVisitors: ${r.visitors} (${compare(r.visitors, r.prevVisitors)})\nPages opened: ${r.pageviews} (${compare(r.pageviews, r.prevPageviews)})\nLast 7 days: ${r.days.map((d) => `${d.label} ${d.visitors}`).join(', ')}\nTop pages: ${r.pages}\nCountries: ${r.countries}\nCame from: ${r.sources}`;
 }
