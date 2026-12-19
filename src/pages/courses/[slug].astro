@@ -71,6 +71,13 @@ const weekRows = Array.from({ length: totalWeeks }, (_, i) => {
 const cols = totalWeeks <= 12 ? totalWeeks : Math.ceil(totalWeeks / 2);
 const included = [`${d.duration}, ${d.schedule}`, `${d.sessions} live sessions, ${d.hours} hours of teaching`, 'Every session recorded, with lifetime access', 'Weekly code review by the trainer', 'Mock interview included', 'Downloadable syllabus and certificate of completion'];
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// Questions about this course in plain words, answered from the course data. They show first in the FAQ
+// and in its FAQPage markup, so search engines and AI assistants can quote the fee, length and content.
+const courseFaq = [
+  { q: `How much does the ${d.shortTitle} course cost?`, a: `The fee is ${formatPrice(d.price)}. You can pay it in full, or pay ${formatPrice(upfrontAmount(d.price))} at enrolment and ${formatPrice(balanceAmount(d.price))} within 10 days after regular classes start. A free demo class comes first.` },
+  { q: `How long is the ${d.shortTitle} course?`, a: `${d.duration.replace(/, live$/, '')} of live online classes: ${d.sessions} sessions and ${d.hours} hours of teaching, ${d.schedule.toLowerCase()}. Every session is recorded.` },
+  { q: `What will I learn in the ${d.shortTitle} course?`, a: `${d.outcomes.slice(0, 4).join('. ')}. Tools covered: ${d.tools.join(', ')}.` },
+];
 ---
 <Base title={d.shortTitle} seoTitle={`${d.seoTitle ?? `${d.shortTitle} Course`} | ${site.name}`} description={d.summary} jsonLd={jsonLd}>
   <div class="container-x cp grid gap-10 py-10 lg:grid-cols-3" data-course-name={d.shortTitle}>
@@ -227,7 +234,7 @@ const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numer
     </aside>
   </div>
 
-  <FAQ />
+  <FAQ extra={courseFaq} />
 
   <!-- Mobile: price and enrol always in reach -->
   <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/95 px-4 py-3 backdrop-blur lg:hidden" data-sticky-enrol>
