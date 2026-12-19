@@ -1,0 +1,81 @@
+---
+/**
+ * /verify?c=<token>  Checks a course completion certificate. The token in the link carries the certificate
+ * and a signature only this site can make, so a recruiter sees either the real details or a clear "not valid".
+ */
+import Base from '../layouts/Base.astro';
+import { certificateSecret, readCertificate, certificateId, longDate, verifyUrl, revokedCertificates } from '../lib/certificate';
+export const prerender = false;
+
+const token = Astro.url.searchParams.get('c') ?? '';
+const cert = token ? readCertificate(certificateSecret(), token) : null;
+const id = cert ? certificateId(token, cert) : '';
+const revoked = Boolean(cert) && revokedCertificates.includes(id);
+const state = !token ? 'empty' : !cert ? 'invalid' : revoked ? 'revoked' : 'valid';
+if (state === 'invalid') Astro.response.status = 404;
+const d = cert ? new Date(`${cert.d}T00:00:00Z`) : null;
+const linkedin = cert && d ? `https://www.linkedin.com/profile/add?${new URLSearchParams({ startTask: 'CERTIFICATION_NAME', name: `${cert.t} (Certificate of completion)`, organizationName: 'QA Tech Labs', issueYear: String(d.getUTCFullYear()), issueMonth: String(d.getUTCMonth() + 1), certUrl: verifyUrl(token), certId: id })}` : '';
+const title = state === 'valid' ? `Verified certificate: ${cert!.n}` : 'Check a QA Tech Labs certificate';
+---
+<Base title={title} description="Check that a QA Tech Labs course completion certificate is real. Scan the QR code on the certificate or open its link." noindex={state !== 'empty'}>
+  <section class="container-x vf">
+    {state === 'valid' && cert && (
+      <div class="vf-card" data-state="valid">
+        <p class="vf-badge"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>This certificate is real</p>
+        <h1>{cert.n}</h1>
+        <p class="vf-lead">completed the live course <strong>{cert.t}</strong> at QA Tech Labs.</p>
+        <dl>
+          <div><dt>Live training</dt><dd>{cert.h} hours across {cert.s} sessions</dd></div>
+          <div><dt>Completed on</dt><dd>{longDate(cert.d)}</dd></div>
+          <div><dt>Certificate ID</dt><dd>{id}</dd></div>
+          <div><dt>Issued by</dt><dd>Karthik Kodati, founder and lead trainer</dd></div>
+        </dl>
+        <div class="vf-actions">
+          <a class="btn-primary" href={`/api/certificate/pdf?c=${token}`} target="_blank" rel="noopener">Open the certificate (PDF)</a>
+          <a class="btn-ghost" href={linkedin} target="_blank" rel="noopener">Add to LinkedIn profile</a>
+          <a class="btn-ghost" href={`/courses/${cert.c}`}>See what the course covers</a>
+        </div>
+        <p class="vf-note">The name, course and date above come from our signed record, not from the PDF. If the PDF you were given shows anything different, trust this page.</p>
+      </div>
+    )}
+    {state === 'revoked' && (
+      <div class="vf-card" data-state="bad">
+        <p class="vf-badge bad">This certificate was withdrawn</p>
+        <h1>Not valid any more</h1>
+        <p class="vf-lead">QA Tech Labs issued certificate {id} and later withdrew it. Please do not accept it. Write to <a href="mailto:support@qatechlabs.com">support@qatechlabs.com</a> if you need to know more.</p>
+      </div>
+    )}
+    {state === 'invalid' && (
+      <div class="vf-card" data-state="bad">
+        <p class="vf-badge bad">We could not verify this certificate</p>
+        <h1>This link is not valid</h1>
+        <p class="vf-lead">The link is incomplete or it was changed. Scan the QR code on the certificate again, or ask the holder to send the link from their PDF. A certificate we issued always opens a page that says it is real.</p>
+        <p class="vf-note">Still unsure? Send the PDF to <a href="mailto:support@qatechlabs.com">support@qatechlabs.com</a> and we will check it by hand.</p>
+      </div>
+    )}
+    {state === 'empty' && (
+      <div class="vf-card">
+        <h1>Check a certificate</h1>
+        <p class="vf-lead">Every QA Tech Labs course completion certificate carries a QR code and a link. Scan the code with a phone camera, or click the code in the PDF, and this page shows whether the certificate is real, who earned it, for which course and when.</p>
+        <p class="vf-note">Hiring someone and only have a printout or a screenshot? Send it to <a href="mailto:support@qatechlabs.com">support@qatechlabs.com</a> and we will check it by hand.</p>
+      </div>
+    )}
+  </section>
+</Base>
+
+<style>
+  .vf { padding-block: clamp(3rem, 8vw, 6rem); max-width: 52rem; }
+  .vf-card { border: 1px solid var(--color-line); border-radius: 1.25rem; padding: clamp(1.5rem, 4vw, 3rem); background: var(--color-surface); }
+  .vf-card[data-state='valid'] { border-color: color-mix(in srgb, var(--a1) 55%, transparent); }
+  .vf-badge { display: inline-flex; align-items: center; gap: .5rem; color: var(--a1l); font-weight: 600; margin-bottom: 1rem; }
+  .vf-badge.bad { color: var(--a2l); }
+  h1 { font-family: var(--font-display, inherit); font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 700; color: var(--color-ink); overflow-wrap: anywhere; }
+  .vf-lead { margin-top: 1rem; font-size: 1.125rem; line-height: 1.6; color: var(--color-muted-strong); max-width: 60ch; }
+  .vf-lead strong { color: var(--color-ink); }
+  dl { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem 2rem; border-top: 1px solid var(--color-line); padding-top: 1.5rem; }
+  dt { font-size: .875rem; color: var(--color-muted); }
+  dd { margin: .15rem 0 0; color: var(--color-ink); font-weight: 600; }
+  .vf-actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+  .vf-note { margin-top: 1.5rem; font-size: .9rem; line-height: 1.6; color: var(--color-muted); max-width: 62ch; }
+  .vf a:not([class]) { color: var(--a1l); text-decoration: underline; }
+</style>
