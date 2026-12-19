@@ -1,6 +1,10 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+/** Page-specific questions (for example a course's fee and duration), shown first. */
+interface Props { extra?: { q: string; a: string }[] }
+const { extra = [] } = Astro.props;
 const faqs = [
+  ...extra,
   { q: 'I have never coded. Can I join the Playwright course?', a: 'Yes. Week one is a TypeScript bootcamp written for testers. About half of every batch starts with zero coding experience.' },
   { q: 'Is the library really free?', a: 'Yes, and it stays free. Guides, cheat sheets, checklists and templates are free to read and download as PDFs. Live courses and a few premium downloads are paid, and they fund the free side.' },
   { q: 'What if I miss a live session?', a: 'Every session is recorded and uploaded the same day. You keep lifetime access to the recordings, slides and code.' },

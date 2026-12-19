@@ -12,7 +12,7 @@ export type Week = {
   range: string;            // "Mon 7 Dec to Sun 13 Dec 2026"
   days: (Day & { date: string })[]; // 7 days, oldest first; date like "7 Dec"
   prevDays: Day[];          // the 7 days before those
-  visitors: number; prevVisitors: number;   // different visitors in the week
+  visitors: number; prevVisitors: number;   // daily visitors added up (a person who returns on another day counts once per day)
   pageviews: number; prevPageviews: number;
   pages: Ranked[]; countries: Ranked[]; sources: Ranked[];
 };

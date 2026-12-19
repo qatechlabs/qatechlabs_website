@@ -30,7 +30,18 @@ interface Props {
 }
 const { title, description = site.description, type = 'website', seoTitle, jsonLd, noindex = false, hideFromSearch = false } = Astro.props;
 const robotsNoindex = noindex || hideFromSearch;
-const fullTitle = seoTitle ?? (title === site.name ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`);
+const rawTitle = seoTitle ?? (title === site.name ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`);
+// Search engines cut titles at about 60 characters and Bing reports longer ones as errors,
+// so a long title drops the " | QA Tech Labs" ending (the site name still shows beside the result).
+const brandEnd = ` | ${site.name}`;
+const fullTitle = rawTitle.length > 60 && rawTitle.endsWith(brandEnd) ? rawTitle.slice(0, -brandEnd.length) : rawTitle;
+// Same for the search description: at most 158 characters, ending on a full sentence when one fits.
+const clamp = (t: string, max = 158) => {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max), stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '));
+  return stop >= 70 ? cut.slice(0, stop + 1) : `${cut.slice(0, cut.lastIndexOf(' ', max - 2)).replace(/[,;:]$/, '')}…`;
+};
+const metaDescription = clamp(description);
 // One canonical form for every URL: https://www.qatechlabs.com/path (no trailing slash, matches vercel.json).
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
 // Record noindex pages during the build so the sitemap leaves them out (see astro.config.mjs).
@@ -63,7 +74,7 @@ const graph = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={robotsNoindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     {site.googleVerification && <meta name="google-site-verification" content={site.googleVerification} />}
@@ -104,6 +115,15 @@ const graph = [
             if (nt === '1') localStorage.setItem('qtl-notrack', '1');
             if (nt === '0') localStorage.removeItem('qtl-notrack');
             if (localStorage.getItem('qtl-notrack') === '1') window.va('beforeSend', function () { return null; });
+            // Tell him it worked, so he is not left guessing whether this device is switched off.
+            if (nt === '1' || nt === '0') addEventListener('DOMContentLoaded', function () {
+              var n = document.createElement('div');
+              n.setAttribute('role', 'status');
+              n.textContent = nt === '1' ? 'Done. Visits from this browser are no longer counted in your visitor reports.' : 'Visits from this browser are counted again.';
+              n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:200;max-width:90vw;padding:12px 18px;border-radius:10px;background:#111;color:#fff;border:1px solid #3cc596;font:14px/1.4 system-ui,sans-serif;text-align:center';
+              document.body.appendChild(n);
+              setTimeout(function () { n.remove(); }, 8000);
+            });
           } catch (e) {}
         </script>
         <script is:inline defer src="/_vercel/insights/script.js"></script>
