@@ -11,6 +11,8 @@
  *                               and OTP_FROM_EMAIL). On Mondays the same address also gets the WEEKLY report
  *                               as a PDF (Monday to Sunday just ended, against the week before).
  *                               ?weekly=1 sends the weekly PDF on any day; ?preview=1&weekly=1 returns the PDF.
+ *                               On the 1st of each month it also gets the MONTHLY report (the month just ended,
+ *                               against the month before). ?monthly=1 sends it on any day; add &preview=1 to see it.
  */
 import type { APIRoute } from 'astro';
 import { sendLeadWhatsApp, whatsappConfig } from '../../../lib/whatsapp';
@@ -22,6 +24,7 @@ import fontBold from '@fontsource/geist/files/geist-latin-600-normal.woff?inline
 
 const bytes = (dataUrl: string) => new Uint8Array(Buffer.from(dataUrl.slice(dataUrl.indexOf(',') + 1), 'base64'));
 const pdfFonts = () => ({ display: bytes(fontDisplay), regular: bytes(fontRegular), bold: bytes(fontBold) });
+import { monthBounds, monthlyHtml, monthlyText, type Month } from '../../../lib/visitors-monthly';
 import { arrow, compare, emailHtml, emailText, whatsappParams, type Report } from '../../../lib/visitors-report';
 
 export const prerender = false;
@@ -115,6 +118,40 @@ async function sendWeeklyEmail(w: Week) {
   return true;
 }
 
+/** The India calendar month that just ended, with the month before it for comparison. */
+export async function buildMonth(now = Date.now()): Promise<Month> {
+  const b = monthBounds(now), start = new Date(b.start), end = new Date(b.end);
+  const count = Math.round((b.end - b.start) / 86400_000);
+  const [pages, referrers, month, prev, ...perDay] = await Promise.all([
+    query('requestPath', start, end, 12),
+    query('referrerHostname', start, end, 12),
+    query('country', start, end),
+    query('country', new Date(b.prevStart), start),
+    ...Array.from({ length: count }, (_, i) => query('country', new Date(b.start + i * 86400_000), new Date(b.start + (i + 1) * 86400_000))),
+  ]);
+  const name = (d: Date) => d.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' });
+  return {
+    name: name(start), prevName: name(new Date(b.prevStart)),
+    visitors: sum(month, 'visitors'), prevVisitors: sum(prev, 'visitors'),
+    pageviews: sum(month, 'pageviews'), prevPageviews: sum(prev, 'pageviews'),
+    days: perDay.map((rows, i) => ({ date: i + 1, visitors: sum(rows, 'visitors'), pageviews: sum(rows, 'pageviews') })),
+    pages: ranked(pages, 'requestPath', 8), countries: ranked(month, 'country', 6), sources: ranked(referrers, 'referrerHostname', 6),
+  };
+}
+
+async function sendMonthlyEmail(m: Month) {
+  const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
+  if (!key || !from || !to) return false;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+    body: JSON.stringify({ from, to: to.split(',').map((x) => x.trim()).filter(Boolean), subject: `Monthly website visitors, ${m.name}: ${m.visitors}`, html: monthlyHtml(m), text: monthlyText(m) }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!res.ok) throw new Error(`Monthly email failed (${res.status}): ${(await res.text().catch(() => '')).slice(0, 300)}`);
+  return true;
+}
+
 async function sendReportEmail(r: Report) {
   const key = env('RESEND_API_KEY'), from = env('OTP_FROM_EMAIL'), to = env('VISITORS_REPORT_EMAIL');
   if (!key || !from || !to) return false;
@@ -145,6 +182,16 @@ export const GET: APIRoute = async ({ request, url }) => {
   if ((isMonday || forceWeekly) && !url.searchParams.get('preview')) weekly = await buildWeek().then(sendWeeklyEmail).catch((err) => { console.error(err); return false; });
   if (forceWeekly) return json({ ok: weekly === true, weekly });
 
+  // Monthly email: on the 1st (India time) with the daily run, or on demand with ?monthly=1.
+  const forceMonthly = Boolean(url.searchParams.get('monthly'));
+  const isFirst = new Date(Date.now() + 5.5 * 3600_000).getUTCDate() === 1;
+  if (forceMonthly && url.searchParams.get('preview')) {
+    try { return new Response(monthlyHtml(await buildMonth()), { headers: { 'content-type': 'text/html; charset=utf-8' } }); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
+  }
+  let monthly: boolean | undefined;
+  if ((isFirst || forceMonthly) && !url.searchParams.get('preview')) monthly = await buildMonth().then(sendMonthlyEmail).catch((err) => { console.error(err); return false; });
+  if (forceMonthly) return json({ ok: monthly === true, monthly });
+
   let report: Awaited<ReturnType<typeof buildReport>>;
   try { report = await buildReport(); } catch (err) { console.error(err); return json({ error: 'analytics_failed' }, 502); }
   if (url.searchParams.get('preview')) return url.searchParams.get('html') ? new Response(emailHtml(report), { headers: { 'content-type': 'text/html; charset=utf-8' } }) : json({ ...report, whatsapp: whatsappParams(report) });
@@ -171,5 +218,5 @@ export const GET: APIRoute = async ({ request, url }) => {
     console.error(err);
     return emailed ? json({ ok: true, emailed, whatsapp: false, report }) : json({ error: 'send_failed', report }, 502);
   }
-  return json({ ok: true, emailed, whatsapp: true, weekly, report });
+  return json({ ok: true, emailed, whatsapp: true, weekly, monthly, report });
 };
