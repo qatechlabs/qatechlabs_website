@@ -78,6 +78,10 @@ export const site = {
     entity: 'QA Tech Labs (proprietor: Karthik Kodati)',
     address: 'D.No. 6-3-832/1, Flat No. 401, Achiah Nilayam, Opposite MCH Chicken Market, Panjagutta, Hyderabad, Telangana 500016, India',
     gstin: '',
+    /** Trademark application (IP India). Pending: say "applied for" and use ™, never ®, until it is registered. */
+    trademark: { appNo: '8183616', cls: '41 (education)', filed: '14 Dec 2026', checkUrl: 'https://tmrsearch.ipindia.gov.in/eregister/' },
+    /** Udyam (MSME) registration, 14 Dec 2026. The number is shown so visitors can check it; leave empty to show the card without it. */
+    udyam: { number: 'UDYAM-TS-02-0402398', since: '14 Dec 2026', checkUrl: 'https://udyamregistration.gov.in/' },
     grievanceOfficer: 'Karthik Kodati',
     grievanceEmail: 'karthik@qatechlabs.com',
   },

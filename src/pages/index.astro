@@ -6,6 +6,7 @@ import Pipeline from '../components/Pipeline.astro';
 import Teach from '../components/Teach.astro';
 import OneTest from '../components/OneTest.astro';
 import FAQ from '../components/FAQ.astro';
+import TrustChecks from '../components/TrustChecks.astro';
 import CourseDeck from '../components/CourseDeck.astro';
 import { getCollection } from 'astro:content';
 import { site, batches, whatsappLink } from '../config/site';
@@ -75,6 +76,8 @@ const _topics = [
       </div>
     </div>
   </section>
+
+  <TrustChecks />
 
   <FAQ />
 </Base>
