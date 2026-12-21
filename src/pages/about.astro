@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CTA from '../components/CTA.astro';
 import TabWin from '../components/TabWin.astro';
+import TrustChecks from '../components/TrustChecks.astro';
 import { site } from '../config/site';
 import { breadcrumbs, orgRef } from '../lib/seo';
 
@@ -271,6 +272,8 @@ const jsonLd = [
     </div>
    </div>
   </section>
+
+  <TrustChecks />
 
   <!-- Closing (adapted for learners) -->
   <section class="container-x pb-14 pt-10 text-center">

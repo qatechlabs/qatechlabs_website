@@ -1,0 +1,82 @@
+---
+/**
+ * "Check us before you pay": facts a visitor can verify for themselves, each with a link to
+ * where to check it. Karthik (21 Dec 2026) wants trust shown without self-praise, so this
+ * section only states checkable facts. Never add claims a visitor cannot verify here.
+ * The trademark is an application, not a registration: keep "applied for" and ™ until IP India registers it.
+ */
+import { site } from '../config/site';
+const { trademark: tm, udyam } = site.legal;
+const cards = [
+  {
+    h: 'Trademark applied for',
+    b: `QA Tech Labs™ is filed with the Trade Marks Registry, Government of India: application <b>${tm.appNo}</b>, class ${tm.cls}, filed ${tm.filed}. It is still being examined, so we use ™, not ®.`,
+    note: `Choose "Trade Mark Application/Registered Mark" and enter ${tm.appNo}.`,
+    go: 'Check on IP India', href: tm.checkUrl, ext: true,
+  },
+  {
+    h: 'Registered small business',
+    b: `Registered with the Ministry of MSME (Udyam) since ${udyam.since}.${udyam.number ? ` Udyam number <b>${udyam.number}</b>.` : ''}`,
+    note: '',
+    go: 'Check on the Udyam portal', href: udyam.checkUrl, ext: true,
+  },
+  {
+    h: 'A written agreement first',
+    b: 'Before you pay, you read and sign an enrolment agreement that sets out the fee, the schedule and the refund rule. A copy comes to your email.',
+    note: '',
+    go: 'Read the agreement', href: '/enrolment-agreement', ext: false,
+  },
+  {
+    h: 'Refund until the 3rd class',
+    b: 'Attend the first two live classes. If the course is not right for you, ask before the 3rd and you get a full refund.',
+    note: '',
+    go: 'Read the refund policy', href: '/refund-policy', ext: false,
+  },
+];
+---
+<section id="check-us" class="tc container-x py-14 sm:py-16" data-tc data-say="Before you pay, check us. Each of these has a link to where you can verify it yourself." aria-labelledby="tc-h">
+  <div class="tc-top">
+    <h2 id="tc-h" class="title-xl">Check us before you pay.</h2>
+    <p class="text-muted-strong">We are a small, independent institute, so we don't ask you to take our word for it. Each of these can be checked on its own, most of them on a government site.</p>
+  </div>
+  <div class="tc-grid">
+    {cards.map((c, i) => (
+      <article class="tc-c" data-noreveal style={`--i:${i}`}>
+        <span class="tc-tick" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" /></svg></span>
+        <h3>{c.h}</h3>
+        <p set:html={c.b} />
+        {c.note && <small>{c.note}</small>}
+        <a class="tc-go" href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener' : undefined}>{c.go} →</a>
+      </article>
+    ))}
+  </div>
+  <p class="tc-foot">Payments go through Razorpay's checkout, so your card and UPI details never reach us. Our full postal address and grievance officer are on the <a href="/terms">Terms</a> page.</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tc]').forEach((s) => {
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { s.classList.add('in'); io.disconnect(); } }, { threshold: .2 });
+    io.observe(s);
+  });
+</script>
+<style>
+  .tc-top { display: grid; gap: 14px; align-items: end; }
+  @media (min-width: 900px) { .tc-top { grid-template-columns: 1.1fr 1fr; } }
+  .tc-top p { margin: 0; max-width: 52ch; }
+  .tc-grid { display: grid; gap: 14px; margin-top: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .tc-c { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--color-line); border-radius: 18px; background: var(--color-surface); opacity: 0; transform: translateY(14px); transition: opacity .7s, transform .7s cubic-bezier(.16, 1, .3, 1), border-color .3s; transition-delay: calc(var(--i) * 100ms); }
+  .tc-c:hover { border-color: color-mix(in srgb, var(--a1) 45%, var(--color-line)); }
+  .tc.in .tc-c { opacity: 1; transform: none; }
+  .tc-tick { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 6px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--a1) 40%, transparent); }
+  .tc-tick path { fill: none; stroke: var(--a1); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 24; stroke-dashoffset: 24; transition: stroke-dashoffset .8s; transition-delay: calc(.5s + var(--i) * 100ms); }
+  .tc.in .tc-tick path { stroke-dashoffset: 0; }
+  .tc-c h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.15; letter-spacing: -.03em; color: var(--color-ink); }
+  .tc-c p { margin: 0; font-size: .95rem; color: var(--color-muted-strong); }
+  .tc-c p :global(b) { color: var(--color-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tc-c small { font-size: .8125rem; color: var(--color-dim); }
+  .tc-go { margin-top: auto; padding-top: 10px; font-size: .875rem; font-weight: 600; color: var(--a1l); }
+  .tc-go:hover { text-decoration: underline; }
+  .tc-foot { margin-top: 22px; font-size: .875rem; color: var(--color-muted); }
+  .tc-foot a { color: var(--a2l); text-decoration: underline; }
+  @media (prefers-reduced-motion: reduce) { .tc-c { opacity: 1; transform: none; transition: none; } .tc-tick path { stroke-dashoffset: 0; transition: none; } }
+</style>
