@@ -32,8 +32,9 @@ The talk doesn’t include a demo. The steps below are a small exercise we put t
 You don’t need to write any code. Watch the steps being done first, if you like:
 
 <figure>
-  <video controls playsinline preload="metadata" width="1920" height="1080" poster="/images/guides/make-ai-assistant-remember-poster.webp" aria-label="Demo of Steps 4 to 7: teaching Claude a rule and checking it in a new chat">
-    <source src="/videos/ai-assistant-memory.mp4" type="video/mp4" />
+  <video controls playsinline preload="metadata" width="3840" height="2160" poster="/images/guides/make-ai-assistant-remember-poster-2560.webp" aria-label="Demo of Steps 4 to 7: teaching Claude a rule and checking it in a new chat">
+    <source src="/videos/ai-assistant-memory-4k.mp4" type="video/mp4" media="(min-width: 1024px)" />
+    <source src="/videos/ai-assistant-memory-1080p.mp4" type="video/mp4" />
     <track kind="captions" src="/videos/ai-assistant-memory.vtt" srclang="en" label="English" />
   </video>
   <figcaption>Steps 4 to 7 from a real run on 23 December 2026 (2:23, with sound and captions). We redrew the screens so they’re easier to read, cut the waiting time and used an AI voice for the narration. We ran it in the command-line version of Claude Code, so your screen will look different.</figcaption>
