@@ -171,3 +171,5 @@ Once the practice folder works, repeat Step 4 in a real project folder. If that 
 ## Credits
 
 Based on [Learning while you sleep: Beyond memory to dreaming](https://www.youtube.com/watch?v=tTcxVv8HHNw), a talk by Lamis Mukta at AI Native DevCon, June 2026. We found it through [a post by @0xsylla on X](https://x.com/0xsylla/status/2135482018934780035).
+
+© 2026 QA Tech Labs. We wrote this guide and made the demo video, so please don’t republish them without asking us. The original talk belongs to its speaker and publisher. We aren’t connected with Anthropic.
