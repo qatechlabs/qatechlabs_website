@@ -1,0 +1,89 @@
+---
+/**
+ * Homepage: the newest step-by-step guides, each with a short silent clip that loops while it is on screen.
+ * Any blog post with a `guide` block in its front matter appears here, newest first.
+ * Reduced motion or data saver: the still image stays.
+ */
+import { getCollection } from 'astro:content';
+const guides = (await getCollection('blog', ({ data }) => !data.draft && !!data.guide)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()).slice(0, 3);
+const hasClip = guides.some(({ data }) => data.guide!.clip);
+---
+{guides.length > 0 && (
+  <section class={`container-x hmg-sec py-8 sm:py-10 hmg-n${guides.length}`} data-hmg data-say="New here: step-by-step guides you can try yourself. Click one to open it." aria-labelledby="guides-h">
+    <div class="hmg-hd">
+      <h2 id="guides-h" class="hmg-h">Try AI in your testing</h2>
+      <p class="text-sm text-muted">Short guides you can follow step by step.</p>
+      <p class="hmg-ln text-sm">
+        <a href="/blog">All articles</a>
+        {hasClip && <button type="button" data-hmg-stop hidden>Pause animation</button>}
+      </p>
+    </div>
+    <div class="hmg">
+      {guides.map(({ id, data }) => (
+        <a href={`/blog/${id}`} class="hmg-c">
+          <span class="hmg-th">
+            <img src={data.guide!.thumb} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
+            {data.guide!.clip && <video data-src={data.guide!.clip} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>}
+            {data.guide!.videoLength && <span class="hmg-play"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>{data.guide!.videoLength}<span class="sr-only"> video</span></span>}
+          </span>
+          <span class="hmg-tx">
+            <span class="text-xs text-lab-300">{data.topic}, {data.readingTime}</span>
+            <h3 class="hmg-t">{data.title}</h3>
+            <span class="hmg-d text-sm text-muted">{data.description}</span>
+            <span class="hmg-go">{data.guide!.videoLength ? 'Watch and try it' : 'Open the guide'}</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .hmg-sec { display: grid; gap: 18px; }
+  .hmg-h { font-size: 1.5rem; color: var(--color-ink); }
+  .hmg-hd p { margin-top: 8px; }
+  .hmg-ln { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .hmg-ln a, .hmg-ln button { padding: 4px 0; color: var(--color-muted-strong); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--fg) 30%, transparent); cursor: pointer; }
+  .hmg-ln a:hover, .hmg-ln button:hover { color: var(--color-ink); }
+  .hmg { display: grid; gap: 16px; }
+  .hmg-c { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); background: var(--color-surface); transition: border-color .3s; }
+  .hmg-c:hover { border-color: color-mix(in srgb, var(--a2) 60%, transparent); }
+  .hmg-c:focus-visible { outline: 2px solid var(--a1); outline-offset: 4px; }
+  .hmg-th { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; background: #060607; }
+  .hmg-th img, .hmg-th video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hmg-th video { opacity: 0; transition: opacity .4s; }
+  .hmg-th video.on { opacity: 1; }
+  .hmg-play { position: absolute; right: 10px; top: 10px; display: flex; align-items: center; gap: 4px; padding: 4px 9px 4px 7px; border-radius: 99px; font-size: 12px; font-weight: 600; color: #eceee9; background: rgb(0 0 0 / .72); }
+  .hmg-tx { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 7px; padding: 16px 18px; }
+  .hmg-t { font-size: 1.1rem; line-height: 1.22; letter-spacing: -.02em; color: var(--color-ink); }
+  .hmg-go { margin-top: auto; padding-top: 4px; font-size: 14px; font-weight: 600; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--a1); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+  @media (min-width: 700px) {
+    .hmg-n2 .hmg { grid-template-columns: repeat(2, 1fr); }
+    .hmg-n3 .hmg { grid-template-columns: repeat(3, 1fr); }
+    .hmg-n1 .hmg-c { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); }
+    .hmg-n1 .hmg-tx { justify-content: center; padding: 18px 26px; }
+    .hmg-n1 .hmg-go { margin-top: 0; }
+    .hmg-n1 .hmg-t { font-size: 1.3rem; }
+  }
+  /* One guide on a wide screen: heading and card share a row. */
+  @media (min-width: 1024px) { .hmg-n1 { grid-template-columns: 250px minmax(0, 1fr); gap: 40px; align-items: center; } }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hmg]').forEach((sec) => {
+    const vids = [...sec.querySelectorAll<HTMLVideoElement>('video')];
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!vids.length || saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const btn = sec.querySelector<HTMLButtonElement>('[data-hmg-stop]')!;
+    const seen = new Set<Element>();
+    let stopped = false;
+    const sync = (v: HTMLVideoElement) => {
+      if (stopped || !seen.has(v)) { v.pause(); return; }
+      if (!v.src) { v.src = v.dataset.src!; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+      v.muted = true;
+      v.play().catch(() => {}); // blocked autoplay: the still image stays
+    };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); sync(e.target as HTMLVideoElement); }), { threshold: .25 });
+    vids.forEach((v) => io.observe(v));
+    btn.hidden = false;
+    btn.addEventListener('click', () => { stopped = !stopped; btn.textContent = stopped ? 'Play animation' : 'Pause animation'; vids.forEach(sync); });
+  });
+</script>

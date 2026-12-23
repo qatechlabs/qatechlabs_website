@@ -40,6 +40,10 @@ const blog = defineCollection({
     community: z.boolean().default(false),
     authorRole: z.string().optional(),
     authorLink: z.string().optional(),
+    /** Step-by-step guides only: shows the post on the homepage with this 16:9 image, from public/.
+     *  `clip` is a short silent loop that plays over the image. `videoLength` (e.g. "1:53") adds a
+     *  play badge, for guides with a demo video. */
+    guide: z.object({ thumb: z.string(), clip: z.string().optional(), videoLength: z.string().optional() }).optional(),
   }),
 });
 
