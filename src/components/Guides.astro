@@ -22,7 +22,7 @@ const hasClip = guides.some(({ data }) => data.guide!.clip);
       {guides.map(({ id, data }) => (
         <a href={`/blog/${id}`} class="hmg-c">
           <span class="hmg-th">
-            <img src={data.guide!.thumb} alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            <img src={data.guide!.thumb} alt="" width="1920" height="1080" loading="lazy" decoding="async" />
             {data.guide!.clip && <video data-src={data.guide!.clip} muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>}
             {data.guide!.videoLength && <span class="hmg-play"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>{data.guide!.videoLength}<span class="sr-only"> video</span></span>}
           </span>
