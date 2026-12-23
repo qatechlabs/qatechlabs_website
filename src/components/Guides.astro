@@ -15,12 +15,12 @@ const guides = (await getCollection('blog', ({ data }) => !data.draft && !!data.
     <div class={`hmg mt-8 hmg-${guides.length}`}>
       {guides.map(({ id, data }) => (
         <a href={`/blog/${id}`} class="hmg-c">
-          <span class="hmg-th"><img src={data.guide!.thumb} alt="" width="1280" height="720" loading="lazy" decoding="async" /></span>
+          <span class="hmg-th"><img src={data.guide!.thumb} alt="" width="1280" height="720" loading="lazy" decoding="async" />{data.guide!.videoLength && <span class="hmg-play"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>Video, {data.guide!.videoLength}</span>}</span>
           <span class="hmg-tx">
             <span class="text-sm text-lab-300">{data.topic}, {data.readingTime}</span>
             <h3 class="hmg-t">{data.title}</h3>
             <span class="text-muted">{data.description}</span>
-            <span class="hmg-go">Open the guide</span>
+            <span class="hmg-go">{data.guide!.videoLength ? 'Watch and try it' : 'Open the guide'}</span>
           </span>
         </a>
       ))}
@@ -32,7 +32,8 @@ const guides = (await getCollection('blog', ({ data }) => !data.draft && !!data.
   .hmg-c { display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); background: var(--color-surface); transition: border-color .3s, transform .5s cubic-bezier(.16, 1, .3, 1); }
   .hmg-c:hover { border-color: color-mix(in srgb, var(--a2) 60%, transparent); transform: translateY(-4px); }
   .hmg-c:focus-visible { outline: 2px solid var(--a1); outline-offset: 4px; }
-  .hmg-th { display: block; overflow: hidden; }
+  .hmg-th { position: relative; display: block; overflow: hidden; }
+  .hmg-play { position: absolute; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 6px; padding: 8px 14px 8px 10px; border-radius: 99px; font-size: 14px; font-weight: 600; color: #031210; background: #eceee9; }
   .hmg-th img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .8s cubic-bezier(.16, 1, .3, 1); }
   .hmg-c:hover img { transform: scale(1.03); }
   .hmg-tx { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 24px; }

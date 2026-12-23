@@ -40,8 +40,9 @@ const blog = defineCollection({
     community: z.boolean().default(false),
     authorRole: z.string().optional(),
     authorLink: z.string().optional(),
-    /** Step-by-step guides only: shows the post on the homepage with this 16:9 image, from public/. */
-    guide: z.object({ thumb: z.string() }).optional(),
+    /** Step-by-step guides only: shows the post on the homepage with this 16:9 image, from public/.
+     *  `videoLength` (e.g. "1:53") adds a play button to the image, for guides with a demo video. */
+    guide: z.object({ thumb: z.string(), videoLength: z.string().optional() }).optional(),
   }),
 });
 

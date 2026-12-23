@@ -275,6 +275,9 @@ header.sticky.scrolled { box-shadow: 0 10px 30px -20px rgb(0 0 0 / .8); }
 .prose-ql code { @apply rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em] text-accent-700; }
 .prose-ql pre { @apply my-6 overflow-x-auto rounded-2xl border border-line bg-surface p-4 text-sm text-[#f2f2ef]; }
 .prose-ql pre code { @apply bg-transparent p-0 text-inherit; }
+.prose-ql video { @apply block h-auto w-full rounded-2xl border border-line; }
+.prose-ql figcaption { @apply mt-3 text-sm text-muted; }
+.prose-ql figure { @apply my-8; }
 .prose-ql table { @apply my-6 w-full text-sm; }
 .prose-ql th { @apply border-b border-line py-2 text-left font-semibold text-ink; }
 .prose-ql td { @apply border-b border-line/60 py-2; }
