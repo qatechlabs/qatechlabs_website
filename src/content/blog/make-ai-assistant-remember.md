@@ -4,6 +4,8 @@ description: "Teach Claude a rule once and have it remember in the next chat. A 
 pubDate: 2026-12-23
 topic: "AI for QA"
 readingTime: "7 min read"
+guide:
+  thumb: "/images/guides/make-ai-assistant-remember.webp"
 ---
 
 ## 1. Summary

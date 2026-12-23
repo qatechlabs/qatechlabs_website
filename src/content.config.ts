@@ -40,6 +40,8 @@ const blog = defineCollection({
     community: z.boolean().default(false),
     authorRole: z.string().optional(),
     authorLink: z.string().optional(),
+    /** Step-by-step guides only: shows the post on the homepage with this 16:9 image, from public/. */
+    guide: z.object({ thumb: z.string() }).optional(),
   }),
 });
 
