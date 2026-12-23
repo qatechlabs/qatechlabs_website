@@ -44,6 +44,12 @@ const blog = defineCollection({
      *  `clip` is a short silent loop that plays over the image. `videoLength` (e.g. "1:53") adds a
      *  play badge, for guides with a demo video. */
     guide: z.object({ thumb: z.string(), clip: z.string().optional(), videoLength: z.string().optional() }).optional(),
+    /** A long video on YouTube, shown at the top with links to its parts. `youtube` is the video ID; leave it
+     *  empty until the video is public and the player stays hidden. Each chapter `id` is a heading's anchor. */
+    video: z.object({
+      youtube: z.string().default(''), length: z.string(), iso: z.string(), poster: z.string(), note: z.string().optional(),
+      chapters: z.array(z.object({ at: z.string(), title: z.string(), id: z.string() })),
+    }).optional(),
   }),
 });
 

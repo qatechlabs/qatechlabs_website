@@ -1,0 +1,76 @@
+---
+/**
+ * A long demo video hosted on YouTube, with links to each part of the video and of the guide.
+ * YouTube loads only after a click, so the page stays fast and sets no YouTube cookies before that.
+ * While `youtube` is empty the player is left out (a note shows in `npm run dev`); the section links stay.
+ */
+interface Props {
+  title: string;
+  video: { youtube: string; length: string; poster: string; note?: string; chapters: { at: string; title: string; id: string }[] };
+}
+const { title, video } = Astro.props;
+const secs = (t: string) => t.split(':').reduce((a, b) => a * 60 + Number(b), 0);
+---
+<div class="gv">
+  {video.youtube ? (
+    <figure>
+      <div class="gv-p" data-gv={video.youtube} data-title={title}>
+        <a href={`https://www.youtube.com/watch?v=${video.youtube}`} target="_blank" rel="noopener" aria-label={`Play video: ${title} (${video.length})`}>
+          <img src={video.poster} alt="" width="1920" height="1080" fetchpriority="high" />
+          <span class="gv-b"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>Play, {video.length}</span>
+        </a>
+      </div>
+      {video.note && <figcaption>{video.note} Pressing play loads the video from YouTube.</figcaption>}
+    </figure>
+  ) : import.meta.env.DEV && (
+    <figure>
+      <div class="gv-p"><img src={video.poster} alt="" width="1920" height="1080" /></div>
+      <figcaption>Preview only: the player appears here once the YouTube ID is in the post’s front matter. Visitors don’t see this until then.</figcaption>
+    </figure>
+  )}
+  <nav aria-label="Sections">
+    <ol class="gv-c">
+      {video.chapters.map((c) => (
+        <li>
+          <a href={`#${c.id}`}>{c.title}</a>
+          {video.youtube && <a class="gv-t" href={`https://www.youtube.com/watch?v=${video.youtube}&t=${secs(c.at)}s`} data-at={secs(c.at)} aria-label={`Play the video from ${c.at}, ${c.title}`}>{c.at}</a>}
+        </li>
+      ))}
+    </ol>
+  </nav>
+</div>
+<style>
+  .gv { margin-top: 2.5rem; }
+  .gv-p { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 16px; border: 1px solid var(--color-line); background: #060607; }
+  .gv-p img, .gv-p :global(iframe) { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .gv-p a:focus-visible { outline: 2px solid var(--a1); outline-offset: -4px; display: block; height: 100%; }
+  .gv-b { position: absolute; right: 8px; top: 6px; display: flex; align-items: center; gap: 5px; padding: 4px 11px 4px 7px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #0a1d15; background: #3cc596; }
+  .gv-b svg { width: 16px; height: 16px; }
+  .gv figcaption { margin-top: .75rem; font-size: 14px; color: var(--color-muted); }
+  .gv-c { display: grid; gap: 0 32px; margin-top: 1.5rem; }
+  .gv-c li { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--color-line); font-size: 15px; }
+  .gv-c a { padding: 10px 0; color: var(--color-muted-strong); }
+  .gv-c a:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: 4px; }
+  .gv-t { font-variant-numeric: tabular-nums; }
+  @media (min-width: 640px) { .gv-b { right: 24px; top: 24px; gap: 8px; padding: 10px 20px 10px 14px; font-size: 16px; } .gv-b svg { width: 22px; height: 22px; } .gv-c { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-gv]')) {
+    const play = (at = 0) => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.gv}?autoplay=1&rel=0&start=${at}`;
+      f.title = box.dataset.title!;
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      box.replaceChildren(f);
+      f.focus();
+    };
+    const plain = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.button);
+    box.querySelector('a')?.addEventListener('click', (e) => { if (plain(e)) { e.preventDefault(); play(); } });
+    box.closest('.gv')?.querySelectorAll<HTMLElement>('[data-at]').forEach((t) => t.addEventListener('click', (e) => {
+      if (!plain(e)) return;
+      e.preventDefault(); play(Number(t.dataset.at)); box.scrollIntoView({ block: 'center' });
+    }));
+  }
+</script>

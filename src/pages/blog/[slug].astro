@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import CTA from '../../components/CTA.astro';
+import GuideVideo from '../../components/GuideVideo.astro';
 import { getCollection, render } from 'astro:content';
 import { site } from '../../config/site';
 import { breadcrumbs, orgRef } from '../../lib/seo';
@@ -23,6 +24,15 @@ const jsonLd = [
     mainEntityOfPage: new URL(`/blog/${post.id}`, site.url).href,
     image: new URL('/og.png', site.url).href,
   },
+  ...(d.video?.youtube ? [{
+    '@type': 'VideoObject',
+    name: d.title,
+    description: d.description,
+    thumbnailUrl: new URL(d.video.poster, site.url).href,
+    uploadDate: d.pubDate.toISOString(),
+    duration: d.video.iso,
+    embedUrl: `https://www.youtube-nocookie.com/embed/${d.video.youtube}`,
+  }] : []),
   breadcrumbs([['Blog', '/blog'], [d.title, `/blog/${post.id}`]]),
 ];
 ---
@@ -34,7 +44,56 @@ const jsonLd = [
     <p class="mt-4 text-lg text-muted">{d.description}</p>
     {d.community && <span class="mt-4 inline-block rounded-full bg-lab-500/15 px-2.5 py-1 text-xs font-semibold text-lab-300">Community post</span>}
     <p class="mt-4 text-sm text-dim">By {d.authorLink ? <a href={d.authorLink} target="_blank" rel="noopener" class="underline">{d.author}</a> : d.author}{d.authorRole && `, ${d.authorRole}`} · {d.pubDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · {d.readingTime}</p>
+    {d.video && <GuideVideo title={d.title} video={d.video} />}
     <div class="prose-ql mt-10 border-t border-line pt-8"><Content /></div>
   </article>
   <CTA />
 </Base>
+<style is:global>
+  .prose-ql h2 { scroll-margin-top: 130px; }
+  @media (max-width: 1023px) { .prose-ql h2 { scroll-margin-top: 165px; } }
+  .pr { list-style: none !important; padding: 0 !important; }
+  .pr > li { position: relative; padding: 16px 0; border-bottom: 1px solid var(--color-line); }
+  .pr h3 { margin: 0 84px 6px 0; font-size: 1.05rem; }
+  .pr h3 span { display: inline-block; min-width: 2.2em; color: var(--a2l); font-variant-numeric: tabular-nums; }
+  .pr p { margin: 0; }
+  .pr b { font-weight: 500; color: var(--a1l); }
+  .pr-c { position: absolute; top: 12px; right: 0; min-height: 36px; padding: 6px 14px; border-radius: 10px; border: 1px solid var(--color-line); color: var(--color-muted-strong); font-size: 14px; font-weight: 500; cursor: pointer; }
+  .pr-c:hover, .pr-c:focus-visible { color: var(--color-ink); border-color: var(--a1); }
+  .pr-c[data-done] { color: var(--a1l); border-color: var(--a1); }
+</style>
+<script>
+  // Prompt lists (<ol class="pr">): a copy button for each prompt.
+  const say = document.createElement('p');
+  say.className = 'sr-only';
+  say.setAttribute('role', 'status');
+  const prompts = document.querySelectorAll<HTMLElement>('.pr > li');
+  if (prompts.length) document.body.append(say);
+  for (const li of prompts) {
+    const text = li.querySelector('p')!;
+    const name = li.querySelector('h3')!.textContent!.trim();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pr-c';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', `Copy prompt ${name}`);
+    button.addEventListener('click', async () => {
+      let done = 'Copied';
+      try {
+        await navigator.clipboard.writeText(text.textContent!.trim());
+      } catch {
+        // No clipboard access: select the prompt so Ctrl+C or a long press copies it.
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+        done = 'Selected';
+      }
+      button.textContent = done;
+      button.dataset.done = '';
+      say.textContent = `${done}: ${name}`;
+      setTimeout(() => { button.textContent = 'Copy'; delete button.dataset.done; }, 1600);
+    });
+    li.append(button);
+  }
+</script>
