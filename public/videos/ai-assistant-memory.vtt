@@ -1,0 +1,125 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.690
+If you use AI for testing, you've probably noticed this.
+
+00:00:04.720 --> 00:00:10.540
+You explain your team's rules, it does a good job,
+and the next day it has forgotten everything.
+
+00:00:10.560 --> 00:00:14.380
+In this video, we'll fix that with three small text files.
+
+00:00:14.400 --> 00:00:15.690
+No coding needed.
+
+00:00:17.081 --> 00:00:20.261
+Here's our practice folder, with three files in it.
+
+00:00:20.281 --> 00:00:23.051
+This first one tells Claude how to work.
+
+00:00:23.081 --> 00:00:28.371
+Read the memory file before each task,
+and at the end, write down anything useful.
+
+00:00:29.457 --> 00:00:31.747
+And this is the memory file.
+
+00:00:31.777 --> 00:00:36.507
+Right now it holds just one rule,
+about how we lay out test cases.
+
+00:00:36.577 --> 00:00:39.547
+Notice there's nothing about priorities yet.
+
+00:00:40.731 --> 00:00:42.631
+Now let's give it some work.
+
+00:00:42.651 --> 00:00:48.391
+We ask for five test cases for a login page,
+and we add one new team rule.
+
+00:00:48.411 --> 00:00:52.821
+Every test case needs a priority: high, medium or low.
+
+00:00:56.117 --> 00:00:58.687
+About thirty seconds later, it's done.
+
+00:00:58.917 --> 00:01:00.367
+And look at what it says here.
+
+00:01:00.597 --> 00:01:02.927
+It also updated its notes.
+
+00:01:04.926 --> 00:01:06.026
+Let's check.
+
+00:01:06.046 --> 00:01:09.466
+We open the memory file again, and there it is.
+
+00:01:09.486 --> 00:01:13.896
+Claude wrote our priority rule down by itself,
+with today's date.
+
+00:01:15.377 --> 00:01:17.267
+Now the real test.
+
+00:01:17.297 --> 00:01:19.347
+We start a brand new chat.
+
+00:01:19.377 --> 00:01:25.067
+This time we only ask for sign-up test cases,
+and we say nothing about priorities.
+
+00:01:29.659 --> 00:01:31.389
+And here's the result.
+
+00:01:31.419 --> 00:01:34.199
+Every single test case has a priority.
+
+00:01:34.219 --> 00:01:36.359
+We never asked for that in this chat.
+
+00:01:36.379 --> 00:01:37.989
+It came from the notes.
+
+00:01:40.683 --> 00:01:48.133
+To be sure, we tried once more, in a fresh folder with only
+the three note files, and none of the earlier work.
+
+00:01:48.203 --> 00:01:49.493
+Same result.
+
+00:01:49.563 --> 00:01:51.893
+Every test case had a priority.
+
+00:01:53.581 --> 00:01:55.071
+Two small tips.
+
+00:01:55.101 --> 00:01:59.481
+Once a week, ask Claude to review its notes
+and suggest fixes.
+
+00:01:59.501 --> 00:02:01.161
+You decide what stays.
+
+00:02:01.181 --> 00:02:05.271
+And never save passwords or customer details
+in these files.
+
+00:02:06.649 --> 00:02:07.429
+That's it.
+
+00:02:07.449 --> 00:02:10.389
+Everything you saw came from a real run.
+
+00:02:10.409 --> 00:02:15.579
+The full steps, with messages you can copy,
+are in the written guide on this page.
+
+00:02:15.609 --> 00:02:17.829
+Try it in a practice folder first.
+
+00:02:17.849 --> 00:02:19.059
+Thanks for watching.

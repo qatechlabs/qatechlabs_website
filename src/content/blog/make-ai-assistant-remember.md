@@ -6,7 +6,7 @@ topic: "AI for QA"
 readingTime: "7 min read"
 guide:
   thumb: "/images/guides/make-ai-assistant-remember.webp"
-  videoLength: "1:53"
+  videoLength: "2:23"
 ---
 
 ## 1. Summary
@@ -32,9 +32,10 @@ You don’t need to write any code. Watch the steps being done first, if you lik
 
 <figure>
   <video controls playsinline preload="metadata" width="1920" height="1080" poster="/images/guides/make-ai-assistant-remember-poster.webp" aria-label="Demo of Steps 4 to 7: teaching Claude a rule and checking it in a new chat">
-    <source src="/videos/ai-assistant-memory-demo.mp4" type="video/mp4" />
+    <source src="/videos/ai-assistant-memory.mp4" type="video/mp4" />
+    <track kind="captions" src="/videos/ai-assistant-memory.vtt" srclang="en" label="English" />
   </video>
-  <figcaption>Steps 4 to 7 from a real run on 23 December 2026 (1:53, no sound). We redrew the screens so they’re easier to read, and cut the waiting time. We used the command-line version of Claude Code, so your screen will look different.</figcaption>
+  <figcaption>Steps 4 to 7 from a real run on 23 December 2026 (2:23, with sound and captions). We redrew the screens so they’re easier to read, cut the waiting time and used an AI voice for the narration. We ran it in the command-line version of Claude Code, so your screen will look different.</figcaption>
 </figure>
 
 ### What you need
