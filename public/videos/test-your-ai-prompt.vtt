@@ -1,0 +1,95 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.664
+A chatbot can sound perfectly polite and still give your customers the wrong answer.
+
+00:00:05.914 --> 00:00:10.202
+In this video, we test a chatbot's instructions the way a tester would.
+
+00:00:10.452 --> 00:00:15.273
+We find what's broken, and we fix it. Everything you'll see comes from a real run.
+
+00:00:16.973 --> 00:00:22.285
+This is the prompt: the instructions for a support bot at Blue Kettle, a shop we made up.
+
+00:00:22.535 --> 00:00:25.479
+It looks reasonable, but two lines in it cause trouble.
+
+00:00:25.729 --> 00:00:28.481
+Never give a customer the wrong delivery price.
+
+00:00:28.731 --> 00:00:31.206
+And, avoid passing customers to a human.
+
+00:00:32.606 --> 00:00:36.631
+Next, the test cases. Each one has the customer's details,
+
+00:00:36.631 --> 00:00:39.198
+a question, and the answer we expect.
+
+00:00:39.448 --> 00:00:44.227
+This customer's delivery price is $3, so the bot should simply say so.
+
+00:00:45.827 --> 00:00:48.600
+Now we ask Claude to run every test three times.
+
+00:00:48.850 --> 00:00:53.992
+An AI can answer the same question differently each time, so one try isn't enough.
+
+00:00:54.242 --> 00:00:56.759
+And the bot never sees the expected answers.
+
+00:01:00.759 --> 00:01:03.468
+Here are the results. Ten out of fifteen passed.
+
+00:01:03.718 --> 00:01:07.686
+The older customer's delivery price failed twice and passed once.
+
+00:01:07.936 --> 00:01:10.176
+The double charge failed every time.
+
+00:01:12.276 --> 00:01:14.175
+Look at what the bot actually said.
+
+00:01:14.425 --> 00:01:19.139
+The price was right there in the customer's details, but it sent them to the website.
+
+00:01:19.389 --> 00:01:21.367
+And when someone was charged twice,
+
+00:01:21.367 --> 00:01:24.701
+it guessed at a reason instead of getting a person to help.
+
+00:01:26.801 --> 00:01:30.641
+The bot was only doing what we told it. So we change those lines.
+
+00:01:30.891 --> 00:01:33.707
+First, we tell it to trust the price on the account.
+
+00:01:33.957 --> 00:01:37.333
+Then we explain both sides. A handover costs $8,
+
+00:01:37.333 --> 00:01:41.765
+but a payment mistake costs a refund, and the customer's trust.
+
+00:01:43.465 --> 00:01:47.412
+We also put the rules under clear headings, so they're easier to follow.
+
+00:01:49.812 --> 00:01:53.716
+Then we run the same tests again. This time, all fifteen passed.
+
+00:01:53.966 --> 00:01:58.105
+That includes the tests that passed before, so our changes didn't break them.
+
+00:02:00.605 --> 00:02:05.170
+Two tips for your own prompts. Change one thing at a time, so you know what worked.
+
+00:02:05.420 --> 00:02:10.284
+And read the replies yourself. Claude marked these tests, and it can make mistakes.
+
+00:02:11.884 --> 00:02:16.428
+The full steps, with messages you can copy, are in the written guide on this page.
+
+00:02:16.678 --> 00:02:17.979
+Thanks for watching.
+
