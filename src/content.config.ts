@@ -41,8 +41,9 @@ const blog = defineCollection({
     authorRole: z.string().optional(),
     authorLink: z.string().optional(),
     /** Step-by-step guides only: shows the post on the homepage with this 16:9 image, from public/.
-     *  `videoLength` (e.g. "1:53") adds a play button to the image, for guides with a demo video. */
-    guide: z.object({ thumb: z.string(), videoLength: z.string().optional() }).optional(),
+     *  `clip` is a short silent loop that plays over the image. `videoLength` (e.g. "1:53") adds a
+     *  play badge, for guides with a demo video. */
+    guide: z.object({ thumb: z.string(), clip: z.string().optional(), videoLength: z.string().optional() }).optional(),
   }),
 });
 

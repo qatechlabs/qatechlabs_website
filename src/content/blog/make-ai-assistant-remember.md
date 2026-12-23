@@ -6,6 +6,7 @@ topic: "AI for QA"
 readingTime: "7 min read"
 guide:
   thumb: "/images/guides/make-ai-assistant-remember.webp"
+  clip: "/videos/ai-assistant-memory-clip.mp4"
   videoLength: "2:23"
 ---
 
