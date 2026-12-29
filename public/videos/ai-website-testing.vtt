@@ -1,0 +1,116 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:04.000
+This online shop has a bug, but all of its tests pass.
+
+00:00:04.250 --> 00:00:07.202
+In this video, AI finds the bug, fixes it,
+
+00:00:07.202 --> 00:00:11.418
+repairs a broken test, and explains why another test failed.
+
+00:00:11.668 --> 00:00:14.079
+Everything you'll see comes from a real run.
+
+00:00:15.679 --> 00:00:19.092
+This is Blue Kettle, a small shop we made for practice.
+
+00:00:19.342 --> 00:00:22.457
+A kettle costs $30, and delivery is $6.
+
+00:00:22.707 --> 00:00:26.526
+Delivery is free when the kettles come to more than $50.
+
+00:00:26.776 --> 00:00:30.296
+The shop has a few tests, and they all pass. So it looks fine.
+
+00:00:32.196 --> 00:00:36.377
+First, we ask Claude Code to test the shop the way a customer would use it.
+
+00:00:36.627 --> 00:00:41.790
+It works through Playwright, a free tool that lets AI click and type in a real browser.
+
+00:00:42.040 --> 00:00:45.368
+We give it the shop's rules, and tell it not to change anything.
+
+00:00:48.568 --> 00:00:51.021
+About two minutes later, we have a report.
+
+00:00:51.271 --> 00:00:54.813
+Two kettles should cost $60. The shop says $30.
+
+00:00:55.063 --> 00:00:56.940
+Ten kettles? Still $30.
+
+00:00:57.190 --> 00:01:01.990
+It also managed to order zero kettles, and to buy without an email address.
+
+00:01:04.290 --> 00:01:07.597
+Next, we show Claude what to fix, right inside Chrome.
+
+00:01:07.847 --> 00:01:11.324
+In the developer tools, we turn on comments, and click the total.
+
+00:01:11.574 --> 00:01:13.366
+We write what's wrong, and send it.
+
+00:01:13.616 --> 00:01:17.605
+Then we leave a second comment, asking for a clearer name on the button.
+
+00:01:19.605 --> 00:01:22.784
+Claude changes the code, and replies to each comment.
+
+00:01:23.034 --> 00:01:27.044
+Now two kettles cost $60, and the button says Place order.
+
+00:01:29.644 --> 00:01:31.735
+We run the tests again, and one fails.
+
+00:01:31.985 --> 00:01:34.161
+It's still looking for a button called Buy.
+
+00:01:34.411 --> 00:01:37.653
+The shop is right this time. The test is out of date.
+
+00:01:39.953 --> 00:01:42.854
+Playwright comes with a helper for this, called the healer.
+
+00:01:43.104 --> 00:01:45.472
+We tell it the button was renamed on purpose.
+
+00:01:45.722 --> 00:01:49.370
+It changes one line in the test, and everything passes again.
+
+00:01:52.070 --> 00:01:54.694
+For the last part, we break the shop ourselves.
+
+00:01:54.944 --> 00:01:58.869
+Free delivery now starts at $500, instead of $50.
+
+00:01:59.119 --> 00:02:03.791
+A test fails, and we ask Claude to find out why, without changing any files.
+
+00:02:06.291 --> 00:02:08.808
+Its answer: the site is wrong, not the test.
+
+00:02:09.058 --> 00:02:12.386
+It points to the exact line, and the number that should be 50.
+
+00:02:16.086 --> 00:02:17.665
+Two tips before you try it.
+
+00:02:17.915 --> 00:02:21.760
+Only ask AI to repair a test when you know the change was
+
+00:02:21.760 --> 00:02:25.403
+made on purpose. Otherwise, you could hide a real bug.
+
+00:02:25.653 --> 00:02:30.154
+And check what it tells you. In our run, one of its summaries got a price wrong.
+
+00:02:31.954 --> 00:02:36.498
+The full steps, with messages you can copy, are in the written guide on this page.
+
+00:02:36.748 --> 00:02:38.049
+Thanks for watching.
+
