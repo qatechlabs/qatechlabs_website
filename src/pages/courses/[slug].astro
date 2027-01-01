@@ -3,11 +3,13 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import FAQ from '../../components/FAQ.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
+import EarlyBird from '../../components/EarlyBird.astro';
 import { getCollection, render } from 'astro:content';
-import { site, batches, batchRules, batchSize, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
+import { site, batches, batchRules, bundle, batchSize, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
 import { curriculum } from '../../data/curriculum';
 import { interviewFor } from '../../data/interview';
 import { breadcrumbs, orgRef } from '../../lib/seo';
+import { openBatch } from '../../lib/early-bird';
 
 export async function getStaticPaths() {
   const courses = await getCollection('courses');
@@ -19,6 +21,11 @@ const { Content } = await render(course);
 const liveBatch = batches.find((b) => b.course === course.id);
 const courseBatches = batches.filter((b) => b.course === course.id && b.starts && new Date(b.starts) >= new Date());
 const cap = batchSize(d.price);
+// Still taking enrolments up to a week after its demo, so the sign-up form keeps the batch details that long.
+const enrolBatch = openBatch(batches, course.id, batchRules.waitDays);
+const batchNames = new Intl.ListFormat('en-GB').format(batches.map((b) => b.title));
+const inBundle = bundle.courses.includes(course.id);
+const bundleFull = (await getCollection('courses')).filter((c) => bundle.courses.includes(c.id)).reduce((n, c) => n + c.data.price, 0);
 const pdfHref = `/downloads/syllabus/${course.id}.pdf`;
 const courseUrl = new URL(`/courses/${course.id}`, site.url).href;
 const weeks = Number.parseInt(d.duration, 10);
@@ -183,11 +190,11 @@ const courseFaq = [
 
       <section id="batches" class="cp-s">
         <h2 class="cp-h">Demo class and batch start</h2>
-        <p class="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted">{liveBatch ? <>Every batch begins with a free demo class. Live classes start once the batch is formed: the day it is full, or {batchRules.waitDays} days after the demo, whichever comes first.{cap && ` A batch takes at most ${cap} students.`}</> : <>Live batches run for Playwright + TypeScript and Full Stack Testing for now. Join the waitlist and we will message you when a demo for this course is planned.{cap && ` A batch takes at most ${cap} students.`}</>}</p>
+        <p class="mt-2 max-w-[68ch] text-sm leading-relaxed text-muted">{liveBatch ? <>Every batch begins with a free demo class. Live classes start once the batch is formed: the day it is full, or {batchRules.waitDays} days after the demo, whichever comes first.{cap && ` A batch takes at most ${cap} students.`}</> : <>Live batches run for {batchNames} for now. Join the waitlist and we will message you when a demo for this course is planned.{cap && ` A batch takes at most ${cap} students.`}</>}</p>
         <div data-batch-list class="mt-2">
           {courseBatches.map((b) => (
             <div class="cp-b" data-starts={b.starts}>
-              <div><p class="font-semibold text-ink">Free demo on {fmt(b.starts)}{b.time && `, ${b.time}`}</p><p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode}.</p></div>
+              <div><p class="font-semibold text-ink">Free demo on {fmt(b.starts)}{b.time && `, ${b.time}`}</p><p class="mt-1 text-sm text-muted">{b.schedule}{b.classesFrom && `, from ${fmt(b.classesFrom)} at the earliest`}. {b.duration}, {b.mode}.</p></div>
               <a href={`/contact?intent=demo&course=${encodeURIComponent(d.shortTitle)}`} class="btn-dark shrink-0">Book the free demo</a>
             </div>
           ))}
@@ -215,13 +222,15 @@ const courseFaq = [
 
     <aside class="cp-fee lg:sticky lg:top-[124px] lg:self-start">
       <p class="text-sm text-muted">Course fee</p>
-      <p class="mt-1 font-display text-4xl font-bold tracking-tight text-ink">{formatPrice(d.price)} {d.originalPrice && <span class="ml-1 text-lg font-normal text-dim line-through">{formatPrice(d.originalPrice)}</span>}</p>
+      <p class="mt-1 font-display text-4xl font-bold tracking-tight text-ink" data-fee-of={course.id} data-fee="full" data-was>{formatPrice(d.price)}</p>
+      <EarlyBird id={course.id} regular={d.price} class="mt-2" />
       <p class="mt-4 text-sm font-semibold text-ink">Or pay in two parts</p>
       <dl class="cp-split">
-        <div><dt><b>{inst.upfrontPercent}%</b> when you enrol</dt><dd>{formatPrice(upfrontAmount(d.price))}</dd></div>
-        <div><dt><b>{100 - inst.upfrontPercent}%</b> within {inst.balanceDays} days after regular classes start</dt><dd>{formatPrice(balanceAmount(d.price))}</dd></div>
+        <div><dt><b>{inst.upfrontPercent}%</b> when you enrol</dt><dd data-fee-of={course.id} data-fee="part">{formatPrice(upfrontAmount(d.price))}</dd></div>
+        <div><dt><b>{100 - inst.upfrontPercent}%</b> within {inst.balanceDays} days after regular classes start</dt><dd data-fee-of={course.id} data-fee="balance">{formatPrice(balanceAmount(d.price))}</dd></div>
       </dl>
       <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol now</a>
+      {inBundle && <a href="/courses/bundle" class="cp-bd" data-offer-only={bundle.id} hidden><b>Take three courses for {formatPrice(bundle.price)}</b><span>Playwright, AI for Testers and the SDET Bootcamp. At normal fees they cost {formatPrice(bundleFull)}.</span></a>}
       <a href={whatsappLink(site.demoMessage + d.shortTitle)} target="_blank" rel="noopener" class="btn-ghost-light mt-3 w-full">Book a free demo class</a>
       <a href={pdfHref} download class="btn-ghost-light mt-3 w-full">Download syllabus (PDF)</a>
       <ul class="mt-5 space-y-2 border-t border-line pt-4 text-sm text-muted-strong" aria-label="Before you pay">
@@ -244,14 +253,15 @@ const courseFaq = [
   <div class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-black/95 px-4 py-3 backdrop-blur lg:hidden" data-sticky-enrol>
     <div class="flex items-center justify-between gap-3 pr-16">
       <div class="min-w-0">
-        <p class="truncate text-xs font-semibold text-lab-300">First two classes risk-free</p>
-        <p class="text-lg font-bold text-ink">{formatPrice(d.price)}</p>
+        <p class="truncate text-xs font-semibold text-lab-300" data-offer-none={course.id}>First two classes risk-free</p>
+        <EarlyBird id={course.id} regular={d.price} short />
+        <p class="text-lg font-bold text-ink" data-fee-of={course.id} data-fee="full" data-was>{formatPrice(d.price)}</p>
       </div>
       <a href="#enrol" data-enrol class="btn-primary shrink-0 px-5">Enrol now</a>
     </div>
   </div>
   <div class="h-20 lg:hidden" aria-hidden="true"></div>
-  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} batch={courseBatches[0]} course={{ duration: d.duration, sessions: d.sessions, hours: d.hours }} />
+  <EnrolModal id={course.id} title={d.title} shortTitle={d.shortTitle} price={d.price} batch={enrolBatch} course={{ duration: d.duration, sessions: d.sessions, hours: d.hours }} />
 </Base>
 
 <script>
@@ -366,6 +376,7 @@ const courseFaq = [
   .cp-b[hidden] { display: none; }
   .cp-tr { display: grid; gap: 20px; align-items: center; } @media (min-width: 640px) { .cp-tr { grid-template-columns: 150px minmax(0, 1fr); gap: 28px; } }
   .cp-tr img { width: 150px; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 90px 90px 18px 18px; }
+  .cp-bd { display: block; margin-top: 12px; padding: 12px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.45; color: var(--color-muted); border: 1px solid color-mix(in srgb, var(--a1) 45%, transparent); transition: border-color .3s; } .cp-bd:hover { border-color: var(--a1); } .cp-bd b { display: block; color: var(--color-ink); }
   .cp-split { margin-top: 8px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
   .cp-split div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; font-size: 13.5px; color: var(--color-muted-strong); }
   .cp-split div + div { border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }

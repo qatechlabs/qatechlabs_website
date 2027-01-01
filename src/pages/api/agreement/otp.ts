@@ -5,8 +5,8 @@
  * Returns { otp: false } when no OTP channel is configured (the agreement is then accepted without a code).
  */
 import type { APIRoute } from 'astro';
-import { getEntry } from 'astro:content';
 import { json } from '../../../lib/razorpay';
+import { enrolItem } from '../../../lib/quote';
 import { OTP_TTL_MS, agreementSecret, clientIp, hashCode, limited, newCode, normPhone, otpChannels, sendEmail, sendOtpWhatsApp, signToken } from '../../../lib/agreement';
 
 export const prerender = false;
@@ -20,7 +20,7 @@ export const POST: APIRoute = async ({ request }) => {
   try { body = await request.json(); } catch { return json({ error: 'bad_request' }, 400); }
   const course = clean(body.course, 80), name = clean(body.name), email = clean(body.email).toLowerCase(), phone = clean(body.phone, 20);
   if (!name || !/^\S+@\S+\.\S+$/.test(email) || !/^[+\d][\d\s-]{6,18}$/.test(phone)) return json({ error: 'invalid_details' }, 400);
-  if (!course || !(await getEntry('courses', course))) return json({ error: 'unknown_item' }, 404);
+  if (!(await enrolItem(course))) return json({ error: 'unknown_item' }, 404);
 
   const ch = otpChannels();
   if (!ch.whatsapp && !ch.email) return json({ otp: false });

@@ -7,8 +7,9 @@
  * (older clients may send { course } instead of kind/id)
  * Courses also need { agreement }: the signed acceptance from /api/agreement/accept for the same
  * course, email and phone. Its ID, version, time, IP and OTP channel go into the order notes.
- * Creates a Razorpay order. The amount always comes from the content files on
- * the server, never from the browser.
+ * The fee is counted again here: if it is no longer the one the student signed for, no order is made (409 fee_changed).
+ * Creates a Razorpay order. The amount always comes from the content files and
+ * src/config/site.ts on the server, never from the browser.
  */
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
@@ -17,6 +18,7 @@ import { upfrontAmount, balanceAmount } from '../../../config/site';
 import { PRO_PLANS, isProPlan } from '../../../config/testdata-pro';
 import { MASKING_PLANS, isMaskingPlan } from '../../../config/masking';
 import { maskingPrivateKey } from '../../../lib/masking-key';
+import { enrolItem, feeChanged, quoteFor } from '../../../lib/quote';
 import { agreementSecret, normPhone, readToken, type Acceptance } from '../../../lib/agreement';
 
 export const prerender = false;
@@ -47,14 +49,21 @@ export const POST: APIRoute = async ({ request }) => {
   let title: string, price: number;
   let plan: 'full' | 'part' = 'full';
   let agreement: Record<string, string> = {};
+  let batch = '', early = false;
   if (kind === 'course') {
-    const course = id ? await getEntry('courses', id) : undefined;
+    const course = await enrolItem(id);
     if (!course) return json({ error: 'unknown_item' }, 404);
-    title = course.data.title;
-    price = course.data.price;
+    title = course.title;
     if (body.plan === 'part') plan = 'part';
     const acc = readToken<Acceptance>(agreementSecret(), 'acc', body.agreement);
     if (!acc || acc.c !== id || acc.e !== email.toLowerCase() || acc.p !== normPhone(phone)) return json({ error: 'agreement_required' }, 400);
+    let quote;
+    try { quote = await quoteFor(id); } catch (err) { console.error(err); return json({ error: 'order_failed' }, 502); }
+    if (!quote) return json({ error: 'offer_ended' }, 409);
+    if (acc.fee !== quote.fee) return json(feeChanged(quote), 409);
+    price = quote.fee;
+    early = Boolean(quote.early);
+    batch = quote.batchIds.join(',');
     agreement = { agreement_id: acc.id, agreement_v: acc.v, agreement_at: acc.at, agreement_ip: acc.ip.slice(0, 45), agreement_otp: acc.otp };
   } else if (kind === 'masking') {
     if (!isMaskingPlan(id)) return json({ error: 'unknown_item' }, 404);
@@ -76,15 +85,18 @@ export const POST: APIRoute = async ({ request }) => {
 
   try {
     const charge = plan === 'part' ? upfrontAmount(price) : price;
-    const label = plan === 'part' ? `${title} (60% at enrolment)` : title;
+    const extra = [...(early ? ['early bird'] : []), ...(plan === 'part' ? ['60% at enrolment'] : [])].join(', ');
+    const label = extra ? `${title} (${extra})` : title;
     const order = await createOrder(keys, {
       amount: Math.round(charge * 100),
       receipt: `${id}-${Date.now()}`.slice(0, 40),
+      // Razorpay allows at most 15 notes; a part payment for a batch uses all 15.
       notes: {
         kind, item_id: id, item: label.slice(0, 250), name, email, phone, plan,
         ...(kind === 'masking' ? { company } : {}),
         ...(plan === 'part' ? { course_fee: String(price), balance_due: String(balanceAmount(price)) } : {}),
         ...agreement,
+        ...(batch ? { batch } : {}), // how the early-bird seats are counted
       },
     });
     return json({ keyId: keys.keyId, orderId: order.id, amount: order.amount, currency: order.currency, title: label, plan });

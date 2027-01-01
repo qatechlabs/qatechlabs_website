@@ -8,9 +8,11 @@ import AgreementTerms from './AgreementTerms.astro';
 import { agreementTicks } from '../lib/agreement-copy';
 interface Props {
   kind?: 'course' | 'resource' | 'pro' | 'masking'; id: string; title: string; shortTitle: string; price: number; plans?: { id: string; label: string; price: number }[];
-  batch?: { title: string; starts: string; time?: string; schedule: string; duration: string }; course?: { duration: string; sessions: number; hours: number };
+  batch?: { title: string; starts: string; time?: string; schedule: string; duration: string; classesFrom?: string }; course?: { duration: string; sessions: number; hours: number };
+  /** Bundle only: its own wording for the agreement's start, duration and refund cut-off rows. */
+  terms?: { start: string; duration: string; cutoff: string };
 }
-const { kind = 'course', id, title, shortTitle, price, plans = [], batch, course } = Astro.props;
+const { kind = 'course', id, title, shortTitle, price, plans = [], batch, course, terms } = Astro.props;
 const fmtDate = (s: string) => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const agreeTicks = agreementTicks(site.payments.instalment.balanceDays);
 const contactHref = kind === 'course' ? `/contact?course=${encodeURIComponent(shortTitle)}` : kind === 'pro' || kind === 'masking' ? '/contact?intent=tool' : `/contact?resource=${encodeURIComponent(shortTitle)}`;
@@ -19,13 +21,14 @@ const radio = 'flex cursor-pointer items-start gap-3 rounded-xl border border-li
 const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-2.5 text-base text-ink focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
 ---
 <dialog id="enrol-dialog" class="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-line bg-surface p-0 text-ink shadow-glow backdrop:bg-black/40 backdrop:backdrop-blur-sm"
-  data-kind={kind} data-id={id} data-title={title} data-contact={contactHref} data-name={site.name} data-w3f={site.web3formsKey} data-price={formatPrice(price)} data-part={formatPrice(upfrontAmount(price))}>
+  data-kind={kind} data-id={id} data-title={title} data-contact={contactHref} data-name={site.name} data-w3f={site.web3formsKey} data-price={formatPrice(price)} data-total={price} data-partn={upfrontAmount(price)} data-balance={balanceAmount(price)} data-part={formatPrice(upfrontAmount(price))}>
   <form id="enrol-form" method="dialog" class="p-6 sm:p-8" novalidate>
     <div class="flex items-start justify-between gap-4">
       <div>
         <p class="text-xs font-semibold uppercase tracking-wider text-lab-300">{kind === 'course' ? 'Enrol' : kind === 'pro' ? 'Buy Pro' : kind === 'masking' ? 'Buy a licence' : 'Buy and download'}</p>
         <h2 class="mt-1 text-xl font-bold">{title}</h2>
-        <p id="enrol-price" class="mt-1 text-2xl font-extrabold">{formatPrice(price)}</p>
+        <p id="enrol-price" class="mt-1 text-2xl font-extrabold" data-fee-of={kind === 'course' ? id : undefined} data-fee="full" data-was>{formatPrice(price)}</p>
+        <p id="enrol-early" class="mt-1 hidden text-sm text-muted"></p>
       </div>
       <button type="button" id="enrol-close" class="rounded-full border border-line p-1.5 text-muted hover:text-ink" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -47,11 +50,11 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         <legend class="mb-2 text-sm font-medium">How would you like to pay?</legend>
         <label class={radio}>
           <input type="radio" name="plan" value="full" checked class="mt-1 accent-lab-500" />
-          <span class="text-sm"><span class="font-semibold">Pay in full</span> · {formatPrice(price)}</span>
+          <span class="text-sm"><span class="font-semibold">Pay in full</span> · <span data-fee-of={id} data-fee="full">{formatPrice(price)}</span></span>
         </label>
         <label class={radio}>
           <input type="radio" name="plan" value="part" class="mt-1 accent-lab-500" />
-          <span class="text-sm"><span class="font-semibold">Pay {inst.upfrontPercent}% now</span> · {formatPrice(upfrontAmount(price))}<span class="mt-0.5 block text-xs text-dim">Balance {formatPrice(balanceAmount(price))} due within {inst.balanceDays} days after the regular sessions start, by {site.payments.balanceMethods}.</span></span>
+          <span class="text-sm"><span class="font-semibold">Pay {inst.upfrontPercent}% now</span> · <span data-fee-of={id} data-fee="part">{formatPrice(upfrontAmount(price))}</span><span class="mt-0.5 block text-xs text-dim" data-fee-of={id} data-fee="balance">Balance {formatPrice(balanceAmount(price))} due within {inst.balanceDays} days after the regular sessions start, by {site.payments.balanceMethods}.</span></span>
         </label>
       </fieldset>
     )}
@@ -77,11 +80,12 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         <p class="mt-1 text-xs text-dim">You can read it any time on <a href="/enrolment-agreement" target="_blank" class="underline">its own page</a>.</p>
         <div class="agree-box mt-3 max-h-64 overflow-y-auto rounded-xl border border-line bg-surface-2 p-4 text-sm prose-ql">
           <AgreementTerms signatures={false} student="As entered in step 1" guardian="If you are under 18, your parent or guardian must enrol you: please contact us" course={`${title}${batch ? `, ${batch.title}` : ''}`}
-            start={batch ? `Free demo class on ${fmtDate(batch.starts)}. Live classes start once the batch is formed, at most 7 days after the demo. ${batch.schedule}` : 'Live classes start once the batch is formed, at most 7 days after its demo class. The demo date and timings are confirmed to you by email or WhatsApp'}
-            duration={course ? `${batch?.duration ?? course.duration} · ${course.sessions} live sessions · about ${course.hours} hours, plus recordings` : 'As on the course page'}
+            feeOf={id}
+            start={terms ? terms.start : batch ? `Free demo class on ${fmtDate(batch.starts)}. Live classes start once the batch is formed, at most 7 days after the demo${batch.classesFrom ? ` and not before ${fmtDate(batch.classesFrom)}` : ''}. ${batch.schedule}` : 'Live classes start once the batch is formed, at most 7 days after its demo class. The demo date and timings are confirmed to you by email or WhatsApp'}
+            duration={terms ? terms.duration : course ? `${batch?.duration ?? course.duration} · ${course.sessions} live sessions · about ${course.hours} hours, plus recordings` : 'As on the course page'}
             fee={formatPrice(price)} upfront={`${formatPrice(upfrontAmount(price))} if you pay in two parts (or the full fee now)`}
             balance={`${formatPrice(balanceAmount(price))} within ${site.payments.instalment.balanceDays} days after the regular sessions start`}
-            cutoff="The start of the third live session of your batch" makeupDays="14" certificate="75" policiesDate="the day you sign" />
+            cutoff={terms ? terms.cutoff : 'The start of the third live session of your batch'} makeupDays="14" certificate="75" policiesDate="the day you sign" />
         </div>
         <fieldset class="mt-4 grid gap-2">
           <legend class="mb-1 text-sm font-medium">Tick each point to confirm</legend>
@@ -116,12 +120,26 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
 </dialog>
 
 <script>
+  import { loadOffers, paintFees, rupees, type PublicQuote } from '../lib/offers-client';
   const dialog = document.getElementById('enrol-dialog') as HTMLDialogElement | null;
   if (dialog) {
     const form = document.getElementById('enrol-form') as HTMLFormElement;
     const errorBox = document.getElementById('enrol-error')!;
     const pay = document.getElementById('enrol-pay') as HTMLButtonElement;
-    const { kind, id, title, contact, name: brand, w3f, price, part } = dialog.dataset;
+    const { kind, id, title, contact, name: brand, w3f } = dialog.dataset;
+    let { price, part } = dialog.dataset;
+    // Courses: the total fee on screen. It is what the student signs for, and the server checks it is still the fee.
+    let fee = Number(dialog.dataset.total);
+    const early = document.getElementById('enrol-early');
+    const setFee = (q: PublicQuote) => {
+      fee = q.fee; price = rupees(q.fee); part = rupees(q.part);
+      paintFees(dialog, id!, q);
+      if (early) {
+        early.textContent = q.left ? `Early-bird fee: ${q.left} of ${q.total} seats left. The normal fee is ${rupees(q.regular)}.` : '';
+        early.classList.toggle('hidden', !q.left);
+      }
+      if (!pay.disabled) pay.textContent = payText();
+    };
     const plan = () => (form.querySelector<HTMLInputElement>('input[name="plan"]:checked')?.value === 'part' ? 'part' : 'full');
     const proPlan = () => form.querySelector<HTMLInputElement>('input[name="proplan"]:checked');
     const hasPlans = kind === 'pro' || kind === 'masking';
@@ -171,7 +189,22 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const showError = (html: string) => { errorBox.innerHTML = html; errorBox.classList.remove('hidden'); };
     const busy = (on: boolean, label = 'Opening secure checkout…') => { pay.disabled = on; pay.textContent = on ? label : payText(); };
 
-    const open = () => { errorBox.classList.add('hidden'); dialog.showModal(); };
+    const open = () => {
+      errorBox.classList.add('hidden'); dialog.showModal();
+      // The seat count may be older than this page, so ask again. Once the agreement is open the fee only changes with a message.
+      if (kind === 'course') loadOffers(true).then((o) => {
+        if (step !== 'details') return;
+        setFee(o[id!] ?? { fee: Number(dialog.dataset.total), regular: Number(dialog.dataset.total), part: Number(dialog.dataset.partn), balance: Number(dialog.dataset.balance), left: 0, total: 0 });
+      });
+    };
+    const feeMoved = (q: PublicQuote) => {
+      acceptance = ''; otpSent = false; otpToken = '';
+      el('agree-code')?.classList.add('hidden');
+      busy(false); setFee(q);
+      showError(q.left ? `An early-bird seat is available: the fee is now <strong>${rupees(q.fee)}</strong>. Please check the updated agreement and sign again.`
+        : `The last early-bird seat was just taken, so the fee is now <strong>${rupees(q.fee)}</strong>. Nothing has been charged. If you want to go ahead, please check the updated agreement and sign again.`);
+    };
+    const ended = 'This offer has ended because its early-bird seats are taken. Nothing has been charged. You can still enrol in each course from its own page.';
     const el = (x: string) => document.getElementById(x);
     const showStep = (next: 'details' | 'agree') => {
       step = next;
@@ -220,10 +253,12 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       if (!typedName) return showError('Please type your full name to sign.');
       const sign = async (code: string) => {
         busy(true, 'Signing the agreement…');
-        const r: any = await post('/api/agreement/accept', { course: id, ...details, typedName, ticks, token: otpToken, code });
+        const r: any = await post('/api/agreement/accept', { course: id, ...details, typedName, ticks, fee, token: otpToken, code });
         if (r.ok && r.acceptance) { acceptance = r.acceptance; return startPayment(details, company, acceptance); }
+        if (r.error === 'fee_changed' && r.quote) return feeMoved(r.quote);
         busy(false);
         const msg: Record<string, string> = {
+          offer_ended: ended,
           otp_wrong: 'That code is not right. Please check it and try again.',
           otp_expired: 'The code has expired. Tap "Send the code again".',
           otp_mismatch: 'Your details changed after the code was sent. Tap "Send the code again".',
@@ -265,7 +300,9 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         ]);
         const order = await res.json().catch(() => ({}));
         if (!res.ok) {
+          if (order.error === 'fee_changed' && order.quote) return feeMoved(order.quote);
           busy(false);
+          if (order.error === 'offer_ended') return showError(ended);
           if (order.error === 'not_configured') return showError(`Online payment is being set up. Please <a class="underline" href="${contact}&intent=enrol">contact us</a> and we will send you a payment link today.`);
           if (order.error === 'invalid_details') return showError('Please check your name, email and phone number.');
           if (order.error === 'agreement_required') { acceptance = ''; otpSent = false; return showError('Please sign the agreement again before paying.'); }

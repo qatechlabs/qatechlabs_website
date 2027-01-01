@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
+import EarlyBird from '../components/EarlyBird.astro';
 import { getCollection } from 'astro:content';
-import { site, batches, batchRules, batchSize, formatPrice } from '../config/site';
+import { site, batches, batchRules, batchSize, bundle, earlyBirdRules, formatPrice } from '../config/site';
 
 const courses = await getCollection('courses');
 const dated = (s: string) => !!s && new Date(s + 'T23:59:59+05:30') >= new Date();
@@ -16,6 +17,8 @@ const noDate = courses.filter((c) => !batches.some((b) => b.course === c.id)).so
 const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 // "10:30 AM IST" becomes "10:30" for the countdown; anything unreadable counts down to midnight.
 const to24 = (t: string) => { const m = t.match(/(\d{1,2}):(\d{2})\s*(AM|PM)/i); if (!m) return undefined; const h = (Number(m[1]) % 12) + (/pm/i.test(m[3]) ? 12 : 0); return `${String(h).padStart(2, '0')}:${m[2]}`; };
+const names = new Intl.ListFormat('en-GB').format(demos.map((b) => b.title));
+const bundleFull = courses.filter((c) => bundle.courses.includes(c.id)).reduce((n, c) => n + c.data.price, 0);
 const steps = [
   { t: 'Join the free demo class', b: 'One live class with the trainer. You see how the course is taught and ask anything before you pay.' },
   { t: 'Enrol if it suits you', b: `Seats are filled in the order students enrol. A batch of a course above ${formatPrice(batchRules.maxSizeAbove)} takes at most ${batchRules.maxSize} students.` },
@@ -31,7 +34,7 @@ const recordings = [
   { title: 'Reading a k6 report: p95, throughput and what to say to your PM', meta: 'Performance · 38 min' },
 ];
 ---
-<Base title="Demo dates" seoTitle="Free Demo Class Dates for Live QA Batches | QA Tech Labs" description="Free demo class dates for the live Playwright + TypeScript and Full Stack Testing batches at QA Tech Labs. Live classes start once the batch is formed, at most one week after the demo.">
+<Base title="Demo dates" seoTitle="Free Demo Class Dates for Live QA Batches | QA Tech Labs" description={`Free demo class dates for live QA batches: ${names}. Live classes start once the batch is formed, at most one week after the demo.`}>
   <section class="bg-surface-2 py-16">
     <div class="container-x">
       <SectionHeading level={1} eyebrow="Batches" title="Free demo class dates" subtitle={`Every batch begins with a free demo class. Live classes start once the batch is formed, at most ${batchRules.waitDays} days after the demo. All sessions are live online and recorded.`} />
@@ -48,17 +51,32 @@ const recordings = [
           <div class="min-w-0">
             <h2 class="row-t">{b.title}</h2>
             <p class="mt-3 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />{b.starts ? <>Demo on {fmt(b.starts)}{b.time && `, ${b.time}`}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} data-countdown-time={to24(b.time)} aria-hidden="true"></span></> : 'The demo date is being fixed. Ask for it and we message you the day it is set.'}</p>
-            <p class="mt-1 text-sm text-muted">Live classes start once the batch is formed, at most {batchRules.waitDays} days after the demo.</p>
+            <p class="mt-1 text-sm text-muted">Live classes start once the batch is formed, at most {batchRules.waitDays} days after the demo{b.classesFrom && ` and not before ${fmt(b.classesFrom)}`}.</p>
             <p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode.toLowerCase()}.</p>
             {b.data && batchSize(b.data.price) && <p class="mt-1 text-sm text-muted">At most {batchSize(b.data.price)} students in the batch.</p>}
           </div>
           <div class="bt-act">
-            {b.data && <span class="row-p">{formatPrice(b.data.price)}</span>}
+            {b.data && <span class="row-p" data-fee-of={b.course} data-fee="full" data-was>{formatPrice(b.data.price)}</span>}
+            {b.data && <EarlyBird id={b.course} regular={b.data.price} short />}
             <a href={`/contact?intent=demo&course=${encodeURIComponent(b.data?.shortTitle ?? b.title)}`} class="btn-primary">{b.starts ? 'Book the free demo' : 'Tell me the demo date'}</a>
             <a href={`/courses/${b.course}`} class="text-sm font-semibold text-lab-300 underline underline-offset-4">Course details</a>
           </div>
         </article>
       ))}
+    </div>
+
+    <div class="eb-box" data-offer-only={bundle.id} hidden>
+      <div>
+        <h2 class="nd-t">Take three together for {formatPrice(bundle.price)}</h2>
+        <p class="nd-s">{bundle.title}. At normal fees the three cost {formatPrice(bundleFull)}.</p>
+        <EarlyBird id={bundle.id} regular={bundleFull} short class="mt-2" />
+      </div>
+      <a href="/courses/bundle" class="btn-primary shrink-0">See the bundle</a>
+    </div>
+
+    <div class="hw" id="early-bird">
+      <h2 class="nd-t">How the early-bird fee works</h2>
+      <p class="hw-n">The first {earlyBirdRules.seats} paid seats in each batch get the early-bird fee. After that the fee is the normal one again, which is the same fee we charged before this offer. A seat counts once it is paid, in full or the first {site.payments.instalment.upfrontPercent}%. The number of seats left comes from real payments. If enrolment for a batch closes with seats unsold, the offer ends with it.</p>
     </div>
 
     <div class="hw" id="how-a-batch-starts">
@@ -72,7 +90,7 @@ const recordings = [
     {noDate.length > 0 && (
       <div class="nd">
         <h2 class="nd-t">No live batch planned yet for these</h2>
-        <p class="nd-s">Live batches run for the two courses above for now. Pick another course and we will message you when its demo is planned.</p>
+        <p class="nd-s">Live batches run for the courses above for now. Pick another course and we will message you when its demo is planned.</p>
         <ul class="nd-l">
           {noDate.map((c) => <li><a href={`/contact?intent=waitlist&course=${encodeURIComponent(c.data.shortTitle)}`}><span>{c.data.shortTitle}</span><em>Tell me when it opens</em></a></li>)}
         </ul>
@@ -115,6 +133,7 @@ const recordings = [
   @media (min-width: 900px) { .bt { grid-template-columns: 170px minmax(0, 1fr) auto !important; column-gap: 40px !important; align-items: center; } .bt-act { align-items: flex-end; } }
   .bt-date small { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--a1l); }
   .bt-tba b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; line-height: 1.1; letter-spacing: -.03em; color: var(--color-ink); max-width: 9ch; }
+  .eb-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-top: 40px; padding: 22px 24px; border-radius: 18px; border: 1px solid color-mix(in srgb, var(--a1) 45%, transparent); }
   .hw { margin-top: 56px; }
   .hw-l { margin-top: 22px; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); }
   .hw-l li { display: flex; gap: 14px; padding: 18px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }

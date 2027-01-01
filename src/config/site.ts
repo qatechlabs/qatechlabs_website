@@ -125,29 +125,88 @@ export const batchSize = (price: number) => (price > batchRules.maxSizeAbove ? b
 
 /**
  * Free demo classes, one entry per course that is currently forming a batch.
+ * `id` names the batch in Razorpay order notes, so never reuse one: a new batch gets a new id.
  * `starts` is the DEMO date (YYYY-MM-DD), not the first class; leave it '' until the date is fixed and the
  * site shows "demo date to be announced". Past dates are hidden automatically. `time` is the demo's time.
+ * `classesFrom` is the earliest first class, if enough students have enrolled by then.
+ * `earlyBird` is the fee for the first `earlyBirdRules.seats` paid seats; leave it out for no offer.
+ * `paidOutside` is how many students paid for this batch outside the website (direct UPI or cash). The site
+ * counts its own Razorpay payments by itself, so add only the ones it cannot see.
  */
-export const batches: { course: string; title: string; starts: string; time: string; schedule: string; duration: string; mode: string }[] = [
+export interface Batch {
+  id: string; course: string; title: string; starts: string; time: string; schedule: string; duration: string; mode: string;
+  classesFrom?: string; earlyBird?: number; paidOutside?: number;
+}
+export const batches: Batch[] = [
   {
+    id: 'playwright-2027-01',
     course: 'playwright-typescript-automation',
     title: 'Playwright + TypeScript Automation',
-    starts: '2026-12-16',
+    starts: '2027-01-09',
     time: '10:30 AM IST',
-    schedule: 'Mon to Thu, 7:00 to 8:30 PM IST (8:30 to 10:00 AM EST)',
+    classesFrom: '2027-01-11',
+    schedule: 'Mon to Thu, 7:30 to 9:00 AM IST',
     duration: '12 weeks',
     mode: 'Live online + recordings',
+    earlyBird: 21500,
+    paidOutside: 0,
   },
   {
+    id: 'ai-testers-2027-01',
+    course: 'ai-for-testers',
+    title: 'AI for Testers',
+    starts: '2027-01-10',
+    time: '10:30 AM IST',
+    classesFrom: '2027-01-16',
+    schedule: 'Sat and Sun, 2:00 to 5:00 PM IST (two sessions a day)',
+    duration: '4 weeks',
+    mode: 'Live online + recordings',
+    earlyBird: 8500,
+    paidOutside: 0,
+  },
+  {
+    id: 'sdet-bootcamp-2027-02',
+    course: 'sdet-interview-bootcamp',
+    title: 'SDET Interview Bootcamp',
+    starts: '2027-02-07',
+    time: '10:30 AM IST',
+    classesFrom: '2027-02-13',
+    schedule: 'Sat and Sun, 2:00 to 5:00 PM IST (two sessions a day)',
+    duration: '3 weeks',
+    mode: 'Live online + recordings',
+    earlyBird: 5000,
+    paidOutside: 0,
+  },
+  {
+    id: 'full-stack-2027-02',
     course: 'full-stack-testing',
     title: 'Full Stack Testing',
-    starts: '2026-12-22',
+    starts: '2027-02-20',
     time: '10:30 AM IST',
-    schedule: 'Four live classes a week, 90 minutes each',
+    classesFrom: '2027-02-22',
+    schedule: 'Mon to Thu, 7:30 to 9:00 PM IST',
     duration: '20 weeks',
     mode: 'Live online + recordings',
+    earlyBird: 47000,
+    paidOutside: 0,
   },
 ];
+
+/**
+ * Early-bird rule: the first `seats` paid seats of a batch get its `earlyBird` fee, then the fee is the course's
+ * normal `price` again. The offer also ends when enrolment for the batch closes (`batchRules.waitDays` after the demo).
+ * Payments are counted from `countFrom`, the day the offer was announced. See src/lib/early-bird.ts.
+ */
+export const earlyBirdRules = { seats: 5, countFrom: '2027-01-01' };
+
+/** Three courses bought together. It takes one early-bird seat in each batch, so it is sold only while all three have one left. */
+export const bundle = {
+  id: 'playwright-ai-bootcamp',
+  title: 'Playwright + AI for Testers + SDET Interview Bootcamp',
+  courses: ['playwright-typescript-automation', 'ai-for-testers', 'sdet-interview-bootcamp'],
+  price: 34000,
+};
+
 /** The demos that have a date today or later, soonest first. */
 export const upcomingDemos = () => batches.filter((b) => b.starts && new Date(b.starts + 'T23:59:59+05:30') >= new Date()).sort((a, b) => a.starts.localeCompare(b.starts));
 

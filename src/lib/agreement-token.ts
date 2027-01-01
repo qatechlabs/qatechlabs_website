@@ -29,5 +29,5 @@ export const normName = (s: string) => s.toLowerCase().replace(/[^a-zऀ-෿]+/g
 export const fingerprint = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 
 export interface OtpToken { exp: number; n: string; h: string; e: string; p: string; c: string; ch: string }
-export interface Acceptance { exp: number; id: string; v: string; c: string; nm: string; e: string; p: string; at: string; ip: string; ua: string; otp: string }
+export interface Acceptance { exp: number; id: string; v: string; c: string; nm: string; e: string; p: string; at: string; ip: string; ua: string; otp: string; /** total fee (INR) the student saw and signed for */ fee: number }
 

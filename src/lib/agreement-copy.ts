@@ -19,7 +19,7 @@ export type AcceptanceRecord = {
 };
 
 /** Subject and plain-text body of the proof copy sent to the owner. */
-export function ownerCopy(r: AcceptanceRecord, opts: { courseTitle: string; typedName: string; ticks: [TickId, string][]; agreementUrl: string }) {
+export function ownerCopy(r: AcceptanceRecord, opts: { courseTitle: string; fee?: string; typedName: string; ticks: [TickId, string][]; agreementUrl: string }) {
   const ist = new Date(r.at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium' });
   const confirmed = r.otp === 'none' ? 'Ticks + typed full name (no code was sent)' : `Ticks + typed full name + 6-digit code sent by ${r.otp} and entered correctly`;
   const subject = `Agreement signed: ${r.nm} (${opts.courseTitle}) ${r.id}`;
@@ -30,6 +30,7 @@ export function ownerCopy(r: AcceptanceRecord, opts: { courseTitle: string; type
     `Agreement ID: ${r.id}`,
     `Agreement version: ${r.v}`,
     `Course: ${opts.courseTitle} (${r.c})`,
+    ...(opts.fee ? [`Total fee agreed: ${opts.fee}`] : []),
     ``,
     `Student name: ${r.nm}`,
     `Typed signature: ${opts.typedName}`,
