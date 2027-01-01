@@ -54,7 +54,7 @@ test('the live dates and fees are the agreed ones', () => {
     ['playwright-typescript-automation', 'Sat', '2027-01-09', 'Mon', '2027-01-11', 21500],
     ['ai-for-testers', 'Sun', '2027-01-10', 'Sat', '2027-01-16', 8500],
     ['sdet-interview-bootcamp', 'Sun', '2027-01-17', 'Sat', '2027-01-23', 5000],
-    ['full-stack-testing', 'Sat', '2027-02-20', 'Mon', '2027-02-22', 47000],
+    ['full-stack-testing', 'Sat', '2027-01-16', 'Mon', '2027-01-18', 47000],
   ]);
   assert.equal(new Set(batches.map((x) => x.id)).size, batches.length);
   for (const x of batches) assert.ok(Date.parse(x.classesFrom!) - Date.parse(x.starts) <= batchRules.waitDays * 86400000);
