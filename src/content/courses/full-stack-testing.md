@@ -8,7 +8,7 @@ duration: "20 weeks (4.5 months), live"
 price: 55000
 featured: true
 order: 0
-tools: ["Jira", "SQL", "Postman", "TypeScript", "Playwright", "k6", "GitHub Actions", "Docker", "Jenkins", "Playwright MCP", "AI agents"]
+tools: ["Jira", "SQL", "Postman", "TypeScript", "Playwright", "k6", "GitHub Actions", "Docker", "Jenkins", "Playwright MCP", "Playwright CLI", "Playwright Test Agents", "AI agents", "promptfoo"]
 outcomes:
   - "Test any web app properly by hand: test design, bug reports, Jira and Agile"
   - "Write the SQL interviews ask for and verify data in the database"
@@ -16,7 +16,7 @@ outcomes:
   - "Build a Playwright + TypeScript framework for UI, API and DB checks from an empty folder"
   - "Load test APIs with k6 and explain the results"
   - "Run everything in CI with GitHub Actions, Docker and Jenkins"
-  - "Use AI agents and Playwright MCP to speed up testing, and test AI features"
+  - "Use AI agents, Playwright MCP and Test Agents to speed up testing, and test chatbots, RAG apps and AI agents"
   - "Walk into SDET interviews with a capstone project and practice from 80 days of interview questions"
 paymentLink: ""
 icon: "layers"
@@ -24,12 +24,12 @@ sessions: 80
 hours: 120
 schedule: "4 sessions a week, 90 minutes each"
 modules:
-  - title: "Manual testing and Agile (3 weeks)"
-    hours: 18
+  - title: "Manual testing and Agile"
+    hours: 16.5
     topics:
       - "SDLC, STLC, Agile Scrum and types of testing"
       - "Test design: equivalence, boundaries, decision tables, state transitions"
-      - "Test cases, bug reports, Jira, test plans and reports"
+      - "Test cases (yours compared with an AI draft), bug reports, Jira, test plans"
       - "Web testing with browser DevTools"
   - title: "SQL and database testing"
     hours: 9
@@ -58,11 +58,11 @@ modules:
       - "Debugging with UI mode and the trace viewer"
       - "Page Objects, fixtures, environments and test data"
   - title: "Advanced Playwright"
-    hours: 6
+    hours: 4.5
     topics:
       - "Network mocking"
-      - "Visual and accessibility testing"
-      - "Parallel runs, flaky tests and Allure reports"
+      - "Visual and accessibility testing, aria snapshots"
+      - "Parallel runs, test locks and flaky tests"
   - title: "API automation with Playwright"
     hours: 9
     topics:
@@ -79,14 +79,16 @@ modules:
     hours: 6
     topics:
       - "Git and pull requests"
-      - "GitHub Actions pipeline with reports and traces"
-      - "Docker and nightly Jenkins runs"
-  - title: "AI for testers: MCP, agents and skills"
-    hours: 6
+      - "GitHub Actions pipeline with HTML reports and traces"
+      - "Docker, and nightly Jenkins runs with Allure reports"
+  - title: "AI for testers: agents, skills and testing AI"
+    hours: 9
     topics:
       - "How LLMs work and prompting for testing"
-      - "Playwright MCP and your own test agent"
-      - "Testing AI features with evals and guardrails"
+      - "Playwright MCP, CLI and Test Agents (planner, generator, healer)"
+      - "Your own test agent and QA skills"
+      - "Testing AI features, RAG apps and AI agents with evals"
+      - "Prompt injection checks and evals in CI"
   - title: "Capstone and SDET interview prep"
     hours: 15
     topics:
@@ -113,7 +115,7 @@ One practice app, tested every way a real team tests it:
 3. **In code.** A Playwright + TypeScript framework for UI, API and database checks, built from an empty folder.
 4. **Under load.** k6 performance tests with a written report.
 5. **In CI.** GitHub Actions, Docker and a nightly Jenkins run.
-6. **With AI.** Playwright MCP and your own ticket-to-test agent.
+6. **With AI.** Playwright MCP, Test Agents and your own ticket-to-test agent, plus evals for an AI feature.
 
 ## Why one program
 

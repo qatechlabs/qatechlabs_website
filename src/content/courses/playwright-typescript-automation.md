@@ -2,19 +2,21 @@
 title: "Automation Testing: Playwright + TypeScript (AI Enabled) + Rest API"
 shortTitle: "Playwright + TypeScript (AI) + Rest API"
 seoTitle: "Playwright with TypeScript Course Online (Live, AI)"
-summary: "Our flagship course. Start from zero TypeScript and finish with a production-grade Playwright framework covering UI and REST API tests, AI-assisted test creation with agents and MCP servers, a CI pipeline and a real application you built and tested yourself."
+summary: "Our flagship course. Start from zero TypeScript and finish with a production-grade Playwright framework covering UI and REST API tests, AI-assisted test creation with Playwright Test Agents, MCP and CLI, tests for AI features, a CI pipeline and a real application you built and tested yourself."
 level: "All levels"
 duration: "12 weeks, live"
 price: 25000
 featured: true
 order: 3
-tools: ["Playwright", "TypeScript", "Rest API", "Playwright MCP", "AI agents and skills", "GitHub Actions", "Jenkins", "Docker"]
+tools: ["Playwright", "TypeScript", "Rest API", "Playwright MCP", "Playwright CLI", "Playwright Test Agents", "AI agents and skills", "promptfoo", "GitHub Actions", "Jenkins", "Docker"]
 outcomes:
   - "Write TypeScript confidently, even if you have never coded"
   - "Build a Page Object based Playwright framework from an empty folder"
   - "Automate UI, API and visual tests in one project"
   - "Run tests in parallel in GitHub Actions with reports and traces"
-  - "Build a small full-stack app with an AI agent, then test it end to end"
+  - "Use Playwright's planner, generator and healer agents, and review what they produce"
+  - "Test an AI feature with an eval set that runs in CI"
+  - "Build a small full-stack app with an AI agent as guided homework, then test it end to end"
   - "Walk into interviews with a GitHub portfolio you can explain line by line"
 paymentLink: ""
 icon: "bolt"
@@ -25,7 +27,7 @@ modules:
   - title: "JavaScript and TypeScript for testers (4 weeks)"
     hours: 24
     topics:
-      - "Node.js, npm, VS Code and Git setup"
+      - "Node.js 24, npm, VS Code and Git setup"
       - "Variables, conditions, loops, functions, arrays, objects, JSON"
       - "Async JavaScript: promises and async/await"
       - "Modules and npm scripts"
@@ -54,13 +56,13 @@ modules:
       - "Request context: GET, POST, PUT, PATCH, DELETE"
       - "Schema validation and API chaining"
       - "Mixing API and UI tests for speed"
-  - title: "Advanced Playwright and Playwright MCP"
+  - title: "Advanced Playwright, MCP and CLI"
     hours: 6
     topics:
       - "Network interception and mocking"
-      - "Visual, accessibility and mobile testing"
-      - "Parallel runs and sharding"
-      - "Playwright MCP server: letting AI drive the browser"
+      - "Visual and accessibility testing, aria snapshots and mobile"
+      - "Parallel runs, sharding, test locks and flaky tests"
+      - "Playwright MCP and Playwright CLI: letting AI drive the browser"
   - title: "CI/CD: GitHub Actions, Jenkins and Docker"
     hours: 6
     topics:
@@ -68,13 +70,13 @@ modules:
       - "GitHub Actions pipeline with reports, traces and videos"
       - "Docker for consistent runs"
       - "Jenkins pipeline and Allure reports"
-  - title: "AI for testers: agents and skills"
+  - title: "AI for testers: agents, skills and evals"
     hours: 6
     topics:
       - "How LLMs work, explained for testers"
-      - "Building an app with an AI coding agent"
-      - "Creating your own test-generation AI agent"
-      - "Reusable agent skills and testing AI features"
+      - "Playwright Test Agents: planner, generator and healer"
+      - "Your own ticket-to-test agent and a reusable QA skill"
+      - "Testing AI features with evals in CI"
   - title: "Capstone and interview prep"
     hours: 6
     topics:
@@ -94,7 +96,7 @@ No coding background is required. The first four weeks (16 live sessions) are a 
 
 Rather than toy examples, we build one real project across the whole course:
 
-1. **The app.** Using an AI coding agent and MCP servers, you will generate a small full-stack web app (a bookings dashboard with a REST API and a database). You learn to read and reason about an application, not just click through it.
+1. **The app.** Using an AI coding agent and MCP servers, you will build a small full-stack web app (a bookings dashboard with a REST API and a database). This is guided homework from our starter project. You learn to read and reason about an application, not just click through it.
 2. **The framework.** From an empty folder we build a Playwright + TypeScript framework: config, fixtures, Page Objects, test data, API helpers, custom reporters.
 3. **The pipeline.** Every push runs the suite in GitHub Actions across browsers, in parallel, with Allure reports, traces and videos on failure.
 

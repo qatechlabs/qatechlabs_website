@@ -7,15 +7,11 @@ export const interview: Record<string, QA[]> = {
     ["QA vs QC vs testing?", "QA is about the process that prevents defects. QC checks the product to find defects. Testing is the main QC activity: running the product and comparing actual with expected results."],
     ["Why do we test software?", "To find defects before users do, reduce business risk, check the product meets requirements, and give the team confidence to release."],
   ],
-  "SDLC, STLC and Agile Scrum": [
+  "SDLC, Agile and types of testing": [
     ["What are the phases of STLC?", "Requirement analysis, test planning, test case design, test environment setup, test execution and test closure, each with entry and exit criteria."],
-    ["What happens in a sprint?", "Sprint planning, daily stand-ups, development and testing of the committed stories, a sprint review demo and a retrospective to improve the process."],
     ["What is the tester's role in Scrum?", "Join refinement to clarify acceptance criteria, test stories inside the sprint, automate regression, raise risks early and help define done."],
-  ],
-  "Levels and types of testing": [
     ["Smoke vs sanity testing?", "Smoke is a broad, shallow check that a new build is stable enough to test. Sanity is a narrow check that a specific fix or change works."],
     ["Regression vs retesting?", "Retesting runs the failed case again to confirm a fix. Regression checks that the change did not break anything that worked before."],
-    ["What is integration testing?", "Testing how modules or services work together, for example that the order service calls payment and updates stock correctly."],
   ],
   "Requirements and user stories": [
     ["What makes a good user story?", "It follows INVEST: independent, negotiable, valuable, estimable, small and testable, with clear acceptance criteria."],
@@ -174,6 +170,7 @@ export const interview: Record<string, QA[]> = {
     ["Interface vs type alias?", "Both describe shapes. Interfaces can be extended and merged; type aliases can also describe unions and primitives."],
     ["What are access modifiers?", "public, private and protected control where a class member can be used. Page Objects keep locators private or readonly."],
     ["Why are Page Objects classes?", "A class groups a page's locators and actions, can extend a BasePage, and is created once per test with the page object."],
+    ["Where should a page object set its locators?", "Inside the constructor, for example this.submit = page.getByRole(\"button\", { name: \"Submit\" }). A field written as submit = this.page.getByRole(...) with a constructor(private page) shortcut can run before page is set. Since Playwright 1.65 follows the TypeScript default, that pattern can crash."],
   ],
   "Inheritance, generics and utility types": [
     ["What is a generic?", "A type parameter, like Array<T>, that lets one function or class work with many types safely."],
@@ -256,16 +253,14 @@ export const interview: Record<string, QA[]> = {
     ["How does visual testing work in Playwright?", "toHaveScreenshot compares with a stored baseline image and fails beyond a set pixel threshold."],
     ["How do you avoid flaky screenshots?", "Mask dynamic areas, disable animations, fix the viewport and fonts, and run in the same OS image, ideally Docker."],
     ["How do you test accessibility?", "Run axe-core with @axe-core/playwright in tests, plus manual keyboard and screen reader checks."],
+    ["What is an aria snapshot?", "A text picture of the page's roles, names and states. expect(locator).toMatchAriaSnapshot() checks that structure, so it catches a missing button or a wrong label without comparing pixels."],
   ],
   "Parallel runs, retries and flaky tests": [
     ["How does Playwright run tests in parallel?", "Test files run in parallel worker processes; fullyParallel also runs tests within a file in parallel."],
     ["What is sharding?", "Splitting the suite across machines with --shard=1/4 and so on, then merging the reports."],
     ["How do you handle a flaky test?", "Find the cause with traces, fix waits, data or isolation, and do not hide it with retries alone."],
-  ],
-  "Reporting": [
-    ["Which reporters have you used?", "HTML for local debugging, list or dot for the console, JUnit for CI tools and Allure for rich shared reports."],
-    ["What should a good test report show?", "Pass and fail counts, failures with errors, screenshots and traces, duration and trends over runs."],
-    ["Can you use more than one reporter?", "Yes, list several in the reporter array, such as list and html."],
+    ["Two tests change the same account setting. How do you keep the rest of the suite parallel?", "Give both tests the same lock, for example { lock: \"user-settings\" }. Tests that share a lock never run at the same time, and everything else still runs in parallel. Separate data per test is better when it is possible."],
+    ["How do you find tests that depend on each other?", "Run the suite with --shuffle. If a test fails only in some orders, it depends on another test. Playwright prints the seed, so you can repeat the same order and debug it."],
   ],
   // API automation with Playwright
   "API tests with the request fixture": [
@@ -329,16 +324,18 @@ export const interview: Record<string, QA[]> = {
     ["What triggers a workflow?", "Events in the on: section, such as push, pull_request, a schedule or a manual run."],
     ["How do you keep test reports from CI?", "Upload them with actions/upload-artifact, including the HTML report and traces."],
     ["How do you pass secrets to tests?", "Store them in repository secrets and map them to env variables in the workflow."],
+    ["Which reporters have you used?", "HTML for local debugging, list or dot for the console, JUnit for CI tools and Allure for rich shared reports. You can list several in the reporter setting."],
   ],
   "Docker for test runs": [
     ["Image vs container?", "An image is a read-only template. A container is a running instance of it."],
     ["Why run Playwright tests in Docker?", "Same browsers, fonts and OS everywhere, so local and CI results match."],
     ["What does docker compose add?", "It starts several containers together, such as the app, a database and the tests, with one command."],
   ],
-  "Jenkins and scheduled runs": [
+  "Jenkins, Allure and scheduled runs": [
     ["Freestyle job vs pipeline?", "A pipeline is defined as code in a Jenkinsfile, versioned in Git, with stages. Freestyle jobs are configured in the UI."],
     ["How do you schedule a nightly run?", "Add a cron trigger, such as triggers { cron('H 2 * * *') }."],
     ["What is a parameterised build?", "A job that takes inputs like environment or browser, so one pipeline serves many runs."],
+    ["What should a good test report show?", "Pass and fail counts, failures with errors, screenshots and traces, duration and trends over runs."],
   ],
   // AI for testers
   "How LLMs work, for testers": [
@@ -346,20 +343,31 @@ export const interview: Record<string, QA[]> = {
     ["How do you get better test cases from an AI?", "Give context and the story, ask for a format, ask for edge and negative cases, then review every case."],
     ["Will AI replace testers?", "It speeds up writing and exploring, but people still decide what matters, judge risk and check AI output."],
   ],
-  "Playwright MCP and AI-driven browsing": [
+  "Playwright MCP and Playwright CLI": [
     ["What is MCP?", "Model Context Protocol, a standard way to give AI agents tools, such as a browser through the Playwright MCP server."],
+    ["Playwright MCP or Playwright CLI: which would you use?", "The CLI suits coding agents that also work on your repo, because short commands use fewer tokens than large tool schemas and page trees. MCP suits long exploring sessions where the agent needs to keep browser state and reason about the page."],
     ["What do you check in AI-generated tests?", "Correct locators, real assertions not just clicks, independence, no hard waits and coverage of negative cases."],
-    ["Where is AI browsing most useful?", "Exploring a new app, drafting first tests and reproducing bug reports quickly."],
+  ],
+  "Playwright Test Agents: planner, generator, healer": [
+    ["What are Playwright Test Agents?", "Three agents that ship with Playwright. The planner explores the app and writes a Markdown test plan, the generator turns the plan into test files, and the healer runs failing tests and suggests repairs."],
+    ["What is a seed test?", "A small test that sets up the environment, such as fixtures and login. The planner runs it to reach a ready page, and the generator copies its style."],
+    ["The healer made a failing test pass. Do you merge it?", "Not before reading the change. Check whether the app changed on purpose or a real bug is now hidden. The healer can also skip a test when it believes the feature is broken, so review every skip."],
   ],
   "Building your own test agent": [
     ["What is an AI agent?", "A model that can plan and call tools in a loop to finish a task, such as reading a ticket and writing a test."],
     ["What guardrails would you add?", "Limit tools and access, require human review before merge, log actions, and test the agent on known cases."],
     ["What is an agent skill?", "A reusable set of instructions and files that teaches an agent a task, such as writing tests in your framework's style."],
   ],
-  "Testing AI features": [
+  "Testing AI features with evals": [
     ["How do you test a feature with non-deterministic output?", "Check properties rather than exact text, use eval sets with scoring, and run many samples."],
-    ["What is prompt injection?", "Input that tricks a model into ignoring its rules, such as text in a document telling it to reveal data."],
     ["What is an eval?", "A set of inputs with expected qualities and a scoring method, run on every change to measure AI quality."],
+    ["One eval case fails once in five runs. Is it a bug?", "Measure it over more runs and compare it with the agreed pass rate. A rare tone change may be acceptable. A rare data leak or wrong price is not."],
+  ],
+  "Testing RAG apps and AI agents": [
+    ["A document chatbot gives a wrong answer. Where do you look first?", "Check what it retrieved. If the right document is missing, the search step failed. If the right document is there and the answer is still wrong, the model used it badly. They are different bugs with different fixes."],
+    ["How do you test an AI agent that calls tools?", "Record its trace and check that it chose the right tool, passed the right inputs and followed a sensible order. Then check the end result in the system itself, not only the final message."],
+    ["What is prompt injection?", "Input that tricks a model into ignoring its rules, such as text in a document telling it to reveal data."],
+    ["How do you run evals in CI?", "Keep the cases in the repo, run them with a tool such as promptfoo in a GitHub Actions job, and fail the job below an agreed pass rate. Keep the CI set small, because every run costs time and model usage."],
   ],
   // Capstone and interview prep
   "Capstone kick-off": [

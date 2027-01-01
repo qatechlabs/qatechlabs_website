@@ -70,6 +70,7 @@ export const interview: Record<string, QA[]> = {
     ['Explain the four OOP pillars with a framework example.', 'Encapsulation: locators are private inside a page class. Inheritance: LoginPage extends BasePage. Polymorphism: each page overrides an isLoaded() method. Abstraction: tests call login() without knowing the steps.'],
     ['What are access modifiers?', 'public (anyone), private (only inside the class), protected (the class and subclasses), plus readonly for values that must not change after construction.'],
     ['Abstract class vs interface?', 'An abstract class can hold shared implementation and cannot be instantiated. An interface only describes a contract. Use an abstract BasePage for shared code and interfaces for data models.'],
+    ['Where should a page object set its locators?', 'Inside the constructor, for example this.submit = page.getByRole("button", { name: "Submit" }). A field written as submit = this.page.getByRole(...) with a constructor(private page) shortcut can run before page is set. Since Playwright 1.65 follows the TypeScript default, that pattern can crash.'],
   ],
   'Generics and utility types': [
     ['What are generics?', 'Type parameters that make code reusable while keeping types, e.g. async function getJson<T>(res): Promise<T>. The caller decides T, so the response is typed.'],
@@ -108,7 +109,7 @@ export const interview: Record<string, QA[]> = {
   ],
   'Uploads, downloads and tables': [
     ['How do you upload a file?', 'await page.getByLabel("Upload").setInputFiles("data/invoice.pdf"). For a hidden input or a file chooser, use page.waitForEvent("filechooser").'],
-    ['How do you verify a download?', 'const download = await Promise.all([page.waitForEvent("download"), button.click()]). Save with download.saveAs() and assert on the file name or content.'],
+    ['How do you verify a download?', 'const [download] = await Promise.all([page.waitForEvent("download"), button.click()]). Save with download.saveAs() and assert on the file name or content.'],
     ['How do you find a value in a dynamic table?', 'Locate the row by text: page.getByRole("row").filter({ hasText: "Order 1042" }), then read the right cell with getByRole("cell").nth(i).'],
   ],
   'Debugging tools': [
@@ -170,15 +171,18 @@ export const interview: Record<string, QA[]> = {
     ['How does visual testing work in Playwright?', 'expect(page).toHaveScreenshot() compares against a stored baseline image with a tolerance. Update baselines with --update-snapshots when changes are intended.'],
     ['How do you reduce visual test flakiness?', 'Mask dynamic areas (dates, ads), disable animations, use fixed viewport and fonts, and run in the same OS image (Docker) as the baseline.'],
     ['How do you run accessibility checks?', 'Use @axe-core/playwright: new AxeBuilder({ page }).analyze(), then assert there are no violations, or none of a given severity.'],
+    ['What is an aria snapshot?', 'A text picture of the page\'s roles, names and states. expect(locator).toMatchAriaSnapshot() checks that structure, so it catches a missing button or a wrong label without comparing pixels.'],
   ],
   'Parallel runs and sharding': [
     ['Workers vs sharding?', 'Workers run tests in parallel processes on one machine. Sharding splits the suite across machines (--shard=1/4), and reports are merged after.'],
     ['What breaks when tests run in parallel?', 'Shared state: the same user, the same records, order-dependent tests. Make every test independent with its own data.'],
     ['What does fullyParallel do?', 'Runs tests inside the same file in parallel, not just separate files. It needs tests that do not depend on each other.'],
+    ['Two tests change the same account setting. How do you keep the rest of the suite parallel?', 'Give both tests the same lock, for example { lock: "user-settings" }. Tests that share a lock never run at the same time, and everything else still runs in parallel. Separate data per test is better when it is possible.'],
+    ['How do you find tests that depend on each other?', 'Run the suite with --shuffle. If a test fails only in some orders, it depends on another test. Playwright prints the seed, so you can repeat the same order and debug it.'],
   ],
-  'Playwright MCP server': [
+  'Playwright MCP and Playwright CLI': [
     ['What is MCP?', 'Model Context Protocol, an open standard that lets an AI model call external tools. The Playwright MCP server gives the AI tools to navigate, click and read the page.'],
-    ['How can Playwright MCP help a tester?', 'It can explore a new page, describe its elements and draft test steps or locators quickly. The tester reviews, structures and adds assertions.'],
+    ['Playwright MCP or Playwright CLI: which would you use?', 'The CLI suits coding agents that also work on your repo, because short commands use fewer tokens than large tool schemas and page trees. MCP suits long exploring sessions where the agent needs to keep browser state and reason about the page.'],
     ['What are the risks of AI-generated tests?', 'Weak or missing assertions, brittle locators, tests that pass for the wrong reason, and leaked secrets in prompts. Always review AI output like a junior engineer\'s pull request.'],
   ],
   'Git and GitHub workflow': [
@@ -206,20 +210,20 @@ export const interview: Record<string, QA[]> = {
     ['What makes a good prompt for test design?', 'Give the role, the feature and acceptance criteria, the format you want (table of cases), constraints, and examples. Ask for edge and negative cases explicitly.'],
     ['What is a context window?', 'The amount of text the model can consider at once. Large specs may need to be summarised or split so the important parts stay in context.'],
   ],
-  'Building an app with an AI coding agent': [
-    ['How is an AI coding agent different from a chatbot?', 'An agent can plan, read and write files, run commands and iterate on results, rather than only replying with text.'],
-    ['How do you review code an AI wrote?', 'Read it like any pull request: run it, check edge cases, security, naming and tests. Never merge code you cannot explain.'],
-    ['How does knowing the app\'s code help you test it?', 'You can see the API, data model and validation rules, which tells you where bugs are likely and which tests give the most value.'],
+  'Playwright Test Agents: planner, generator, healer': [
+    ['What are Playwright Test Agents?', 'Three agents that ship with Playwright. The planner explores the app and writes a Markdown test plan, the generator turns the plan into test files, and the healer runs failing tests and suggests repairs.'],
+    ['What is a seed test?', 'A small test that sets up the environment, such as fixtures and login. The planner runs it to reach a ready page, and the generator copies its style.'],
+    ['The healer made a failing test pass. Do you merge it?', 'Not before reading the change. Check whether the app changed on purpose or a real bug is now hidden. The healer can also skip a test when it believes the feature is broken, so review every skip.'],
   ],
-  'Creating your own AI agent': [
+  'Your own test agent and QA skill': [
     ['What is an AI agent made of?', 'A model, instructions (system prompt), tools it can call (like Playwright MCP or file access), and a loop that feeds tool results back until the task is done.'],
     ['What guardrails would you add to a test-writing agent?', 'Limit it to the test folder, require tests to run green before proposing them, forbid secrets in prompts, and keep a human review step.'],
-    ['How would you measure if the agent is useful?', 'Track how many generated tests are accepted without big edits, how often they find real bugs, and time saved compared with writing them by hand.'],
-  ],
-  'Skills and testing AI features': [
     ['What is an agent skill?', 'A reusable package of instructions (and sometimes scripts) that teaches an agent how to do a specific task the same way every time, like "write a Playwright page object our way".'],
-    ['How do you test a feature built on an LLM?', 'Use evals: a set of inputs with expected qualities, scored automatically or by rubric. Check accuracy, refusals, safety and consistency, not exact text.'],
-    ['Are self-healing locators a good idea?', 'They can reduce maintenance, but they can also hide real UI regressions. Prefer stable locators and log every "healed" change for review.'],
+  ],
+  'Testing AI features with evals': [
+    ['How do you test a feature built on an LLM?', 'Use evals: a set of inputs with expected qualities, scored by rules or a rubric. Check accuracy, refusals, safety and consistency, not exact text.'],
+    ['How do you run evals in CI?', 'Keep the cases in the repo, run them with a tool such as promptfoo in a GitHub Actions job, and fail the job below an agreed pass rate. Keep the CI set small, because every run costs time and model usage.'],
+    ['One eval case fails once in five runs. Is it a bug?', 'Measure it over more runs and compare it with the agreed pass rate. A rare tone change may be acceptable. A rare data leak or wrong price is not.'],
   ],
   'Capstone build': [
     ['Walk me through your framework structure.', 'Explain folders (pages, fixtures, api, data, tests, utils), config per environment, how auth and data are created, and how CI runs and reports.'],
@@ -235,6 +239,7 @@ export const interview: Record<string, QA[]> = {
     ['Tell me about yourself (SDET version).', 'Two minutes: background, what you automate and with which stack, one result with numbers (cut regression from 2 days to 40 minutes), and why this role.'],
     ['How would you test a login page?', 'Cover valid login, invalid credentials, empty fields, lockout, password masking, remember me, session timeout, SQL injection and XSS inputs, accessibility, and the login API.'],
     ['What is your test automation strategy for a new project?', 'Follow the test pyramid: most checks at unit and API level, fewer UI end-to-end tests for key journeys, all running in CI with clear ownership.'],
+    ['Here is a test an AI wrote. What do you check first?', 'Whether it can fail. Break the feature or the expected value and confirm it goes red. Then check for missing assertions, weak locators, hard waits and hard-coded data.'],
   ],
   'Mock interviews and wrap-up': [
     ['Why should we hire you?', 'Tie your framework, CI and AI skills to their job description, give one concrete result, and show you can learn their stack quickly.'],

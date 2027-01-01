@@ -12,7 +12,7 @@ const d = (title: string, topics: string[], practice: string): Day => ({ title, 
 export const curriculum: Record<string, ModulePlan[]> = {
   'playwright-typescript-automation': [
     { module: 'JavaScript and TypeScript for testers (4 weeks)', days: [
-      d('Course kick-off and setup', ['How the 12 weeks run, projects and code reviews', 'Install Node.js, npm, VS Code, Git', 'Your first script with node'], 'Set up your machine and push a "hello tester" script to GitHub'),
+      d('Course kick-off and setup', ['How the 12 weeks run, projects and code reviews', 'Install Node.js 24, npm, VS Code, Git', 'Your first script with node'], 'Set up your machine and push a "hello tester" script to GitHub'),
       d('Variables and data types', ['let, const, var', 'string, number, boolean, null, undefined', 'Template literals and type checks'], 'Write a script that builds a test report line from variables'),
       d('Operators and conditions', ['Arithmetic, comparison, logical operators', 'if / else if / else, ternary', 'switch'], 'Classify HTTP status codes (2xx, 4xx, 5xx) with conditions'),
       d('Loops', ['for, while, do-while', 'for...of and for...in', 'break and continue'], 'Loop over test results and count pass / fail'),
@@ -25,7 +25,7 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Modules and npm', ['import / export, ES modules', 'package.json and scripts', 'Installing and using packages'], 'Split helpers into modules and run them via npm scripts'),
       d('TypeScript basics', ['Why TypeScript for automation', 'tsconfig and compiling', 'Type annotations and inference'], 'Convert your JavaScript helpers to TypeScript'),
       d('Types, interfaces and enums', ['Union and literal types', 'Interfaces and type aliases', 'Enums and optional properties'], 'Model a User and an Order with interfaces'),
-      d('Classes and OOP in TypeScript', ['Classes, constructors, access modifiers', 'Inheritance and abstract classes', 'Why Page Objects are classes'], 'Build a BasePage and a LoginPage class (no browser yet)'),
+      d('Classes and OOP in TypeScript', ['Classes, constructors, access modifiers', 'Inheritance and abstract classes', 'Why Page Objects are classes, and why locators go in the constructor'], 'Build a BasePage and a LoginPage class (no browser yet)'),
       d('Generics and utility types', ['Generic functions and classes', 'Partial, Pick, Omit, Record', 'Typing API responses'], 'Write a typed apiResponse<T> helper'),
       d('TypeScript review and coding test', ['Recap of weeks 1 to 4', 'Common interview coding questions', 'Debugging in VS Code'], 'Timed coding test, then live code review'),
     ]},
@@ -40,7 +40,7 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Hooks, grouping and annotations', ['test.describe, beforeEach, afterEach', 'test.skip, test.only, test.fixme', 'Tags and grep'], 'Organise 15 tests into tagged suites'),
     ]},
     { module: 'Framework from absolute scratch', days: [
-      d('Page Object Model', ['Designing page classes', 'BasePage and reusable components', 'What belongs in a page vs a test'], 'Create page objects for login, products and cart'),
+      d('Page Object Model', ['Designing page classes with locators set in the constructor', 'BasePage and reusable components', 'What belongs in a page vs a test'], 'Create page objects for login, products and cart'),
       d('Custom fixtures', ['test.extend and fixture scopes', 'Injecting page objects into tests', 'Worker vs test fixtures'], 'Replace setup code with fixtures'),
       d('Config, environments and secrets', ['Projects and environments in config', '.env files and secrets', 'Base URL per environment'], 'Run the same suite against QA and staging'),
       d('Test data and authentication', ['Data factories and JSON data', 'Login once with storageState', 'Retries and flaky test hygiene'], 'Add data-driven tests and a global login'),
@@ -51,11 +51,11 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Validation and chaining', ['JSON schema validation', 'Chaining create, read, update, delete', 'Typing responses with interfaces'], 'Build an end-to-end API flow with schema checks'),
       d('Mixing API and UI', ['Create data through APIs, verify in UI', 'API login for fast UI tests', 'API helpers in the framework'], 'Cut a UI test from 40s to 8s using API setup'),
     ]},
-    { module: 'Advanced Playwright and Playwright MCP', days: [
+    { module: 'Advanced Playwright, MCP and CLI', days: [
       d('Network interception and mocking', ['page.route and fulfilling responses', 'Testing error states', 'Waiting for requests and responses'], 'Mock a slow and a failing API and test the UI'),
-      d('Visual, accessibility and mobile', ['Screenshot comparisons', 'Accessibility checks with axe', 'Mobile emulation and devices'], 'Add visual and a11y checks to 3 pages'),
-      d('Parallel runs and sharding', ['Workers and fullyParallel', 'Sharding across machines', 'Handling flaky tests'], 'Run the suite 4x faster with workers'),
-      d('Playwright MCP server', ['What MCP is and why it matters', 'Letting an AI agent drive the browser', 'Generating and reviewing tests with MCP'], 'Use Playwright MCP to explore a page and draft tests, then fix them'),
+      d('Visual, accessibility and mobile', ['Screenshot comparisons', 'Accessibility checks with axe, and aria snapshots', 'Mobile emulation in brief'], 'Add visual, a11y and aria snapshot checks to 3 pages'),
+      d('Parallel runs and sharding', ['Workers, fullyParallel and sharding', 'Test locks for shared resources', 'Flaky tests: shuffled order and retry rules by error'], 'Run the suite 4x faster with workers, then shuffle it to find hidden dependencies'),
+      d('Playwright MCP and Playwright CLI', ['What MCP is and why it matters', 'Playwright CLI for coding agents, and when to use which', 'Generating and reviewing tests with both'], 'Explore one page with MCP and with the CLI, draft tests, then fix them'),
     ]},
     { module: 'CI/CD: GitHub Actions, Jenkins and Docker', days: [
       d('Git and GitHub workflow', ['Branches, commits, pull requests', 'Code review on GitHub', 'Keeping secrets out of Git'], 'Open a pull request with your framework'),
@@ -63,16 +63,16 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Docker for consistent runs', ['Images, containers, Dockerfile', 'Official Playwright Docker image', 'Running tests in a container'], 'Run the suite in Docker locally and in CI'),
       d('Jenkins and reporting', ['Jenkins job and pipeline', 'Scheduled and parameterised runs', 'Allure reports and notifications'], 'Set up a nightly Jenkins run with Allure'),
     ]},
-    { module: 'AI for testers: agents and skills', days: [
+    { module: 'AI for testers: agents, skills and evals', days: [
       d('How LLMs work for testers', ['Tokens, context, hallucinations', 'Prompting for test design and data', 'Where AI helps and where it hurts'], 'Generate test scenarios from a user story and review them'),
-      d('Building an app with an AI coding agent', ['Agent workflow: plan, code, review', 'Creating the course practice app', 'Reading AI-written code critically'], 'Build a small bookings app with an AI agent'),
-      d('Creating your own AI agent', ['Agents, tools and MCP servers', 'A test-generation agent for your framework', 'Guardrails and reviews'], 'Build an agent that writes a Playwright test from a ticket'),
-      d('Skills and testing AI features', ['Reusable agent skills for QA tasks', 'Self-healing locators: promise vs reality', 'Testing AI features: evals and guardrails'], 'Write a QA skill and evaluate an AI feature'),
+      d('Playwright Test Agents: planner, generator, healer', ['Planner: from a live app to a test plan', 'Generator: from the plan to test files', 'Healer: what it may fix and what it can hide'], 'Plan, generate and heal tests for one flow. Homework: build the bookings app from our starter with a coding agent'),
+      d('Your own test agent and QA skill', ['Agents, tools and MCP servers', 'A ticket-to-test agent with guardrails and review', 'One reusable QA skill for your framework'], 'Build an agent that writes a Playwright test from a ticket, using your own skill'),
+      d('Testing AI features with evals', ['Why exact-match assertions fail on AI output', 'Golden examples, rubrics and pass rates', 'Running evals in GitHub Actions'], 'Write a 10-case eval set for an AI feature and run it in your pipeline'),
     ]},
     { module: 'Capstone and interview prep', days: [
-      d('Capstone build', ['Scope the final project', 'UI + API suites for your AI-built app', 'Pipeline in CI'], 'Complete the capstone feature set'),
+      d('Capstone build', ['Scope the final project', 'UI + API suites for your AI-built app', 'Pipeline in CI, with an eval set for one AI feature'], 'Complete the capstone feature set'),
       d('Capstone review', ['Code review of each framework', 'Refactoring and README', 'Presenting your framework'], 'Fix review comments and polish the repo'),
-      d('Interview preparation', ['Playwright, TypeScript and API questions', 'Explaining your framework in 5 minutes', 'Resume and LinkedIn review'], 'Record a 5-minute framework walkthrough'),
+      d('Interview preparation', ['Playwright, TypeScript and API questions', 'Find the faults in an AI-written test', 'Explaining your framework in 5 minutes, resume and LinkedIn review'], 'Record a 5-minute framework walkthrough'),
       d('Mock interviews and wrap-up', ['Live mock interview with feedback', 'Job search plan for the next 30 days', 'Alumni community and next steps'], 'Mock interview on interview.qatechlabs.com'),
     ]},
   ],
@@ -298,31 +298,31 @@ export const curriculum: Record<string, ModulePlan[]> = {
   'ai-for-testers': [
     { module: 'LLMs and prompting for testers', days: [
       d('How LLMs work for testers', ['Tokens, context window, temperature', 'Why models hallucinate', 'Where AI helps testers and where it hurts'], 'Catch three hallucinations in AI answers about a real app'),
-      d('Prompting for test design', ['Role, context, format and constraints in a prompt', 'User story to test cases', 'Asking for edge and negative cases'], 'Generate and then review test cases for a checkout story'),
-      d('Prompting for test data and SQL', ['Realistic synthetic data', 'SQL and JSON generation', 'Privacy: never paste real customer data'], 'Generate a 50-row data set and validate it'),
+      d('Prompting for test cases, test data and SQL', ['User story to test cases, with edge and negative cases', 'Synthetic data and SQL', 'Privacy: never paste real customer data'], 'Generate and review test cases and a 50-row data set for a checkout story'),
     ]},
     { module: 'AI coding agents', days: [
       d('AI coding agents', ['Chatbot vs agent', 'The agent loop: plan, edit, run, review', 'Instructions files and project context'], 'Use an agent to add a feature to a small repo'),
-      d('Build an app with an agent (1)', ['Scoping an app for an agent', 'Generating a bookings app with an API', 'Reading the generated code'], 'Generate the course practice app'),
-      d('Build an app with an agent (2)', ['Adding auth and a database', 'Reviewing AI code like a pull request', 'Deciding what to test first'], 'Write a risk-based test plan for your app'),
+      d('Build and review an app with an agent', ['Scoping a task for an agent, from our starter project', 'Reviewing AI code like a pull request', 'Deciding what to test first'], 'Add a booking feature with an agent and write a risk-based test plan for it'),
     ]},
-    { module: 'MCP and Playwright MCP', days: [
+    { module: 'MCP, Playwright CLI and Test Agents', days: [
       d('MCP explained', ['What the Model Context Protocol is', 'MCP servers, tools and clients', 'Security: what you let an agent touch'], 'Connect two MCP servers and call their tools'),
-      d('Playwright MCP (1)', ['Installing Playwright MCP', 'Letting the agent explore and describe a page', 'Accessibility snapshots vs screenshots'], 'Have the agent map every element on a signup page'),
-      d('Playwright MCP (2)', ['Drafting tests with MCP', 'Fixing weak locators and missing assertions', 'Making tests fail for the right reason'], 'Turn three AI drafts into reliable Playwright tests'),
-      d('AI inside your framework', ['Generating page objects and fixtures in your style', 'Instruction files for consistent output', 'Code review checklist for AI tests'], 'Add a page object to an existing framework with AI'),
+      d('Playwright MCP and Playwright CLI', ['Exploring a page through its accessibility snapshot', 'Playwright CLI and its skills for coding agents', 'When to use MCP and when to use the CLI'], 'Map a signup page with MCP, then repeat it with the CLI and compare'),
+      d('Playwright Test Agents: planner, generator, healer', ['Planner: from a live app to a test plan', 'Generator: from the plan to test files', 'Healer: what it may fix and what it can hide'], 'Plan, generate and heal tests for a booking flow'),
+      d('AI drafts to reliable tests in your framework', ['Fixing weak locators and missing assertions', 'Page objects and fixtures in your own style', 'Making tests fail for the right reason'], 'Turn three AI drafts into reliable tests inside an existing framework'),
     ]},
     { module: 'Build your own QA agent and skills', days: [
       d('Build your own agent (1)', ['Model, instructions, tools and loop', 'A ticket-to-test agent', 'Feeding results back to the agent'], 'Build an agent that writes a test from a ticket'),
       d('Build your own agent (2)', ['Guardrails: scope, secrets, approvals', 'Human review step', 'Logging and cost control'], 'Add guardrails and a review step to your agent'),
       d('Agent skills for QA', ['What a skill is', 'Writing a page-object skill and a bug-report skill', 'Sharing skills with a team'], 'Write two QA skills and use them'),
     ]},
-    { module: 'Testing AI features', days: [
-      d('Testing AI features', ['Why exact-match assertions fail on LLM output', 'Evals, rubrics and golden datasets', 'LLM-as-judge and its limits'], 'Build a 20-case eval set for a support chatbot'),
-      d('AI safety testing', ['Prompt injection and jailbreaks', 'Data leaks and PII', 'Refusals, bias and consistency'], 'Run a prompt-injection test pack against a chatbot'),
+    { module: 'Testing AI products: evals, RAG and agents', days: [
+      d('Evals: golden datasets, rubrics and AI as judge', ['Why exact-match assertions fail on LLM output', 'Golden datasets, rubrics and pass rates in promptfoo', 'LLM-as-judge and its limits'], 'Build a 20-case eval set for a support chatbot'),
+      d('Testing RAG apps', ['How a RAG app finds documents and answers from them', 'Retrieval checks: did it find the right document?', 'Faithfulness checks: does the answer stick to the document?'], 'Find the cause of five wrong answers in a document chatbot, then repeat the checks in the ready-made Python lab (DeepEval and pytest)'),
+      d('Testing AI agents', ['Right tool, right inputs, right order', 'Reading an agent\'s trace step by step', 'Goal success, step limits and cost'], 'Write checks for a booking agent\'s tool calls and catch a wrong one'),
+      d('AI safety testing and evals in CI', ['Prompt injection: direct, and hidden in documents', 'Data leaks, PII and refusals', 'Running evals and safety checks in GitHub Actions'], 'Run a prompt-injection test pack and fail the build when the chatbot gives in'),
     ]},
     { module: 'Capstone and mock interview', days: [
-      d('Capstone and mock interview', ['Present your agent, skills and tests', 'Peer review', 'Mock interview on AI in testing'], 'Mock interview on interview.qatechlabs.com'),
+      d('Capstone and mock interview', ['Present your agent, skills and eval suite', 'Peer review', 'Mock interview on AI in testing'], 'Mock interview on interview.qatechlabs.com'),
     ]},
   ],
 
@@ -433,19 +433,19 @@ export const curriculum: Record<string, ModulePlan[]> = {
 
   'sdet-interview-bootcamp': [
     { module: 'Hiring process and coding rounds', days: [
-      d('How SDET hiring works', ['Typical rounds and what each tests', 'Resume and LinkedIn review', 'Your 2-minute introduction'], 'Rewrite your resume and record your introduction'),
+      d('How SDET hiring works', ['Typical rounds in brief, and what each tests', 'Resume and LinkedIn review, with AI work you can prove', 'Your 2-minute introduction'], 'Rewrite your resume and record your introduction'),
       d('Coding round: strings and arrays', ['Reverse, palindrome, anagram', 'Frequency counting', 'Thinking aloud while coding'], 'Solve 6 problems out loud'),
       d('Coding round: collections and maps', ['HashMap and Set patterns', 'Grouping and sorting', 'Big-O in plain words'], 'Solve 6 map and set problems'),
-      d('Coding round: problem solving', ['Two pointers', 'Sliding window', 'When you get stuck: what to say'], 'Solve 4 medium problems with hints'),
+      d('Coding round: problem solving and code reading', ['Two pointers and sliding window patterns', 'Read and fix faulty code, including an AI-written test', 'When you get stuck: what to say'], 'Solve 2 medium problems with hints and fix 2 faulty tests; harder problems are homework'),
     ]},
     { module: 'Language and tool rounds', days: [
       d('OOP and language deep dive', ['OOP pillars with framework examples', 'Java or TypeScript tricky questions', 'Exceptions and collections'], 'Rapid-fire 30 language questions'),
-      d('Automation tool round', ['Selenium and Playwright deep questions', 'Waits, locators, flakiness', 'Debugging scenarios'], 'Answer 25 tool questions on camera'),
+      d('Automation tool round', ['Selenium and Playwright deep questions', 'Playwright MCP, CLI and healer questions', 'Waits, flakiness and debugging scenarios'], 'Answer 25 tool questions on camera'),
       d('API round', ['REST, auth and status codes', 'Rest Assured / Postman questions', 'Live API test'], 'Test a live API in 20 minutes'),
     ]},
     { module: 'Design and strategy rounds', days: [
       d('Framework design round', ['Designing a framework from scratch', 'Folder structure, config, data, reporting, CI', 'Trade-offs to mention'], 'Whiteboard a framework for an e-commerce app'),
-      d('Test design and strategy round', ['Test a feature live', 'Test pyramid and risk-based testing', 'Estimating test effort'], 'Test three features live and get feedback'),
+      d('Test design and strategy round', ['Test a feature live, then test a chatbot', 'Test pyramid and risk-based testing', 'Estimating test effort'], 'Test two features live, one of them a chatbot, and get feedback'),
       d('CI/CD, Git and SQL round', ['Pipelines and CI failures', 'Git scenarios', 'SQL questions'], 'Answer a mixed CI, Git and SQL round'),
     ]},
     { module: 'Behavioural round and mock interviews', days: [
@@ -455,14 +455,13 @@ export const curriculum: Record<string, ModulePlan[]> = {
   ],
 
   'full-stack-testing': [
-    { module: 'Manual testing and Agile (3 weeks)', days: [
+    { module: 'Manual testing and Agile', days: [
       d('Kick-off: what a full stack tester does', ['How the 20 weeks run: projects, reviews, interviews', 'QA vs QC vs testing, the SDET role today', 'Tour of the practice app we test all course'], 'Set up your tools and write down 10 things that could go wrong in the practice app'),
-      d('SDLC, STLC and Agile Scrum', ['Waterfall, V-model, Agile and where testing fits', 'STLC phases with entry and exit criteria', 'Scrum roles, sprints and ceremonies'], 'Map the practice app release to STLC phases'),
-      d('Levels and types of testing', ['Unit, integration, system, acceptance', 'Functional vs non-functional', 'Smoke, sanity, regression, retesting'], 'Pick the right test type for 12 real scenarios'),
+      d('SDLC, Agile and types of testing', ['SDLC, STLC and where testing fits in Scrum', 'Unit, integration, system, acceptance', 'Smoke, sanity, regression, retesting, functional vs non-functional'], 'Pick the right test type for 12 real scenarios'),
       d('Requirements and user stories', ['Reading BRDs and user stories', 'Acceptance criteria and Given / When / Then', 'Finding gaps and asking good questions'], 'Review three user stories and log your questions'),
       d('Test design: equivalence and boundaries', ['Equivalence partitioning', 'Boundary value analysis', 'Choosing the minimum set of tests'], 'Design tests for an age, amount and OTP field'),
       d('Test design: decision tables and state transitions', ['Decision tables for business rules', 'State transition testing', 'Error guessing and exploratory charters'], 'Build a decision table for a discount rule'),
-      d('Writing test scenarios and test cases', ['Scenario vs test case', 'Good test case structure and preconditions', 'Positive, negative and edge cases'], 'Write 25 test cases for the checkout flow'),
+      d('Writing test scenarios and test cases', ['Scenario vs test case', 'Good test case structure and preconditions', 'Positive, negative and edge cases'], 'Write 25 test cases for the checkout flow, then compare them with an AI draft and list what each one missed'),
       d('Bug life cycle and defect reports', ['Bug life cycle states', 'Severity vs priority', 'Writing a bug a developer can fix in one read'], 'Find and report 5 real bugs in the practice app'),
       d('Jira for testers', ['Projects, issues, boards and filters', 'Linking stories, tests and bugs', 'Dashboards for a test lead'], 'Run a mini sprint in Jira with stories, tests and bugs'),
       d('Test plan, estimation and reports', ['What goes in a test plan', 'Estimating test effort', 'Daily status and test summary reports'], 'Write a one-page test plan for the practice app'),
@@ -486,7 +485,7 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Collection runner and Newman', ['Data-driven runs with CSV and JSON', 'Newman on the command line', 'HTML reports'], 'Run 50 data rows through Newman with a report'),
     ]},
     { module: 'JavaScript and TypeScript for testers (3 weeks)', days: [
-      d('Node.js, VS Code and your first script', ['Install Node.js, npm, VS Code, Git', 'Running a script with node', 'How we will write code in this course'], 'Push a "hello tester" script to GitHub'),
+      d('Node.js, VS Code and your first script', ['Install Node.js 24, npm, VS Code, Git', 'Running a script with node', 'How we will write code in this course'], 'Push a "hello tester" script to GitHub'),
       d('Variables, types and operators', ['let and const', 'string, number, boolean, null, undefined', 'Arithmetic, comparison and logical operators'], 'Build a test report line from variables'),
       d('Conditions and loops', ['if / else, ternary, switch', 'for, while, for...of', 'break and continue'], 'Classify HTTP status codes and count pass / fail results'),
       d('Functions and scope', ['Declarations and arrow functions', 'Parameters, defaults and return values', 'Scope and closures in plain words'], 'Write helpers: randomEmail, formatDate'),
@@ -508,16 +507,15 @@ export const curriculum: Record<string, ModulePlan[]> = {
       d('Uploads, downloads, tables and calendars', ['File upload and download', 'Reading and asserting web tables', 'Date pickers'], 'Download a report and check its contents'),
       d('Debugging and the trace viewer', ['Codegen and its limits', 'UI mode and the Inspector', 'Trace viewer, screenshots and videos'], 'Fix a failing test using only its trace'),
       d('Hooks, grouping, tags and annotations', ['describe, beforeEach, afterEach', 'skip, only, fixme, slow', 'Tags and --grep'], 'Organise 20 tests into tagged suites'),
-      d('Page Object Model', ['Designing page classes', 'BasePage and reusable components', 'What belongs in a page vs a test'], 'Create page objects for login, search and booking'),
+      d('Page Object Model', ['Designing page classes with locators set in the constructor', 'BasePage and reusable components', 'What belongs in a page vs a test'], 'Create page objects for login, search and booking'),
       d('Custom fixtures', ['test.extend and fixture scopes', 'Injecting page objects', 'Worker vs test fixtures'], 'Replace setup code with fixtures'),
       d('Configuration and environments', ['Projects and browsers in config', '.env files and secrets', 'Base URL per environment'], 'Run the suite against QA and staging'),
       d('Test data and login once', ['Data factories and JSON data', 'storageState for authentication', 'Data-driven tests'], 'Add a global login and 10 data-driven tests'),
     ]},
     { module: 'Advanced Playwright', days: [
       d('Network interception and mocking', ['page.route and fulfil', 'Testing error and empty states', 'waitForResponse'], 'Mock a slow and a failing API and test the UI'),
-      d('Visual and accessibility testing', ['Screenshot comparisons and thresholds', 'Accessibility checks with axe', 'Mobile emulation'], 'Add visual and a11y checks to 3 pages'),
-      d('Parallel runs, retries and flaky tests', ['Workers and fullyParallel', 'Sharding', 'Finding and fixing flaky tests'], 'Make the suite 4x faster without new flakes'),
-      d('Reporting', ['HTML, list and JSON reporters', 'Allure reports', 'Writing a simple custom reporter'], 'Publish an Allure report for your suite'),
+      d('Visual and accessibility testing', ['Screenshot comparisons and thresholds', 'Accessibility checks with axe, and aria snapshots', 'Mobile emulation in brief'], 'Add visual, a11y and aria snapshot checks to 3 pages'),
+      d('Parallel runs, retries and flaky tests', ['Workers, fullyParallel and sharding', 'Test locks for shared resources', 'Flaky tests: shuffled order and retry rules by error'], 'Make the suite 4x faster without new flakes'),
     ]},
     { module: 'API automation with Playwright', days: [
       d('API tests with the request fixture', ['request.newContext and baseURL', 'GET, POST, PUT, PATCH, DELETE', 'Headers, params and tokens'], 'Automate CRUD tests for the bookings API'),
@@ -535,15 +533,17 @@ export const curriculum: Record<string, ModulePlan[]> = {
     ]},
     { module: 'CI/CD: Git, GitHub Actions, Docker and Jenkins', days: [
       d('Git and GitHub for testers', ['Branches, commits and pull requests', 'Merge conflicts', 'Code review on GitHub'], 'Open a pull request for your framework and review a classmate\'s'),
-      d('GitHub Actions pipeline', ['Workflow YAML basics', 'Running Playwright on every push', 'Artifacts: reports, traces and videos'], 'Make your repo run UI and API tests on every push'),
+      d('GitHub Actions pipeline', ['Workflow YAML basics', 'Running Playwright on every push', 'HTML reports, traces and videos as artifacts'], 'Make your repo run UI and API tests on every push'),
       d('Docker for test runs', ['Images, containers and Dockerfile', 'The official Playwright image', 'docker compose for app plus tests'], 'Run the full suite in Docker'),
-      d('Jenkins and scheduled runs', ['Jenkins job and pipeline', 'Parameterised and nightly runs', 'Notifications to Slack or email'], 'Set up a nightly Jenkins run with an Allure report'),
+      d('Jenkins, Allure and scheduled runs', ['Jenkins job and pipeline', 'Parameterised and nightly runs with notifications', 'Allure reports and history'], 'Set up a nightly Jenkins run with an Allure report'),
     ]},
-    { module: 'AI for testers: MCP, agents and skills', days: [
+    { module: 'AI for testers: agents, skills and testing AI', days: [
       d('How LLMs work, for testers', ['Tokens, context windows and hallucinations', 'Prompting for test design and test data', 'Where AI helps and where it hurts'], 'Generate test scenarios from a user story and review them'),
-      d('Playwright MCP and AI-driven browsing', ['What MCP is', 'Letting an AI agent drive the browser', 'Reviewing AI-generated tests'], 'Use Playwright MCP to draft tests, then fix them'),
+      d('Playwright MCP and Playwright CLI', ['What MCP is', 'Playwright CLI for coding agents, and when to use which', 'Reviewing AI-generated tests'], 'Explore one page with MCP and with the CLI, draft tests, then fix them'),
+      d('Playwright Test Agents: planner, generator, healer', ['Planner: from a live app to a test plan', 'Generator: from the plan to test files', 'Healer: what it may fix and what it can hide'], 'Plan, generate and heal tests for a booking flow'),
       d('Building your own test agent', ['Agents, tools and guardrails', 'A ticket-to-test agent for your framework', 'Reusable agent skills for QA tasks'], 'Build an agent that writes a Playwright test from a ticket'),
-      d('Testing AI features', ['Why AI output is non-deterministic', 'Evals, golden sets and guardrails', 'Bias, safety and prompt injection checks'], 'Write an eval set for a chatbot feature'),
+      d('Testing AI features with evals', ['Why AI output is non-deterministic', 'Golden examples, rubrics and pass rates', 'Your first eval set in promptfoo'], 'Write an eval set for a chatbot feature'),
+      d('Testing RAG apps and AI agents', ['RAG: right document, and an answer that sticks to it', 'Agents: right tool, right inputs, right order', 'Prompt injection checks, and evals in CI'], 'Add RAG, tool-call and prompt-injection checks to your pipeline'),
     ]},
     { module: 'Capstone and SDET interview prep', days: [
       d('Capstone kick-off', ['Pick and scope your capstone app', 'Test strategy: manual, UI, API, DB, performance', 'Repo setup and pipeline'], 'Write the capstone test strategy and set up the repo'),

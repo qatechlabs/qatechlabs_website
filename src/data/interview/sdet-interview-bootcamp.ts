@@ -5,6 +5,7 @@ export const interview: Record<string, QA[]> = {
     ['Tell me about yourself (SDET version).', 'About two minutes: current role and domain, your stack, the framework you built or improved, one measurable result, and why this role fits.'],
     ['What rounds should you expect?', 'Usually a screening call, a coding round, a tool and framework round, an API/SQL round, a design or strategy round, and a managerial/HR round.'],
     ['What makes an SDET resume stand out?', 'Specific stack, framework work, numbers (tests automated, time saved, bugs caught), a GitHub link, and no long lists of every tool ever touched.'],
+    ['How do you show AI skills on a resume without sounding vague?', 'Name the tool, the task and the check. For example: "Used Playwright MCP to draft 30 tests, rejected 8 in review, and added the rest to CI." Only write what you can explain and show.'],
   ],
   'Coding round: strings and arrays': [
     ['First non-repeating character in a string.', 'Count characters in a LinkedHashMap (or Map plus a second pass), then return the first with count 1. O(n) time.'],
@@ -16,10 +17,11 @@ export const interview: Record<string, QA[]> = {
     ['Count word frequency in a sentence.', 'Split on spaces, normalise case, and count in a HashMap with getOrDefault.'],
     ['What is Big-O and why does it matter?', 'How time or memory grows with input size. Interviewers want you to pick an efficient approach and explain the trade-off.'],
   ],
-  'Coding round: problem solving': [
+  'Coding round: problem solving and code reading': [
     ['Longest substring without repeating characters.', 'Sliding window with a Set or last-seen Map: move the right pointer, shrink from the left on a repeat, track the max length. O(n).'],
     ['Two-sum: find two numbers that add to a target.', 'One pass with a Map of value to index: for each number check if target minus it is already in the Map. O(n).'],
     ['What do you do when you are stuck?', 'Say your thinking aloud, try a brute force first, test small examples, and ask a clarifying question. Silence is worse than a slow start.'],
+    ['You are given a test that always passes. How do you find the fault?', 'Say what the test should prove, then look for a missing await, a missing assertion, or an assertion on a value the test set itself. Break the feature and confirm the fixed test fails.'],
   ],
   'OOP and language deep dive': [
     ['Explain the OOP pillars with your framework.', 'Encapsulation: private locators in page classes. Inheritance: tests extend BaseTest. Polymorphism: driver interface with different browsers. Abstraction: tests call login() not the steps.'],
@@ -30,6 +32,8 @@ export const interview: Record<string, QA[]> = {
     ['How do you handle a flaky test?', 'Reproduce it, read logs, screenshots or traces, find the cause (timing, data, environment), fix it, and only use retries as a temporary net.'],
     ['Selenium vs Playwright?', 'Playwright has auto-waiting, built-in runner, tracing and network control. Selenium has wider language and grid support and a long history in enterprises.'],
     ['How do you choose locators?', 'User-facing or test ids first (role, label, data-test), then CSS, XPath only when needed. Avoid absolute paths and changing classes.'],
+    ['Playwright MCP or Playwright CLI: which would you use?', 'The CLI suits coding agents that also work on your repo, because short commands use fewer tokens than large tool schemas and page trees. MCP suits long exploring sessions where the agent needs to keep browser state and reason about the page.'],
+    ['The healer made a failing test pass. Do you merge it?', 'Not before reading the change. Check whether the app changed on purpose or a real bug is now hidden. The healer can also skip a test when it believes the feature is broken, so review every skip.'],
   ],
   'API round': [
     ['How would you test a payments API?', 'Valid payments, invalid cards, amounts at boundaries, currency, duplicate requests (idempotency), auth, timeouts, refunds, and reconciliation with the database.'],
@@ -45,6 +49,7 @@ export const interview: Record<string, QA[]> = {
     ['How would you test WhatsApp\'s "last seen" feature?', 'Privacy settings (everyone, contacts, nobody), time zones, online vs last seen, multiple devices, network loss, blocked contacts, and performance at scale.'],
     ['What is the test pyramid?', 'Many unit tests, a good layer of API/integration tests and few UI end-to-end tests, because lower tests are faster and more stable.'],
     ['How do you estimate testing effort?', 'Break the feature into test areas, use past data, add time for environments and bug fixing, and state assumptions and risks.'],
+    ['How would you test a chatbot?', 'Start with what it must get right and must never do. Build a set of questions with expected qualities, score accuracy and refusals over several runs, try prompt injection and private data requests, and check speed, cost and handover to a person.'],
   ],
   'CI/CD, Git and SQL round': [
     ['Tests pass locally but fail in CI. Why?', 'Different browser or OS, headless mode and screen size, environment config or secrets, timing on slower agents, and test data or order dependencies.'],

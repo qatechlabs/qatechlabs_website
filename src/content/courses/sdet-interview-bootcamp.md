@@ -12,6 +12,7 @@ outcomes:
   - "Know what each SDET interview round tests and how to prepare for it"
   - "Solve common coding-round problems out loud, clearly"
   - "Answer tool, API, CI and SQL questions with real examples"
+  - "Find the faults in an AI-written test and explain how to test a chatbot"
   - "Design a test framework on a whiteboard"
   - "Tell strong STAR stories and handle salary and notice-period questions"
   - "Go into interviews after two full mock rounds with feedback"
@@ -24,21 +25,21 @@ modules:
   - title: "Hiring process and coding rounds"
     hours: 6
     topics:
-      - "How SDET hiring works and resume review"
+      - "How SDET hiring works, and a resume that proves your AI work"
       - "Strings and arrays problems"
       - "Collections and maps problems"
-      - "Two pointers and sliding window basics"
+      - "Two pointers, sliding window, and fixing faulty code"
   - title: "Language and tool rounds"
     hours: 4.5
     topics:
       - "OOP and Java / TypeScript deep dive"
-      - "Selenium and Playwright deep questions"
+      - "Selenium and Playwright deep questions, including MCP, CLI and the healer"
       - "API testing round"
   - title: "Design and strategy rounds"
     hours: 4.5
     topics:
       - "Framework design on a whiteboard"
-      - "Test design and test strategy"
+      - "Test design and test strategy, including how to test a chatbot"
       - "CI/CD, Git and SQL round"
   - title: "Behavioural round and mock interviews"
     hours: 3
