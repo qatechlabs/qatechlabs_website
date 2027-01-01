@@ -7,7 +7,7 @@ import { balanceAmount, batches, batchRules, bundle, earlyBirdRules, upfrontAmou
 import { bundleQuote, courseQuote, openBatch, paidSeats, type Quote, type SeatOrder, type SeatPayment } from './early-bird';
 import { razorpayAuth, razorpayKeys } from './razorpay';
 
-const rules = { seats: earlyBirdRules.seats, waitDays: batchRules.waitDays };
+const rules = { seats: earlyBirdRules.seats, waitDays: batchRules.waitDays, maxSize: batchRules.maxSize };
 const open = (course: string) => openBatch(batches, course, batchRules.waitDays);
 
 /** A course, or the bundle, as something a student can sign for and buy. */
@@ -54,25 +54,26 @@ export async function quoteFor(id: string): Promise<Quote | null> {
   const c = id ? await getEntry('courses', id) : undefined;
   if (!c) return null;
   const batch = open(id);
-  // No offer on this course: its fee never depends on Razorpay being reachable.
-  return courseQuote(batch, c.data.price, batch?.earlyBird ? await liveSeats() : {}, rules);
+  // No batch open for this course: there are no seats to count, so Razorpay need not be read.
+  return courseQuote(batch, c.data.price, batch ? await liveSeats() : {}, rules);
 }
 
-/** Every item with an early-bird seat left now, for the price labels on the pages. */
-export async function liveOffers(): Promise<Record<string, Quote>> {
-  const withOffer = (await getCollection('courses')).filter((c) => open(c.id)?.earlyBird);
-  if (!withOffer.length) return {};
+/** For the labels on the pages: every item with an early-bird seat left now, and the courses whose open batch is full. */
+export async function liveOffers(): Promise<{ offers: Record<string, Quote>; full: string[] }> {
+  const inBatch = (await getCollection('courses')).filter((c) => open(c.id));
+  if (!inBatch.length) return { offers: {}, full: [] };
   const seats = await liveSeats();
-  const out: Record<string, Quote> = {};
-  for (const c of withOffer) {
+  const out: Record<string, Quote> = {}, full: string[] = [];
+  for (const c of inBatch) {
     const q = courseQuote(open(c.id), c.data.price, seats, rules);
     if (q.early) out[c.id] = q;
+    if (q.full) full.push(c.id);
   }
-  if (!bundle.onSale) return out;
-  const prices = bundle.courses.map((id) => withOffer.find((c) => c.id === id)?.data.price ?? 0);
+  if (!bundle.onSale) return { offers: out, full };
+  const prices = bundle.courses.map((id) => inBatch.find((c) => c.id === id)?.data.price ?? 0);
   const b = bundleQuote(bundle.courses.map(open), prices, bundle.price, seats, rules);
   if (b) out[bundle.id] = b;
-  return out;
+  return { offers: out, full };
 }
 
 /** What the pages need to show a quote. */

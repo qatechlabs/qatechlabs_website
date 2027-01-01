@@ -37,6 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
   let quote;
   try { quote = await quoteFor(course); } catch (err) { console.error(err); return json({ error: 'fee_unavailable' }, 503); }
   if (!quote) return json({ error: 'offer_ended' }, 409);
+  if (quote.full) return json({ error: 'batch_full' }, 409);
   if (Number(body.fee) !== quote.fee) return json(feeChanged(quote), 409);
 
   let otp = 'none';

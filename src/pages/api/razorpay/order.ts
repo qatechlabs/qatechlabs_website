@@ -60,6 +60,7 @@ export const POST: APIRoute = async ({ request }) => {
     let quote;
     try { quote = await quoteFor(id); } catch (err) { console.error(err); return json({ error: 'order_failed' }, 502); }
     if (!quote) return json({ error: 'offer_ended' }, 409);
+    if (quote.full) return json({ error: 'batch_full' }, 409);
     if (acc.fee !== quote.fee) return json(feeChanged(quote), 409);
     price = quote.fee;
     early = Boolean(quote.early);
