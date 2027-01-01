@@ -7,6 +7,7 @@
  * course has a batch running.
  */
 import CourseIcon from './CourseIcon.astro';
+import EarlyBird from './EarlyBird.astro';
 import { formatPrice, batches } from '../config/site';
 import type { CollectionEntry } from 'astro:content';
 interface Props { courses: CollectionEntry<'courses'>[] }
@@ -26,7 +27,7 @@ const weeks = (d: string) => d.replace(/,.*$/, '').replace(/\s*\(.*\)/, '');
         </span>
         <span class="dk-tools">{c.data.tools.slice(0, 3).map((t) => <i>{t}</i>)}</span>
         <span class="dk-foot">
-          <span class="dk-price">{formatPrice(c.data.price)}</span>
+          <span class="dk-price"><span data-fee-of={c.id} data-fee="full" data-was>{formatPrice(c.data.price)}</span><EarlyBird id={c.id} regular={c.data.price} short class="block" /></span>
           {b ? <span class="dk-batch dk-on" data-starts={b.starts}><u></u>Free demo {day(b.starts)}</span> : <span class="dk-batch">Demo date on request</span>}
         </span>
         <span class="dk-go" aria-hidden="true">See the course →</span>

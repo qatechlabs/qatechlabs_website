@@ -1,0 +1,69 @@
+---
+/** The three-course bundle (src/config/site.ts `bundle`). On sale only while every course in it has an early-bird seat left. */
+import Base from '../../layouts/Base.astro';
+import EarlyBird from '../../components/EarlyBird.astro';
+import EnrolModal from '../../components/EnrolModal.astro';
+import { getCollection } from 'astro:content';
+import { site, batches, batchRules, bundle, formatPrice, upfrontAmount, balanceAmount } from '../../config/site';
+import { openBatch } from '../../lib/early-bird';
+
+const all = await getCollection('courses');
+const items = bundle.courses.map((id) => {
+  const course = all.find((c) => c.id === id)!;
+  return { course, batch: openBatch(batches, id, batchRules.waitDays) };
+});
+const full = items.reduce((n, x) => n + x.course.data.price, 0);
+const inst = site.payments.instalment;
+const fmt = (s: string) => new Date(s).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+const terms = {
+  start: items.map(({ course, batch }) => `${course.data.shortTitle}: ${batch ? `${batch.schedule}${batch.classesFrom ? `, not before ${fmt(batch.classesFrom)}` : ''}` : 'timings confirmed by email or WhatsApp'}`).join('. ') + `. Each batch starts once it is formed, at most ${batchRules.waitDays} days after its demo`,
+  duration: items.map(({ course: { data: d } }) => `${d.shortTitle}: ${d.duration.replace(/, live$/, '')}, ${d.sessions} live sessions, about ${d.hours} hours`).join('. ') + '. Recordings included',
+  cutoff: 'The start of the third live session of whichever course in the bundle starts first. It applies to the whole bundle',
+};
+---
+<Base title={bundle.title} seoTitle={`Playwright, AI Testing and SDET Interview Bundle | ${site.name}`} description={`${bundle.title}: three live courses together for ${formatPrice(bundle.price)}, while early-bird seats last.`}>
+  <section class="container-x py-12 sm:py-16">
+    <a href="/batches" class="text-sm text-muted hover:text-ink">← Demo dates</a>
+    <h1 class="title-xl mt-4 max-w-4xl">Learn Playwright, add AI, then get interview-ready</h1>
+    <p class="mt-4 max-w-2xl text-lg text-muted-strong">Three live courses, one fee. The timings do not clash, so one person can attend all of them.</p>
+
+    <div class="bd mt-10">
+      <ol class="bd-l">
+        {items.map(({ course, batch }) => (
+          <li>
+            <a href={`/courses/${course.id}`}>{course.data.shortTitle}</a>
+            <span class="bd-f">{formatPrice(course.data.price)}</span>
+            <p>{course.data.duration}, {course.data.hours} hours.{batch && <> Free demo {fmt(batch.starts)}, {batch.time}. {batch.schedule}{batch.classesFrom && `, from ${fmt(batch.classesFrom)} at the earliest`}.</>}</p>
+          </li>
+        ))}
+      </ol>
+
+      <aside class="bd-p">
+        <div data-offer-only={bundle.id} hidden>
+          <p class="text-sm text-muted">Bundle fee</p>
+          <p class="mt-1 font-display text-4xl font-bold tracking-tight text-ink" data-fee-of={bundle.id} data-fee="full" data-was>{formatPrice(bundle.price)}</p>
+          <EarlyBird id={bundle.id} regular={full} short class="mt-2" />
+          <p class="mt-3 text-sm text-muted">{formatPrice(full)} is the three normal fees added up. The bundle uses one early-bird seat in each batch.</p>
+          <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol in all three</a>
+          <p class="mt-4 text-sm text-muted">Pay in full, or {inst.upfrontPercent}% now ({formatPrice(upfrontAmount(bundle.price))}) and {formatPrice(balanceAmount(bundle.price))} within {inst.balanceDays} days after the first course starts.</p>
+          <p class="mt-2 text-sm text-muted">Full refund of the bundle if you ask before the third live class of the course that starts first. <a href="/refund-policy" class="text-lab-300 underline">Policy</a></p>
+        </div>
+        <div data-offer-none={bundle.id}>
+          <p class="font-semibold text-ink">The bundle is not on sale right now</p>
+          <p class="mt-2 text-sm text-muted">It is sold only while all three batches have an early-bird seat left. You can enrol in each course from its own page.</p>
+          <a href="/courses" class="btn-dark mt-5 w-full">See the courses</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <EnrolModal id={bundle.id} title={bundle.title} shortTitle={bundle.title} price={bundle.price} terms={terms} />
+</Base>
+<style>
+  .bd { display: grid; gap: 32px; } @media (min-width: 900px) { .bd { grid-template-columns: minmax(0, 1fr) 340px; gap: 56px; align-items: start; } }
+  .bd-l li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; padding: 22px 0; border-top: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .bd-l li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+  .bd-l a { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.25rem, 2.2vw, 1.7rem); letter-spacing: -.03em; line-height: 1.1; color: var(--color-ink); } .bd-l a:hover { color: var(--a1l); }
+  .bd-f { font-family: var(--font-display); font-size: 1.15rem; color: var(--color-muted-strong); }
+  .bd-l p { grid-column: 1 / -1; max-width: 62ch; font-size: 14.5px; line-height: 1.55; color: var(--color-muted); }
+  .bd-p { padding: 24px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+</style>

@@ -5,7 +5,7 @@
  * When the wording changes, update AGREEMENT_VERSION in src/lib/agreement.ts.
  */
 import { site } from '../config/site';
-interface Props { student?: string; guardian?: string; course?: string; start?: string; duration?: string; fee?: string; upfront?: string; balance?: string; cutoff?: string; signatures?: boolean; makeupDays?: string; certificate?: string; policiesDate?: string }
+interface Props { student?: string; guardian?: string; course?: string; start?: string; duration?: string; fee?: string; upfront?: string; balance?: string; cutoff?: string; signatures?: boolean; makeupDays?: string; certificate?: string; policiesDate?: string; /** marks the fee cells so the enrol form can update them (see lib/offers-client) */ feeOf?: string }
 const l = site.legal;
 const {
   student = '[name] · [+91 ...] · [email]', guardian = '[name, relation, mobile]', course = '[course name], [batch name]',
@@ -13,7 +13,7 @@ const {
   duration = '[N] weeks · [N] live sessions · about [N] hours, plus recordings until [date]', fee = '₹[amount]',
   upfront = '₹[amount] on [date], payment ID [pay_...]', balance = '₹[amount] by [start date + 10 days]',
   cutoff = 'Start of the third live session: [date and time IST]', signatures = true,
-  makeupDays = '[14]', certificate = '[75]', policiesDate = '[date]',
+  makeupDays = '[14]', certificate = '[75]', policiesDate = '[date]', feeOf,
 } = Astro.props;
 /** Text with [placeholders] highlighted. */
 const parts = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean);
@@ -29,9 +29,9 @@ const parts = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean);
       <tr><th>Course and batch</th><td>{parts(course).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
       <tr><th>Start date and schedule</th><td>{parts(start).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
       <tr><th>Duration</th><td>{parts(duration).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
-      <tr><th>Total fee (incl. taxes)</th><td>{parts(fee).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
-      <tr><th>60% paid at enrolment</th><td>{parts(upfront).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
-      <tr><th>40% balance due by</th><td>{parts(balance).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>Total fee (incl. taxes)</th><td data-fee-of={feeOf} data-fee={feeOf && "full"}>{parts(fee).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>60% paid at enrolment</th><td data-fee-of={feeOf} data-fee={feeOf && "part"}>{parts(upfront).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
+      <tr><th>40% balance due by</th><td data-fee-of={feeOf} data-fee={feeOf && "balance"}>{parts(balance).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
       <tr><th>Refund cut-off</th><td>{parts(cutoff).map((t) => (t.startsWith("[") ? <span class="fill">{t}</span> : t))}</td></tr>
     </tbody>
   </table>

@@ -81,7 +81,7 @@ ${postText}
 - No coding needed for the Playwright course; week one is a TypeScript bootcamp for testers.
 - The library and recordings are free and stay free.
 - Missed sessions are recorded the same day.
-- Batches run in IST evening and weekend slots that suit Europe and the Middle East; US slots are added on demand.`;
+- Batches run in IST, in the weekday-morning and weekend slots listed above; weekday mornings in India are the evening before in the US.`;
   return cachedSystem;
 }
 

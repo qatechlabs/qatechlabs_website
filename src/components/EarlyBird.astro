@@ -1,0 +1,35 @@
+---
+/**
+ * Early-bird label for a course or the bundle. Hidden until /api/offers says a seat is left, so without scripts,
+ * or if the count can't be read, the page simply shows the normal fee.
+ * Anywhere on the page, [data-fee-of="<id>"] with data-fee="full|part|balance" switches to the early-bird amount.
+ */
+import { formatPrice } from '../config/site';
+interface Props { id: string; regular: number; short?: boolean; class?: string }
+const { id, regular, short = false, class: cls } = Astro.props;
+---
+<span class:list={['eb', cls]} data-eb={id} data-short={short ? '' : undefined} hidden>
+  <b data-eb-left></b>{!short && <span>The fee goes back to {formatPrice(regular)} after that.</span>}
+</span>
+
+<script>
+  import { loadOffers, paintFees } from '../lib/offers-client';
+  loadOffers().then((offers) => {
+    for (const [id, q] of Object.entries(offers)) {
+      paintFees(document, id, q);
+      document.querySelectorAll<HTMLElement>(`[data-eb="${id}"]`).forEach((el) => {
+        el.querySelector('[data-eb-left]')!.textContent = 'short' in el.dataset
+          ? `Early bird: ${q.left} of ${q.total} left` : `Early bird: ${q.left} of ${q.total} seats left.`;
+        el.hidden = false;
+      });
+      document.querySelectorAll<HTMLElement>(`[data-offer-only="${id}"]`).forEach((el) => { el.hidden = false; });
+      document.querySelectorAll<HTMLElement>(`[data-offer-none="${id}"]`).forEach((el) => { el.hidden = true; });
+    }
+  });
+</script>
+<style is:global>
+  .eb { display: inline-flex; flex-wrap: wrap; gap: 2px 8px; font-family: var(--font-sans); font-size: 13px; font-weight: 400; line-height: 1.45; letter-spacing: 0; color: var(--color-muted); white-space: normal; }
+  .eb[hidden], [data-offer-only][hidden], [data-offer-none][hidden] { display: none !important; }
+  .eb b { font-weight: 600; color: var(--a1l); }
+  .fee-was { margin-left: .4em; font-size: .6em; font-weight: 400; letter-spacing: 0; color: var(--color-dim); text-decoration: line-through; }
+</style>
