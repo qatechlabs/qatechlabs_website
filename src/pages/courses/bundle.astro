@@ -46,7 +46,7 @@ const terms = {
           <p class="mt-3 text-sm text-muted">{formatPrice(full)} is the three normal fees added up. The bundle uses one early-bird seat in each batch.</p>
           <a href="#enrol" data-enrol class="btn-primary mt-5 w-full">Enrol in all three</a>
           <p class="mt-4 text-sm text-muted">Pay in full, or {inst.upfrontPercent}% now ({formatPrice(upfrontAmount(bundle.price))}) and {formatPrice(balanceAmount(bundle.price))} within {inst.balanceDays} days after the first course starts.</p>
-          <p class="mt-2 text-sm text-muted">Full refund of the bundle if you ask before the third live class of the course that starts first. <a href="/refund-policy" class="text-lab-300 underline">Policy</a></p>
+          <p class="mt-2 text-sm text-muted">Full refund of the bundle if you ask before the third live class of the course that starts first. After that, no refund unless we cannot deliver a course. <a href="/refund-policy" class="text-lab-300 underline">Policy</a></p>
         </div>
         <div data-offer-none={bundle.id}>
           <p class="font-semibold text-ink">The bundle is not on sale right now</p>
