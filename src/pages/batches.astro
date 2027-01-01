@@ -65,14 +65,14 @@ const recordings = [
       ))}
     </div>
 
-    <div class="eb-box" data-offer-only={bundle.id} hidden>
+    {bundle.onSale && <div class="eb-box" data-offer-only={bundle.id} hidden>
       <div>
         <h2 class="nd-t">Take three together for {formatPrice(bundle.price)}</h2>
         <p class="nd-s">{bundle.title}. At normal fees the three cost {formatPrice(bundleFull)}.</p>
         <EarlyBird id={bundle.id} regular={bundleFull} short class="mt-2" />
       </div>
       <a href="/courses/bundle" class="btn-primary shrink-0">See the bundle</a>
-    </div>
+    </div>}
 
     <div class="hw" id="early-bird">
       <h2 class="nd-t">How the early-bird fee works</h2>

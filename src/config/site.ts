@@ -199,8 +199,11 @@ export const batches: Batch[] = [
  */
 export const earlyBirdRules = { seats: 5, countFrom: '2027-01-01' };
 
-/** Three courses bought together. It takes one early-bird seat in each batch, so it is sold only while all three have one left. */
+/** Three courses bought together. It takes one early-bird seat in each batch, so it is sold only while all three have one left.
+ * Off sale until its refund rule is settled. To sell it: set `onSale` to true, rename src/pages/courses/_bundle.astro to
+ * bundle.astro, and add the bundle's refund rule to the refund policy. */
 export const bundle = {
+  onSale: false,
   id: 'playwright-ai-bootcamp',
   title: 'Playwright + AI for Testers + SDET Interview Bootcamp',
   courses: ['playwright-typescript-automation', 'ai-for-testers', 'sdet-interview-bootcamp'],

@@ -12,7 +12,7 @@ const open = (course: string) => openBatch(batches, course, batchRules.waitDays)
 
 /** A course, or the bundle, as something a student can sign for and buy. */
 export async function enrolItem(id: string): Promise<{ title: string } | null> {
-  if (id === bundle.id) return { title: bundle.title };
+  if (id === bundle.id) return bundle.onSale ? { title: bundle.title } : null;
   const c = id ? await getEntry('courses', id) : undefined;
   return c ? { title: c.data.title } : null;
 }
@@ -45,6 +45,7 @@ export async function liveSeats(): Promise<Record<string, number>> {
 /** The fee to charge now. Null means the item is not for sale (unknown, or the bundle has ended). */
 export async function quoteFor(id: string): Promise<Quote | null> {
   if (id === bundle.id) {
+    if (!bundle.onSale) return null;
     const list = bundle.courses.map(open);
     if (list.some((b) => !b?.earlyBird)) return null;
     const entries = await Promise.all(bundle.courses.map((c) => getEntry('courses', c)));
@@ -67,6 +68,7 @@ export async function liveOffers(): Promise<Record<string, Quote>> {
     const q = courseQuote(open(c.id), c.data.price, seats, rules);
     if (q.early) out[c.id] = q;
   }
+  if (!bundle.onSale) return out;
   const prices = bundle.courses.map((id) => withOffer.find((c) => c.id === id)?.data.price ?? 0);
   const b = bundleQuote(bundle.courses.map(open), prices, bundle.price, seats, rules);
   if (b) out[bundle.id] = b;

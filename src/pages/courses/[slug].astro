@@ -24,7 +24,7 @@ const cap = batchSize(d.price);
 // Still taking enrolments up to a week after its demo, so the sign-up form keeps the batch details that long.
 const enrolBatch = openBatch(batches, course.id, batchRules.waitDays);
 const batchNames = new Intl.ListFormat('en-GB').format(batches.map((b) => b.title));
-const inBundle = bundle.courses.includes(course.id);
+const inBundle = bundle.onSale && bundle.courses.includes(course.id);
 const bundleFull = (await getCollection('courses')).filter((c) => bundle.courses.includes(c.id)).reduce((n, c) => n + c.data.price, 0);
 const pdfHref = `/downloads/syllabus/${course.id}.pdf`;
 const courseUrl = new URL(`/courses/${course.id}`, site.url).href;
