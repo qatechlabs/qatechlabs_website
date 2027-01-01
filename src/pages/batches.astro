@@ -5,7 +5,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import CTA from '../components/CTA.astro';
 import EarlyBird from '../components/EarlyBird.astro';
 import { getCollection } from 'astro:content';
-import { site, batches, batchRules, batchSize, bundle, earlyBirdRules, formatPrice } from '../config/site';
+import { site, batches, batchRules, bundle, earlyBirdRules, formatPrice } from '../config/site';
 
 const courses = await getCollection('courses');
 const dated = (s: string) => !!s && new Date(s + 'T23:59:59+05:30') >= new Date();
@@ -21,7 +21,7 @@ const names = new Intl.ListFormat('en-GB').format(demos.map((b) => b.title));
 const bundleFull = courses.filter((c) => bundle.courses.includes(c.id)).reduce((n, c) => n + c.data.price, 0);
 const steps = [
   { t: 'Join the free demo class', b: 'One live class with the trainer. You see how the course is taught and ask anything before you pay.' },
-  { t: 'Enrol if it suits you', b: `Seats are filled in the order students enrol. A batch of a course above ${formatPrice(batchRules.maxSizeAbove)} takes at most ${batchRules.maxSize} students.` },
+  { t: 'Enrol if it suits you', b: `Seats are filled in the order students enrol. Every batch takes at most ${batchRules.maxSize} students.` },
   { t: 'Live classes start when the batch is formed', b: `That is the day the batch is full, or ${batchRules.waitDays} days after the demo, whichever comes first. You never wait longer than ${batchRules.waitDays} days.` },
 ];
 
@@ -53,7 +53,7 @@ const recordings = [
             <p class="mt-3 text-sm text-muted"><Icon name="calendar" class="mr-1 inline h-4 w-4 text-muted" />{b.starts ? <>Demo on {fmt(b.starts)}{b.time && `, ${b.time}`}<span class="countdown hidden font-mono text-lab-300" data-countdown={b.starts} data-countdown-time={to24(b.time)} aria-hidden="true"></span></> : 'The demo date is being fixed. Ask for it and we message you the day it is set.'}</p>
             <p class="mt-1 text-sm text-muted">Live classes start once the batch is formed, at most {batchRules.waitDays} days after the demo{b.classesFrom && ` and not before ${fmt(b.classesFrom)}`}.</p>
             <p class="mt-1 text-sm text-muted">{b.schedule}. {b.duration}, {b.mode.toLowerCase()}.</p>
-            {b.data && batchSize(b.data.price) && <p class="mt-1 text-sm text-muted">At most {batchSize(b.data.price)} students in the batch.</p>}
+            <p class="mt-1 text-sm text-muted">At most {batchRules.maxSize} students in the batch.</p>
           </div>
           <div class="bt-act">
             {b.data && <span class="row-p" data-fee-of={b.course} data-fee="full" data-was>{formatPrice(b.data.price)}</span>}

@@ -39,7 +39,7 @@ async function buildSystem(): Promise<string> {
     })
     .join('\n\n');
 
-  const batchText = `Live batches run only for these courses for now. Each batch begins with a free demo class; live classes start once the batch is formed (the day it is full, or at most ${batchRules.waitDays} days after the demo). Courses priced above ${formatPrice(batchRules.maxSizeAbove)} take at most ${batchRules.maxSize} students per batch. Never state a class start date.\n` + upcoming.map((b) => `- ${b.title}: free demo ${b.starts && new Date(b.starts + 'T23:59:59+05:30') >= new Date() ? `on ${b.starts}${b.time ? `, ${b.time}` : ''}` : 'date to be announced (suggest /contact?intent=demo)'}; ${b.schedule}, ${b.duration}, ${b.mode}. Course page: /courses/${b.course}`).join('\n');
+  const batchText = `Live batches run only for these courses for now. Each batch begins with a free demo class; live classes start once the batch is formed (the day it is full, or at most ${batchRules.waitDays} days after the demo). Every batch takes at most ${batchRules.maxSize} students. Never state a class start date.\n` + upcoming.map((b) => `- ${b.title}: free demo ${b.starts && new Date(b.starts + 'T23:59:59+05:30') >= new Date() ? `on ${b.starts}${b.time ? `, ${b.time}` : ''}` : 'date to be announced (suggest /contact?intent=demo)'}; ${b.schedule}, ${b.duration}, ${b.mode}. Course page: /courses/${b.course}`).join('\n');
 
   const resourceText = resources
     .map((r) => `- ${r.data.title} (${r.data.type}, ${r.data.access}${r.data.price ? `, ${formatPrice(r.data.price)}` : ''}): ${r.data.description}`)
