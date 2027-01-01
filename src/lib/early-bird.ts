@@ -6,9 +6,9 @@ import type { Batch } from '../config/site';
 
 export interface SeatOrder { id: string; status: string; notes?: Record<string, string> | unknown[] }
 export interface SeatPayment { order_id?: string | null; status: string }
-export interface Rules { seats: number; waitDays: number }
-/** What a buyer pays for one item right now. `early` is null when no early-bird seat is available. */
-export interface Quote { fee: number; regular: number; early: { left: number; total: number } | null; batchIds: string[] }
+export interface Rules { seats: number; waitDays: number; maxSize: number }
+/** What a buyer pays for one item right now. `early` is null when no early-bird seat is available. `full`: the batch has no seat left. */
+export interface Quote { fee: number; regular: number; early: { left: number; total: number } | null; batchIds: string[]; full?: true }
 
 const DAY = 86400000;
 
@@ -42,9 +42,10 @@ const seatsLeft = (b: Batch, seats: Record<string, number>, total: number) =>
 
 export function courseQuote(batch: Batch | undefined, price: number, seats: Record<string, number>, rules: Rules): Quote {
   const left = batch?.earlyBird ? seatsLeft(batch, seats, rules.seats) : 0;
+  const full = batch && seatsLeft(batch, seats, rules.maxSize) < 1;
   return {
     fee: left > 0 ? batch!.earlyBird! : price, regular: price,
-    early: left > 0 ? { left, total: rules.seats } : null, batchIds: batch ? [batch.id] : [],
+    early: left > 0 ? { left, total: rules.seats } : null, batchIds: batch ? [batch.id] : [], ...(full ? { full } : {}),
   };
 }
 

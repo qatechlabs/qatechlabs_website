@@ -192,9 +192,10 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
     const open = () => {
       errorBox.classList.add('hidden'); dialog.showModal();
       // The seat count may be older than this page, so ask again. Once the agreement is open the fee only changes with a message.
-      if (kind === 'course') loadOffers(true).then((o) => {
+      if (kind === 'course') loadOffers(true).then(({ offers, full: fullNow }) => {
         if (step !== 'details') return;
-        setFee(o[id!] ?? { fee: Number(dialog.dataset.total), regular: Number(dialog.dataset.total), part: Number(dialog.dataset.partn), balance: Number(dialog.dataset.balance), left: 0, total: 0 });
+        if (fullNow.includes(id!)) return batchFull();
+        setFee(offers[id!] ?? { fee: Number(dialog.dataset.total), regular: Number(dialog.dataset.total), part: Number(dialog.dataset.partn), balance: Number(dialog.dataset.balance), left: 0, total: 0 });
       });
     };
     const feeMoved = (q: PublicQuote) => {
@@ -203,6 +204,11 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
       busy(false); setFee(q);
       showError(q.left ? `An early-bird seat is available: the fee is now <strong>${rupees(q.fee)}</strong>. Please check the updated agreement and sign again.`
         : `The last early-bird seat was just taken, so the fee is now <strong>${rupees(q.fee)}</strong>. Nothing has been charged. If you want to go ahead, please check the updated agreement and sign again.`);
+    };
+    // No seat left: nothing to pay for, so the button stays off.
+    const batchFull = () => {
+      pay.disabled = true; pay.textContent = 'This batch is full';
+      showError(`All seats in this batch are taken. Nothing has been charged. <a class="underline" href="${contact}">Ask for a seat in the next batch</a>.`);
     };
     const ended = 'This offer has ended because its early-bird seats are taken. Nothing has been charged. You can still enrol in each course from its own page.';
     const el = (x: string) => document.getElementById(x);
@@ -256,6 +262,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         const r: any = await post('/api/agreement/accept', { course: id, ...details, typedName, ticks, fee, token: otpToken, code });
         if (r.ok && r.acceptance) { acceptance = r.acceptance; return startPayment(details, company, acceptance); }
         if (r.error === 'fee_changed' && r.quote) return feeMoved(r.quote);
+        if (r.error === 'batch_full') return batchFull();
         busy(false);
         const msg: Record<string, string> = {
           offer_ended: ended,
@@ -301,6 +308,7 @@ const input = 'mt-1.5 w-full rounded-lg border border-line bg-surface-2 px-3 py-
         const order = await res.json().catch(() => ({}));
         if (!res.ok) {
           if (order.error === 'fee_changed' && order.quote) return feeMoved(order.quote);
+          if (order.error === 'batch_full') return batchFull();
           busy(false);
           if (order.error === 'offer_ended') return showError(ended);
           if (order.error === 'not_configured') return showError(`Online payment is being set up. Please <a class="underline" href="${contact}&intent=enrol">contact us</a> and we will send you a payment link today.`);

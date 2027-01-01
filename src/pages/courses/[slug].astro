@@ -5,7 +5,7 @@ import FAQ from '../../components/FAQ.astro';
 import EnrolModal from '../../components/EnrolModal.astro';
 import EarlyBird from '../../components/EarlyBird.astro';
 import { getCollection, render } from 'astro:content';
-import { site, batches, batchRules, bundle, batchSize, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
+import { site, batches, batchRules, bundle, formatPrice, whatsappLink, upfrontAmount, balanceAmount } from '../../config/site';
 import { curriculum } from '../../data/curriculum';
 import { interviewFor } from '../../data/interview';
 import { breadcrumbs, orgRef } from '../../lib/seo';
@@ -20,7 +20,7 @@ const d = course.data;
 const { Content } = await render(course);
 const liveBatch = batches.find((b) => b.course === course.id);
 const courseBatches = batches.filter((b) => b.course === course.id && b.starts && new Date(b.starts) >= new Date());
-const cap = batchSize(d.price);
+const cap = batchRules.maxSize;
 // Still taking enrolments up to a week after its demo, so the sign-up form keeps the batch details that long.
 const enrolBatch = openBatch(batches, course.id, batchRules.waitDays);
 const batchNames = new Intl.ListFormat('en-GB').format(batches.map((b) => b.title));

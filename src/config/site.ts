@@ -115,13 +115,11 @@ export const nav = [
 /**
  * How a batch starts. A batch has no fixed start date: it begins with a free demo class, students enrol,
  * and live classes start once the batch is formed, at most `waitDays` after the demo.
- * Courses priced above `maxSizeAbove` take at most `maxSize` students per batch.
+ * Every course takes at most `maxSize` students per batch.
  * The fee never changes with the batch size. If fewer than `minSize` students have paid when the wait ends,
  * each student chooses: the next batch, a full refund, or one-on-one training at its own separate price.
  */
-export const batchRules = { maxSize: 10, maxSizeAbove: 10000, waitDays: 7, minSize: 4 };
-/** Maximum students in one batch of a course at this fee, or null where no limit is published. */
-export const batchSize = (price: number) => (price > batchRules.maxSizeAbove ? batchRules.maxSize : null);
+export const batchRules = { maxSize: 10, waitDays: 7, minSize: 4 };
 
 /**
  * Free demo classes, one entry per course that is currently forming a batch.

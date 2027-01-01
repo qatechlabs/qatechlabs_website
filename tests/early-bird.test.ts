@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { bundleQuote, courseQuote, openBatch, paidSeats } from '../src/lib/early-bird.ts';
 import { batches, bundle, batchRules, earlyBirdRules } from '../src/config/site.ts';
 
-const rules = { seats: 5, waitDays: 7 };
+const rules = { seats: 5, waitDays: 7, maxSize: 10 };
 const b = { id: 'pw', course: 'c', title: 'T', starts: '2027-01-09', time: '', schedule: '', duration: '', mode: '', earlyBird: 21500, paidOutside: 0 };
 const order = (id: string, batch?: string, status = 'paid', kind = 'course') => ({ id, status, notes: { kind, ...(batch ? { batch } : {}) } });
 
@@ -33,6 +33,14 @@ test('the early fee covers exactly five paid seats, then the normal fee is back'
 test('students who paid outside the website take seats too', () => {
   assert.equal(courseQuote({ ...b, paidOutside: 2 }, 25000, { pw: 1 }, rules).early?.left, 2);
   assert.equal(courseQuote({ ...b, paidOutside: 2 }, 25000, { pw: 3 }, rules).fee, 25000);
+});
+
+test('a batch is full at ten paid students, counting those who paid outside the website', () => {
+  assert.equal(courseQuote(b, 25000, { pw: 9 }, rules).full, undefined);
+  assert.equal(courseQuote(b, 25000, { pw: 10 }, rules).full, true);
+  assert.equal(courseQuote({ ...b, paidOutside: 3 }, 25000, { pw: 7 }, rules).full, true);
+  assert.equal(courseQuote(undefined, 25000, { pw: 10 }, rules).full, undefined);
+  assert.equal(batchRules.maxSize, 10);
 });
 
 test('enrolment stays open for seven days after the demo, India time', () => {

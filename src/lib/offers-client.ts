@@ -3,11 +3,13 @@ export interface PublicQuote { fee: number; regular: number; part: number; balan
 
 export const rupees = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
-let pending: Promise<Record<string, PublicQuote>> | undefined;
-/** The offers open now. Empty when there are none or they can't be read: the normal fee then stays on the page. */
+export interface Offers { offers: Record<string, PublicQuote>; full: string[] }
+
+let pending: Promise<Offers> | undefined;
+/** The offers open now and the full batches. Empty when there are none or they can't be read: the normal fee then stays on the page. */
 export const loadOffers = (fresh = false) => {
   if (fresh || !pending) {
-    pending = fetch(fresh ? '/api/offers?now' : '/api/offers').then((r) => (r.ok ? r.json() : {})).then((d) => d.offers ?? {}).catch(() => ({}));
+    pending = fetch(fresh ? '/api/offers?now' : '/api/offers').then((r) => (r.ok ? r.json() : {})).then((d) => ({ offers: d.offers ?? {}, full: d.full ?? [] })).catch(() => ({ offers: {}, full: [] }));
   }
   return pending!;
 };
