@@ -8,7 +8,7 @@ export type TickId = 'payment' | 'refund' | 'makeup' | 'recordings' | 'declarati
 /** The ticks the student must give, in order, with the exact wording shown to them. */
 export const agreementTicks = (balanceDays: number): [TickId, string][] => [
   ['payment', `I will pay the 40% balance (if I pay in two parts) within ${balanceDays} days after the regular sessions start. Access is paused if it is late.`],
-  ['refund', 'I can get a full refund only if I ask in writing before the third live session. After that there is no refund if I leave for my own reasons. I get a refund only if QA Tech Labs cannot deliver the course, as written in term 3.'],
+  ['refund', 'I can get a full refund only if I ask in writing before the third live session. After that there is no refund if I leave for my own reasons. The exceptions are in term 3: serious illness, QA Tech Labs not delivering the course, and bundle courses that have not started.'],
   ['makeup', 'The trainer is a working professional. A session may sometimes be postponed with notice and made up within the limits in term 5; that is not a reason for a refund.'],
   ['recordings', 'Recordings, materials and my login are for me only. Sharing them ends my access without a refund.'],
   ['declaration', 'I have read the syllabus and this agreement, was offered a free demo class, and accept it freely.'],
