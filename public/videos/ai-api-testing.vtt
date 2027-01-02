@@ -1,0 +1,119 @@
+WEBVTT
+
+00:00:00.800 --> 00:00:05.707
+An online shop takes your order, and says it's paid. But the payment never went through.
+
+00:00:05.957 --> 00:00:07.407
+Would your tests catch that?
+
+00:00:07.657 --> 00:00:12.927
+In this video, AI helps us find that bug, and two more, in a small practice API.
+
+00:00:13.177 --> 00:00:15.587
+Everything you'll see comes from a real run.
+
+00:00:17.287 --> 00:00:23.026
+An API is how programs talk to each other. You send a request, and it sends back a reply.
+
+00:00:23.276 --> 00:00:26.029
+Ours belongs to a small shop called Blue Kettle.
+
+00:00:26.029 --> 00:00:28.609
+You can look at products, and place an order.
+
+00:00:28.859 --> 00:00:32.019
+The rules are written in one file. That file decides
+
+00:00:32.019 --> 00:00:34.875
+who's right, when the code and a test disagree.
+
+00:00:36.775 --> 00:00:41.063
+First, we ask Claude Code to write tests, using Postman's free plugin.
+
+00:00:41.313 --> 00:00:44.940
+We ask for failure messages that a newcomer could understand.
+
+00:00:45.190 --> 00:00:50.160
+Each one should name the request and the field, and say what we expected, and what we got.
+
+00:00:52.560 --> 00:00:56.976
+Just under two minutes later, we have 30 checks. We run them, and two fail.
+
+00:00:57.226 --> 00:01:02.303
+Look at the message. Two kettles should cost $70. The shop said $35.
+
+00:01:02.553 --> 00:01:06.905
+You don't have to dig through code to understand that, and neither does the AI.
+
+00:01:07.155 --> 00:01:12.147
+We paste the message into Claude. It changes one line, and all 30 checks pass.
+
+00:01:15.047 --> 00:01:17.756
+Next, we pretend the payment company is down.
+
+00:01:18.006 --> 00:01:21.296
+Postman can stand in for it, right on our own computer.
+
+00:01:21.296 --> 00:01:23.809
+Our stand-in always answers with an error.
+
+00:01:24.059 --> 00:01:25.446
+Then we place an order.
+
+00:01:28.146 --> 00:01:31.026
+The shop says "paid". It even saves the order.
+
+00:01:31.276 --> 00:01:34.485
+Nobody took any money. And our 30 checks never noticed,
+
+00:01:34.485 --> 00:01:37.228
+because payments were working when we ran them.
+
+00:01:40.328 --> 00:01:43.507
+We ask Claude to fix it, and try the same outage again.
+
+00:01:43.757 --> 00:01:49.069
+Now the customer gets a clear message. You have not been charged, and no order was placed.
+
+00:01:52.169 --> 00:01:53.684
+The last test is speed.
+
+00:01:53.934 --> 00:01:56.592
+The rule says, with 20 people at once,
+
+00:01:56.592 --> 00:02:00.718
+95 out of 100 replies should arrive in under half a second.
+
+00:02:00.968 --> 00:02:04.082
+Postman plays the part of 20 people, for one minute.
+
+00:02:04.332 --> 00:02:06.828
+It fails. Replies take about one second.
+
+00:02:09.528 --> 00:02:12.810
+Claude finds the reason. The shop checks stock for one
+
+00:02:12.810 --> 00:02:15.971
+customer at a time, like a store with a single till.
+
+00:02:16.221 --> 00:02:19.015
+Nothing needed that line, so Claude removes it.
+
+00:02:19.265 --> 00:02:23.404
+Same test, same 20 people. Now it takes 56 milliseconds.
+
+00:02:26.504 --> 00:02:28.083
+Two tips before you try it.
+
+00:02:28.333 --> 00:02:33.474
+Write the rules down first. Without them, the AI has to guess what correct means.
+
+00:02:33.724 --> 00:02:38.951
+And only run a speed test on a system you're allowed to test. It sends a lot of traffic.
+
+00:02:40.951 --> 00:02:45.495
+The full steps, with messages you can copy, are in the written guide on this page.
+
+00:02:45.745 --> 00:02:47.046
+Thanks for watching.
+
