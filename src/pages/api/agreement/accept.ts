@@ -64,7 +64,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (ch.email) {
     const ist = new Date(at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
     emails.push(sendEmail(email, `Your QA Tech Labs enrolment agreement (${record.id})`,
-      `Hi ${name},\n\nYou accepted the QA Tech Labs student enrolment agreement for ${entry.title}.\n\nAgreement ID: ${record.id}\nVersion: ${AGREEMENT_VERSION}\nTotal fee: ${feeText}\nAccepted: ${ist} IST\nConfirmed by: ${otp === 'none' ? 'typed name' : `code sent by ${otp}`}\n\nRead it any time: ${site.url}/enrolment-agreement\n\nKey points: full refund if you ask in writing before the third live session; after that, no refund for personal reasons except the cases in the agreement. Your seat is confirmed once your payment succeeds.\n\nQA Tech Labs\n${site.email} · WhatsApp ${site.phone}`,
+      `Hi ${name},\n\nYou accepted the QA Tech Labs student enrolment agreement for ${entry.title}.\n\nAgreement ID: ${record.id}\nVersion: ${AGREEMENT_VERSION}\nTotal fee: ${feeText}\nAccepted: ${ist} IST\nConfirmed by: ${otp === 'none' ? 'typed name' : `code sent by ${otp}`}\n\nRead it any time: ${site.url}/enrolment-agreement\n\nKey points: full refund if you ask in writing before the third live session; after that, no refund if you leave for your own reasons. The exceptions (serious illness, us not delivering the course, and bundle courses that have not started) are in term 3 of the agreement. Your seat is confirmed once your payment succeeds.\n\nQA Tech Labs\n${site.email} · WhatsApp ${site.phone}`,
     ));
     // Owner's proof copy (AGREEMENT_COPY_EMAIL overrides the founder address).
     const copy = ownerCopy(record, {

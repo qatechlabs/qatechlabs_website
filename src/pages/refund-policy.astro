@@ -4,17 +4,22 @@ import Legal from '../layouts/Legal.astro';
 import { site } from '../config/site';
 import Grievance from '../components/Grievance.astro';
 ---
-<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses, digital downloads, Test Data Pro and Test Data Masking, and how to ask for one." updated="12 December 2026">
+<Legal title="Refund and cancellation policy" description="When you can get a refund for QA Tech Labs live courses, digital downloads, Test Data Pro and Test Data Masking, and how to ask for one." updated="2 January 2027">
   <p>We want every learner to be confident they picked the right course. This policy explains when fees are refundable. It applies to purchases made on {site.url.replace('https://', '')} and paid through Razorpay.</p>
 
   <h2>Live courses</h2>
   <ul>
     <li><strong>Full refund before your third live session.</strong> If you ask for a refund before the third live session of your batch starts, we refund 100% of the course fee.</li>
     <li><strong>If you paid in two parts.</strong> A refund before your third live session returns everything you have paid so far (the 60% at enrolment). The 40% balance is still due within 10 days after the regular sessions start if you continue.</li>
-    <li><strong>No refund after that.</strong> From the start of the third live session onwards, course fees are not refundable.</li>
-    <li><strong>Batch change instead of refund.</strong> If you cannot continue because of work or personal reasons, ask us. Where seats are available we can move you to a later batch once at no extra cost.</li>
+    <li><strong>No refund after that, except in the cases below.</strong> From the start of the third live session onwards, course fees are not refundable if you leave for your own reasons, such as a new job, lack of time, missed classes or a change of mind. Batches are small (at most {batchRules.maxSize} students) and your seat is held for the whole course.</li>
+    <li><strong>Batch change instead of refund.</strong> If you cannot continue because of work, illness or other personal reasons, ask us in writing before the last live session. Where seats are available, we move you to a later batch of the same course once, at no extra cost.</li>
+    <li><strong>Serious illness.</strong> If serious illness or hospitalisation stops you from continuing, send us a doctor's certificate within 15 days of stopping. You choose either a free move to a later batch or a refund for the sessions not yet held.</li>
     <li><strong>When live classes start.</strong> A batch begins with a free demo class. Live classes start once the batch is formed: the day it is full, or {batchRules.waitDays} days after the demo, whichever comes first. The fee does not change with the number of students. If fewer than {batchRules.minSize} students have enrolled when the {batchRules.waitDays} days end, you choose one of three: a seat in the next batch, a full refund, or one-on-one training at its own price, which we tell you before you decide.</li>
-    <li><strong>If we cancel or postpone.</strong> If we cancel a batch, you choose either a full refund or a seat in the next batch. If we postpone the start by more than 14 days, you can ask for a full refund.</li>
+    <li><strong>If we cancel or postpone the start.</strong> If we cancel a batch before its live classes start, or postpone the start by more than 14 days, you choose either a full refund or a seat in the next batch.</li>
+    <li><strong>If we cannot continue a batch.</strong> If we stop a batch after its live classes have started, for any reason, you choose either a refund for the sessions not yet held or a seat in the next batch. Before your third live session, the full refund above still applies.</li>
+    <li><strong>If we reschedule classes.</strong> A class we postpone is made up with a class of the same length, within the limits in the <a href="/enrolment-agreement">enrolment agreement</a>, and is not a reason for a refund. If we go past those limits, you choose either a refund for the sessions not yet held or a free move to a later batch. If we miss live hours and do not make them up within 30 days of your written complaint, we refund those hours.</li>
+    <li><strong>If you bought a course bundle.</strong> The bundle is one purchase. You can get a full refund of it until the third live session of whichever course in the bundle starts first. After that, if you leave, we refund the share of each course whose live classes have not started, less any part of the bundle fee you have not paid yet. Courses that have started follow the rules above. A course's share is the bundle fee divided in proportion to the courses' normal fees.</li>
+    <li><strong>If you enrolled earlier.</strong> Students who accepted an earlier version of the enrolment agreement keep the refund terms in that version.</li>
   </ul>
 
   <h2>Digital downloads</h2>

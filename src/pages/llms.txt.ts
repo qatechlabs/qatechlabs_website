@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
 
 - Trainer: ${site.founder}, 9+ years in enterprise test automation. ${u('/about')}
 - Format: live online classes in small batches, every session recorded, weekly code review, mock interview included.
-- Before paying: a free demo class. Full refund if you ask before your third live class. ${u('/refund-policy')}
+- Before paying: a free demo class. Full refund if you ask before your third live class; after that, no refund, except for serious illness or if we cannot deliver the course. ${u('/refund-policy')}
 - Payment: full fee, or 60% at enrolment and 40% within 10 days after regular classes start.
 - Contact: ${site.email}, WhatsApp ${site.phone}. ${u('/contact')}
 
