@@ -8,6 +8,9 @@ import vercel from '@astrojs/vercel';
 // Premium files (served only after payment by /api/download).
 const privateDir = './private/resources';
 const premiumFiles = existsSync(privateDir) ? readdirSync(privateDir).map((f) => `${privateDir}/${f}`) : [];
+// The trainer's signature for certificates. Kept out of this public repo, like the premium files.
+const signatureFile = './private/certificate/signature.png';
+if (existsSync(signatureFile)) premiumFiles.push(signatureFile);
 
 // Sitemap "last changed" dates. Google ignores lastmod once it sees it is not accurate, so
 // only pages whose real date we know get one: blog posts (updatedDate, else pubDate).
@@ -25,7 +28,7 @@ export default defineConfig({
   site: 'https://www.qatechlabs.com',
   integrations: [sitemap({
     // Pages that render with noindex (Base.astro records them while building) stay out too.
-    filter: (page) => !(globalThis.__qtlNoindex?.has(new URL(page).pathname.replace(/\/+$/, '') || '/')) && !page.includes('/print/') && !page.includes('/payment/') && !page.includes('/404') && !page.includes('/enrolment-agreement'),
+    filter: (page) => !(globalThis.__qtlNoindex?.has(new URL(page).pathname.replace(/\/+$/, '') || '/')) && !page.includes('/print/') && !page.includes('/payment/') && !page.includes('/404') && !page.includes('/enrolment-agreement') && !page.includes('/certificates/'),
     serialize: (item) => {
       const url = item.url.replace(/(.)\/$/, '$1');
       const date = blogDates[new URL(url).pathname];

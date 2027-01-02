@@ -1,0 +1,91 @@
+---
+/** Owner's page for creating a certificate. Not linked from anywhere and not indexed; the password is checked on the server. */
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const courses = (await getCollection('courses')).sort((a, b) => a.data.order - b.data.order);
+const field = 'mt-1.5 w-full rounded-lg border border-line bg-surface px-3 py-2.5 text-base focus:border-lab-500 focus:outline-none focus:ring-2 focus:ring-lab-500/30';
+---
+<Base title="Issue a certificate" description="Private page for QA Tech Labs to issue a course completion certificate." noindex>
+  <section class="container-x ci">
+    <h1>Issue a certificate</h1>
+    <p class="ci-lead">Fill this in for a student who has finished the course. You get a link to send them. The link opens their verified page, where they download the PDF and add it to LinkedIn.</p>
+    <form id="ci-form" class="card" novalidate>
+      <label class="block text-sm font-medium text-ink">Student's full name, exactly as it should be printed
+        <input required name="name" type="text" maxlength="60" autocomplete="off" class={field} />
+      </label>
+      <label class="block text-sm font-medium text-ink">Course
+        <select required name="course" class={field}>
+          {courses.map((c) => <option value={c.id}>{c.data.shortTitle} ({c.data.hours} hours, {c.data.sessions} sessions)</option>)}
+        </select>
+      </label>
+      <label class="block text-sm font-medium text-ink">Date the student completed the course
+        <input required name="date" type="date" class={field} />
+      </label>
+      <label class="block text-sm font-medium text-ink">Your issuing password
+        <input required name="key" type="password" autocomplete="current-password" class={field} />
+      </label>
+      <button class="btn-primary" type="submit">Create certificate</button>
+      <p id="ci-msg" class="ci-msg" role="status" aria-live="polite"></p>
+    </form>
+    <div id="ci-out" class="card ci-out" hidden>
+      <h2>Certificate created</h2>
+      <p><span id="ci-who"></span></p>
+      <p class="ci-id">Certificate ID <strong id="ci-id"></strong></p>
+      <label class="block text-sm font-medium text-ink">Link to send to the student
+        <input id="ci-url" readonly class={field} />
+      </label>
+      <div class="ci-actions">
+        <button class="btn-primary" type="button" id="ci-copy">Copy link</button>
+        <a class="btn-ghost" id="ci-pdf" target="_blank" rel="noopener">Open the PDF</a>
+        <a class="btn-ghost" id="ci-page" target="_blank" rel="noopener">Open the verified page</a>
+      </div>
+      <p class="ci-note">Nothing is saved on the site, so keep this link in your own student record. If you lose it, create the certificate again; the new one gets a new ID.</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ci { padding-block: clamp(3rem, 7vw, 5rem); max-width: 40rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -.03em; color: var(--color-ink); }
+  .ci-lead { margin: .75rem 0 2rem; color: var(--color-muted-strong); line-height: 1.6; }
+  form, .ci-out { display: grid; gap: 1.25rem; }
+  .ci-out { margin-top: 1.5rem; border-color: color-mix(in srgb, var(--a1) 55%, transparent); }
+  .ci-out h2 { font-size: 1.5rem; font-weight: 700; color: var(--color-ink); }
+  .ci-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .ci-msg { color: var(--a2l); min-height: 1.5em; }
+  .ci-note, .ci-id { font-size: .9rem; color: var(--color-muted); line-height: 1.6; }
+  .ci-id strong { color: var(--color-ink); }
+</style>
+
+<script>
+  const form = document.getElementById('ci-form') as HTMLFormElement, msg = document.getElementById('ci-msg')!, out = document.getElementById('ci-out')!;
+  const el = (id: string) => document.getElementById(id) as HTMLElement;
+  (form.elements.namedItem('date') as HTMLInputElement).value = new Date().toISOString().slice(0, 10);
+  const WORDS: Record<string, string> = {
+    not_configured: 'Certificates are not switched on yet. Add CERTIFICATE_SECRET and CERTIFICATE_ADMIN_KEY in Vercel, then redeploy.',
+    wrong_key: 'That password is not right.', name_needed: "Type the student's full name.", unknown_course: 'Pick a course from the list.',
+    bad_date: 'Pick a completion date that is today or earlier.', too_many: 'Too many tries. Wait 15 minutes and try again.',
+  };
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = 'Creating the certificate...'; out.hidden = true;
+    const data = Object.fromEntries(new FormData(form));
+    try {
+      const res = await fetch('/api/certificate/issue', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await res.json();
+      if (!res.ok) { msg.textContent = WORDS[j.error] ?? 'Something went wrong. Try again.'; return; }
+      msg.textContent = '';
+      el('ci-who').textContent = `${j.name}, ${j.course}`;
+      el('ci-id').textContent = j.id;
+      (el('ci-url') as HTMLInputElement).value = j.url;
+      (el('ci-pdf') as HTMLAnchorElement).href = j.pdf;
+      (el('ci-page') as HTMLAnchorElement).href = `/verify?c=${j.token}`;
+      out.hidden = false; out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } catch { msg.textContent = 'Could not reach the site. Check your connection and try again.'; }
+  });
+  el('ci-copy').addEventListener('click', async () => {
+    const input = el('ci-url') as HTMLInputElement;
+    try { await navigator.clipboard.writeText(input.value); el('ci-copy').textContent = 'Copied'; } catch { input.select(); el('ci-copy').textContent = 'Selected, now copy'; }
+    setTimeout(() => (el('ci-copy').textContent = 'Copy link'), 2000);
+  });
+</script>
